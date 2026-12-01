@@ -72,6 +72,15 @@
   .wtab-mv-l{left:1px}.wtab-mv-r{right:1px}
   .wtab:hover .wtab-mv{opacity:1}
   .wtab-mv:hover{color:#7033ff;background:#f0ebff}
+  /* AI 能力广场：顶栏页签 + 列表区子页签（独立 class，避免与平台侧 .rtab 批量查询串台） */
+  .pztab{padding:7px 16px;font-size:13px;border-radius:10px;color:#6b7280;cursor:pointer;font-weight:500;white-space:nowrap;transition:all .18s}
+  .pztab:hover{color:#4929e2}
+  .pztab.active{background:#fff;color:#4929e2;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .pzsub{padding:8px 2px;font-size:14px;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent;font-weight:500}
+  .pzsub.active{color:#4929e2;border-bottom-color:#4929e2;font-weight:600}
+  /* 申请使用弹窗：标签列按最长的「本地调用标识」定宽，换应用方式时标签不折行、输入框不跳动 */
+  .pza-lb{width:106px}
+  .pzn-lb{width:142px}
   .ptab{padding:7px 14px;font-size:12.5px;border-radius:8px;color:#6b7280;cursor:pointer;font-weight:500}
   .ptab.active{background:#f0ebff;color:#4929e2;font-weight:600}
   .pdttab{padding:5px 14px;font-size:12px;border-radius:7px;color:#6b7280;cursor:pointer;font-weight:500;transition:all .15s}
@@ -285,7 +294,7 @@
   <main class="flex-1 overflow-y-auto flex flex-col">
     <!-- 顶栏 -->
     <div class="flex items-center justify-end gap-4 px-8 py-3 text-xs text-gray-500 shrink-0">
-      <span class="cursor-pointer hover:text-violet-600" onclick="toast('AI能力广场（示意）')">⚡ AI能力广场 →</span>
+      <span class="cursor-pointer hover:text-violet-600" onclick="gotoPlaza()">⚡ AI能力广场 →</span>
       <span class="cursor-pointer hover:text-violet-600" onclick="toast('帮助文档（示意）')">ⓘ 帮助文档</span>
       <span class="w-7 h-7 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold">L</span>
     </div>
@@ -1260,7 +1269,7 @@
       </div>
       <div class="flex-1 overflow-y-auto px-2 pb-2 space-y-1" id="wb-agent-list"></div>
       <div class="p-2 border-t border-gray-100 shrink-0">
-        <button class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-gray-900 text-white text-[11.5px] font-semibold hover:bg-gray-800" id="wb-plaza-btn" title="去 AI 能力广场" onclick="toast('AI 能力广场（示意）')"><span>⚡</span><span class="wb-plaza-txt">去 AI 能力广场</span></button>
+        <button class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-gray-900 text-white text-[11.5px] font-semibold hover:bg-gray-800" id="wb-plaza-btn" title="去 AI 能力广场" onclick="gotoPlaza()"><span>⚡</span><span class="wb-plaza-txt">去 AI 能力广场</span></button>
       </div>
     </div>
 
@@ -1305,6 +1314,8 @@
       <div class="flex-1 min-h-0 flex flex-col" id="wb-chat"></div>
       <!-- 输入框 -->
       <div class="px-5 pb-4 shrink-0">
+        <!-- 当前任务上下文条：右侧「任务执行」选中任务后常驻，发送的消息自动带这条任务 -->
+        <div id="wb-task-ctx" class="hidden mb-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 flex items-center gap-2"></div>
         <div class="relative border border-gray-200 rounded-2xl px-4 py-3 flex items-center gap-3">
           <div id="wb-at-pop" class="hidden absolute left-2 right-2 bottom-[calc(100%+8px)] bg-white border border-gray-200 rounded-xl shadow-lg p-1.5 max-h-[220px] overflow-y-auto z-20"></div>
           <input id="wb-input" class="flex-1 text-sm focus:outline-none" placeholder="输入需要我为您处理的任务，@ 可切换智能体" autocomplete="off" oninput="wbAtSync()" onkeydown="wbInputKey(event)">
@@ -1405,6 +1416,357 @@
         </div>
 
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- VIEW C: AI 能力广场                                           -->
+<!-- ============================================================ -->
+<div id="view-plaza" class="hidden h-full overflow-y-auto bg-white">
+  <div class="flex items-center gap-6 px-8 py-3.5 shrink-0">
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-500 flex items-center justify-center text-white font-black text-[15px]">G</div>
+      <span class="text-[17px] font-black">AI 能力广场</span>
+    </div>
+    <div class="flex items-center gap-1 p-1 rounded-xl bg-gray-50 border border-gray-100">
+      <span class="pztab" data-pz="agents" onclick="showPzTab('agents')">🗂 Agents</span>
+      <span class="pztab" data-pz="kb" onclick="showPzTab('kb')">🗄 知识仓库</span>
+      <span class="pztab" data-pz="skills" onclick="showPzTab('skills')">⚡ Skills</span>
+      <span class="pztab active" data-pz="mcp" onclick="showPzTab('mcp')">🧩 MCP</span>
+    </div>
+    <div class="ml-auto flex items-center gap-4 text-xs text-gray-500 shrink-0">
+      <span class="cursor-pointer font-semibold text-violet-600 hover:text-violet-700" onclick="plazaToPlatform()">★ 前往AI-Agent应用</span>
+      <span class="w-7 h-7 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold">L</span>
+    </div>
+  </div>
+  <!-- MCP 页签 -->
+  <div id="pz-mcp" class="px-8 pb-12">
+    <div id="pz-mcp-list">
+    <div class="rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-50/60 to-fuchsia-50/30 px-8 py-12 text-center">
+      <h1 class="text-[38px] font-black tracking-tight mb-3">MCP Server</h1>
+      <p class="text-[13.5px] text-gray-500 mb-7">发现并管理企业内部 Model Context Protocol 服务，助您秒速匹配与高效调度最适合的智能体能力。</p>
+      <div class="max-w-2xl mx-auto flex items-center gap-2 bg-white rounded-2xl border border-gray-100 p-2.5 shadow-sm">
+        <span class="pl-2 text-gray-300">🔍</span>
+        <input id="pz-mcp-kw" class="flex-1 text-[13px] outline-none placeholder:text-gray-300" placeholder="搜索您需要的 MCP Server 名称或业务 ID..." oninput="renderPzMcp()">
+        <button class="btn-p !px-7" onclick="renderPzMcp()">搜索</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-6 border-b border-gray-200 mt-7 mb-5 text-sm">
+      <span class="pzsub active" data-pzs="all" onclick="showPzMcpSub('all')">全部</span>
+      <span class="pzsub" data-pzs="mine" onclick="showPzMcpSub('mine')">我的单据</span>
+      <div class="ml-auto flex items-center gap-2.5 pb-2">
+        <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-[12px] flex items-center justify-center cursor-pointer" title="MCP 接入说明" onclick="toast('MCP 接入说明（示意）')">ⓘ</span>
+        <button class="btn-o" onclick="openPzSkill()">⤓ 应用 skill 下载</button>
+        <button class="btn-o" onclick="toast('使用指南（示意）')">📖 使用指南</button>
+        <button class="btn-p" onclick="openPzNew()">+ 创建MCP</button>
+      </div>
+    </div>
+
+    <div id="pz-mcp-all">
+      <div id="pz-mcp-grid" class="grid grid-cols-4 gap-4"></div>
+      <div id="pz-mcp-empty" class="hidden text-center py-16 text-[12.5px] text-gray-400">没有匹配的 MCP Server，换个关键词试试</div>
+    </div>
+
+    <div id="pz-mcp-mine" class="hidden card overflow-hidden">
+      <div class="table-scroll">
+        <table class="w-full text-[12.5px] min-w-[760px]">
+          <thead><tr class="text-left text-[11.5px] text-gray-400 border-b border-gray-100 bg-gray-50/60">
+            <th class="px-5 py-3 font-semibold">MCP Server</th>
+            <th class="px-4 py-3 font-semibold w-28">应用方式</th>
+            <th class="px-4 py-3 font-semibold w-44">应用标识</th>
+            <th class="px-4 py-3 font-semibold w-44">使用产品/项目</th>
+            <th class="px-4 py-3 font-semibold w-36">申请时间</th>
+            <th class="px-5 py-3 font-semibold w-24">状态</th>
+          </tr></thead>
+          <tbody id="pz-order-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    </div>
+    <!-- 创建 MCP 服务页 -->
+    <div id="pz-mcp-new" class="hidden">
+      <div class="flex items-center gap-3 mb-5">
+        <button class="btn-o !py-1 !px-3 text-[11px]" onclick="closePzNew()">返 回</button>
+        <span class="text-[15px] font-bold">创建MCP服务</span>
+      </div>
+      <div class="max-w-[940px] space-y-4">
+        <div class="flex items-center gap-3">
+          <label class="pzn-lb shrink-0 text-right text-[12.5px] text-gray-600"><span class="text-red-500">*</span> 名称：</label>
+          <div class="flex-1 relative">
+            <input id="pzn-name" maxlength="20" class="w-full border border-gray-200 rounded-lg pl-3 pr-14 py-2 text-[12.5px] focus:outline-none focus:border-violet-400" placeholder="请输入名称" oninput="pznCount()">
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-gray-400"><span id="pzn-name-c">0</span> / 20</span>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <label class="pzn-lb shrink-0 text-right text-[12.5px] text-gray-600 pt-2"><span class="text-red-500">*</span> 关联业务id：</label>
+          <div class="flex-1">
+            <div class="relative">
+              <input id="pzn-bid" maxlength="50" class="w-full border border-gray-200 rounded-lg pl-3 pr-14 py-2 text-[12.5px] focus:outline-none focus:border-violet-400" placeholder="只能以英文开头，不能以下划线结尾，仅支持英文、数字及下划线，如gsp定义后不可修改（50字符内）" oninput="pznCount()">
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-gray-400"><span id="pzn-bid-c">0</span> / 50</span>
+            </div>
+            <div id="pzn-bid-err" class="hidden text-[11px] text-red-500 mt-1">格式不符：只能以英文开头，不能以下划线结尾，仅支持英文、数字及下划线</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="pzn-lb shrink-0 text-right text-[12.5px] text-gray-600"><span class="text-red-500">*</span> 是否开放本地使用：</label>
+          <div class="flex-1 flex gap-2">
+            <label class="flex items-center gap-1.5 border border-gray-200 rounded-lg px-4 py-2 text-[12.5px] cursor-pointer has-[:checked]:border-violet-400 has-[:checked]:bg-violet-50 has-[:checked]:text-violet-700">
+              <input type="radio" name="pzn-local" value="0" class="accent-violet-600" checked>不开放</label>
+            <label class="flex items-center gap-1.5 border border-gray-200 rounded-lg px-4 py-2 text-[12.5px] cursor-pointer has-[:checked]:border-violet-400 has-[:checked]:bg-violet-50 has-[:checked]:text-violet-700">
+              <input type="radio" name="pzn-local" value="1" class="accent-violet-600">开放</label>
+            <span class="self-center text-[11px] text-gray-400">不开放时，申请使用只能选 AI-Agent平台</span>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <label class="pzn-lb shrink-0 text-right text-[12.5px] text-gray-600 pt-2"><span class="text-red-500">*</span> 描述：</label>
+          <div class="flex-1">
+            <textarea id="pzn-desc" rows="4" maxlength="200" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] resize-none focus:outline-none focus:border-violet-400" placeholder="请输入描述" oninput="pznCount()"></textarea>
+            <div class="text-right text-[11px] text-gray-400 mt-0.5"><span id="pzn-desc-c">0</span> / 200</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 pt-2">
+          <label class="pzn-lb shrink-0 text-right text-[12.5px] text-gray-600 pt-1"><span class="text-red-500">*</span> 工具及描述</label>
+          <div class="flex-1">
+            <button class="btn-p !py-1 !px-3 !text-[11.5px] mb-3" onclick="openPznTool(-1)">添 加</button>
+            <div class="card overflow-hidden">
+              <div class="table-scroll">
+                <table class="w-full text-[12.5px] min-w-[700px]">
+                  <thead><tr class="text-left text-[11.5px] text-gray-500 border-b border-gray-100 bg-gray-50/60">
+                    <th class="px-4 py-2.5 font-semibold w-40">工具</th>
+                    <th class="px-4 py-2.5 font-semibold w-52">URL</th>
+                    <th class="px-4 py-2.5 font-semibold">工具描述</th>
+                    <th class="px-4 py-2.5 font-semibold w-20">参数</th>
+                    <th class="px-4 py-2.5 font-semibold w-24">操作</th>
+                  </tr></thead>
+                  <tbody id="pzn-tool-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-center gap-3 pt-6">
+          <button class="btn-o !px-6" onclick="closePzNew()">取 消</button>
+          <button class="btn-p !px-6" onclick="pznSubmit()">提交处理</button>
+        </div>
+      </div>
+    </div>
+    <!-- MCP 详情页 -->
+    <div id="pz-mcp-detail" class="hidden">
+      <div class="text-[12px] text-gray-400 mb-6">
+        <span class="text-violet-600 cursor-pointer hover:underline" onclick="closePzDetail()">MCP广场</span>
+        <span class="mx-1.5">&gt;</span><span class="text-gray-500">详情页</span>
+      </div>
+      <div class="flex items-start justify-between gap-6">
+        <div class="min-w-0">
+          <div class="flex items-center gap-3">
+            <h1 class="text-[26px] font-black tracking-tight">服务名称：<span id="pzd-name">—</span></h1>
+            <span class="tag" id="pzd-st">已发布</span>
+            <span id="pzd-local"></span>
+          </div>
+          <div class="text-[12px] text-gray-400 mt-1.5">关联业务ID：<span class="col-mono text-gray-500" id="pzd-bid">—</span></div>
+          <p class="text-[12.5px] text-gray-600 leading-relaxed mt-3 max-w-3xl" id="pzd-desc">—</p>
+        </div>
+        <button class="btn-o shrink-0" onclick="toast('转移管理员（示意）')">⇄ 转移管理员</button>
+      </div>
+      <div class="text-right text-[11.5px] text-gray-400 mt-2">
+        创建人：<span class="text-gray-500" id="pzd-by">—</span>
+        <span class="col-mono ml-3" id="pzd-at">—</span>
+        <span class="ml-3">使用数 <span class="text-violet-600 font-semibold" id="pzd-refs">0</span></span>
+      </div>
+
+      <div class="flex items-center gap-4 mt-8">
+        <label class="text-[13px] font-semibold shrink-0">SSE URL</label>
+        <div class="flex-1 max-w-3xl flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2">
+          <span class="flex-1 text-[12.5px] text-gray-600 col-mono truncate" id="pzd-sse">—</span>
+          <span class="text-gray-400 cursor-pointer hover:text-violet-600" title="复制" onclick="pzdCopySse()">⧉</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 mt-10 mb-3">
+        <h2 class="text-[15px] font-bold">工具列表</h2>
+        <button class="tag bg-violet-100 text-violet-700 hover:bg-violet-200" onclick="toast('编辑/更新工具（示意）')">编辑/更新</button>
+      </div>
+      <div class="card overflow-hidden">
+        <div class="table-scroll">
+          <table class="w-full text-[12px] min-w-[900px]">
+            <thead><tr class="text-left text-[11.5px] text-gray-400 border-b border-gray-100 bg-gray-50/60">
+              <th class="px-4 py-2.5 font-semibold w-44">工具名称</th>
+              <th class="px-4 py-2.5 font-semibold w-72">工具说明</th>
+              <th class="px-4 py-2.5 font-semibold w-24">参数说明</th>
+              <th class="px-4 py-2.5 font-semibold">关联接口</th>
+              <th class="px-4 py-2.5 font-semibold w-24">调用调试</th>
+            </tr></thead>
+            <tbody id="pzd-tool-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <h2 class="text-[15px] font-bold mt-10 mb-3">使用数据</h2>
+      <div class="card overflow-hidden">
+        <div class="table-scroll">
+          <table class="w-full text-[12px] min-w-[1280px]">
+            <thead><tr class="text-left text-[11.5px] text-gray-400 border-b border-gray-100 bg-gray-50/60 whitespace-nowrap">
+              <th class="px-4 py-2.5 font-semibold w-28">应用方式</th>
+              <th class="px-4 py-2.5 font-semibold min-w-[160px]">应用场景</th>
+              <th class="px-4 py-2.5 font-semibold w-32">使用产品/项目</th>
+              <th class="px-4 py-2.5 font-semibold w-32">本地调用标识</th>
+              <th class="px-4 py-2.5 font-semibold w-32">应用id</th>
+              <th class="px-4 py-2.5 font-semibold w-32">应用名称</th>
+              <th class="px-4 py-2.5 font-semibold w-28">使用申请人</th>
+              <th class="px-4 py-2.5 font-semibold w-36">更新时间</th>
+              <th class="px-4 py-2.5 font-semibold w-28">使用TOKEN</th>
+              <th class="px-4 py-2.5 font-semibold w-28 text-right">累计调用次数</th>
+            </tr></thead>
+            <tbody id="pzd-usage-tbody"></tbody>
+            <tfoot id="pzd-usage-foot"></tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="flex justify-center gap-3 mt-8">
+        <button class="btn-o !px-6" onclick="closePzDetail()">返回列表</button>
+        <button class="btn-p !px-6" onclick="pzApplyFromDetail()">申请使用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 其余三个页签：占位 -->
+  <div id="pz-other" class="hidden px-8 pb-12">
+    <div class="rounded-3xl border border-gray-100 bg-gray-50/50 px-8 py-24 text-center">
+      <div class="text-[34px] mb-3" id="pz-other-icon">🗂</div>
+      <h1 class="text-[22px] font-black mb-2" id="pz-other-title">Agents</h1>
+      <p class="text-[12.5px] text-gray-400">该页签本次未展开，仅保留入口示意</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 应用 skill 下载弹窗（能力广场） ===== -->
+<div id="modal-pzskill" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center" onclick="if(event.target===this)closePzSkill()">
+  <div class="bg-white rounded-2xl w-[600px] p-6 fade-in max-h-[88vh] overflow-y-auto">
+    <div class="flex items-start justify-between mb-1">
+      <div>
+        <h3 class="font-bold text-[15px]">应用 skill 下载</h3>
+        <div class="text-[11.5px] text-gray-400 mt-0.5">mcp-local-adapter · <span class="col-mono">v1.4.0</span> · 更新于 2026-11-20</div>
+      </div>
+      <button class="text-gray-400 hover:text-gray-600" onclick="closePzSkill()">✕</button>
+    </div>
+    <p class="text-[12.5px] text-gray-600 leading-relaxed mt-4">本地调用已开放本地使用的 MCP 时，用这个 skill 包在本地完成接入：读取审批通过的凭证、按 MCP 协议发起调用、回传结果。不走 AI-Agent 平台的场景都用它。</p>
+    <div class="mt-4">
+      <div class="text-[11px] font-semibold text-gray-400 mb-2">包内文件</div>
+      <div class="card overflow-hidden">
+        <table class="w-full text-[12px]">
+          <tbody>
+            <tr class="border-b border-gray-50"><td class="px-4 py-2.5 col-mono w-56">SKILL.md</td><td class="px-4 py-2.5 text-gray-500">接入口径与调用约定</td></tr>
+            <tr class="border-b border-gray-50"><td class="px-4 py-2.5 col-mono">config/mcp.example.yaml</td><td class="px-4 py-2.5 text-gray-500">服务地址与凭证配置模板</td></tr>
+            <tr class="border-b border-gray-50"><td class="px-4 py-2.5 col-mono">scripts/call_mcp.py</td><td class="px-4 py-2.5 text-gray-500">调用示例脚本</td></tr>
+            <tr><td class="px-4 py-2.5 col-mono">scripts/verify_auth.py</td><td class="px-4 py-2.5 text-gray-500">凭证连通性自检</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="mt-4">
+      <div class="text-[11px] font-semibold text-gray-400 mb-2">本地配置步骤</div>
+      <div class="space-y-2 text-[12.5px] text-gray-600">
+        <div class="flex gap-2.5"><span class="ev-sn shrink-0">1</span><span class="pt-0.5">在能力广场对目标 MCP 提申请，应用方式选「本地调用」，等审批通过</span></div>
+        <div class="flex gap-2.5"><span class="ev-sn shrink-0">2</span><span class="pt-0.5">把「我的单据」里该条单据的服务地址与访问凭证填进 <span class="col-mono text-[11.5px]">config/mcp.example.yaml</span></span></div>
+        <div class="flex gap-2.5"><span class="ev-sn shrink-0">3</span><span class="pt-0.5">跑 <span class="col-mono text-[11.5px]">verify_auth.py</span> 自检通过后即可调用</span></div>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button class="btn-o" onclick="closePzSkill()">关 闭</button>
+      <button class="btn-p" onclick="toast('下载 skill 包（示意）：mcp-local-adapter-v1.4.0.zip')">⤓ 下载 skill 包</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 工具行编辑弹窗（创建 MCP） ===== -->
+<div id="modal-pzntool" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center" onclick="if(event.target===this)closePznTool()">
+  <div class="bg-white rounded-2xl w-[560px] p-6 fade-in max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-bold text-[15px]" id="pznt-title">添加工具</h3>
+      <button class="text-gray-400 hover:text-gray-600" onclick="closePznTool()">✕</button>
+    </div>
+    <div class="space-y-4">
+      <div class="flex items-center gap-3">
+        <label class="w-20 shrink-0 text-right text-[12.5px] text-gray-600"><span class="text-red-500">*</span> 工具：</label>
+        <input id="pznt-name" maxlength="30" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] focus:outline-none focus:border-violet-400" placeholder="请输入工具名称">
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="w-20 shrink-0 text-right text-[12.5px] text-gray-600"><span class="text-red-500">*</span> URL：</label>
+        <input id="pznt-url" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] focus:outline-none focus:border-violet-400" placeholder="请输入工具调用地址">
+      </div>
+      <div class="flex items-start gap-3">
+        <label class="w-20 shrink-0 text-right text-[12.5px] text-gray-600 pt-2"><span class="text-red-500">*</span> 工具描述：</label>
+        <textarea id="pznt-desc" rows="3" maxlength="200" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] resize-none focus:outline-none focus:border-violet-400" placeholder="说明这个工具做什么、什么时候调用"></textarea>
+      </div>
+      <div class="flex items-start gap-3">
+        <label class="w-20 shrink-0 text-right text-[12.5px] text-gray-600 pt-2">参数：</label>
+        <textarea id="pznt-params" rows="2" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] resize-none focus:outline-none focus:border-violet-400" placeholder="入参名称，多个用逗号分隔，无入参可不填"></textarea>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button class="btn-o" onclick="closePznTool()">取 消</button>
+      <button class="btn-p" onclick="pzntSave()">确 定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 申请使用弹窗（能力广场） ===== -->
+<div id="modal-pzapply" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center" onclick="if(event.target===this)closePzApply()">
+  <div class="bg-white rounded-2xl w-[560px] p-6 fade-in max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-bold text-[15px]">申请使用-<span id="pza-name">—</span></h3>
+      <div class="flex items-center gap-3">
+        <span class="text-[12px] font-semibold text-violet-600 cursor-pointer hover:text-violet-700" onclick="toast('使用说明（示意）')">使用说明</span>
+        <button class="text-gray-400 hover:text-gray-600" onclick="closePzApply()">✕</button>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="flex items-center gap-3">
+        <label class="pza-lb shrink-0 text-right text-[12.5px] text-gray-600"><span class="text-red-500">*</span> 应用方式：</label>
+        <select id="pza-way" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] focus:outline-none focus:border-violet-400" onchange="pzaSwitchWay()">
+          <option value="agent">AI-Agent平台</option>
+          <option value="local">本地调用</option>
+        </select>
+      </div>
+      <div id="pza-row-aid" class="flex items-center gap-3">
+        <label class="pza-lb shrink-0 text-right text-[12.5px] text-gray-600"><span class="text-red-500">*</span> 应用id：</label>
+        <select id="pza-aid" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] focus:outline-none focus:border-violet-400" onchange="pzaSyncKey()"></select>
+      </div>
+      <div class="flex items-start gap-3">
+        <label class="pza-lb shrink-0 text-right text-[12.5px] text-gray-600 pt-2">应用产品/项目：</label>
+        <div class="flex-1">
+          <select id="pza-proj" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-500 focus:outline-none focus:border-violet-400"></select>
+          <div id="pza-proj-key" class="hidden bg-violet-50 rounded-lg px-3 py-2 text-[11.5px] text-gray-600 space-y-0.5"></div>
+        </div>
+      </div>
+      <div id="pza-row-local" class="hidden items-center gap-3">
+        <label class="pza-lb shrink-0 text-right text-[12.5px] text-gray-600"><span class="text-red-500">*</span> 本地调用标识：</label>
+        <div class="flex-1 relative">
+          <button id="pza-local-btn" class="w-full flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-left hover:border-violet-300" onclick="pzaToggleLocal()">
+            <span class="flex-1 truncate" id="pza-local-txt">请选择本地调用标识（可多选）</span>
+            <span class="text-gray-400 text-[10px]">▾</span>
+          </button>
+          <div id="pza-local-panel" class="hidden absolute left-0 right-0 top-10 z-30 bg-white border border-gray-200 rounded-xl shadow-lg p-2.5" onclick="event.stopPropagation()">
+            <div id="pza-local-opts" class="space-y-1 text-[12.5px]"></div>
+            <div class="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
+              <span class="text-[11px] text-gray-400" id="pza-local-cnt">已选 0 项</span>
+              <button class="text-[11px] text-violet-600 hover:underline" onclick="pzaClearLocal()">清 空</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <label class="pza-lb shrink-0 text-right text-[12.5px] text-gray-600 pt-2"><span class="text-red-500">*</span> 使用场景：</label>
+        <div class="flex-1">
+          <textarea id="pza-scene" rows="4" maxlength="200" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] resize-none focus:outline-none focus:border-violet-400" placeholder="请输入使用场景" oninput="pzaCount()"></textarea>
+          <div class="text-right text-[11px] text-gray-400 mt-0.5"><span id="pza-cnt">0</span> / 200</div>
+        </div>
+      </div>
+    </div>
+    <div class="flex justify-center mt-6">
+      <button class="btn-p !px-8" onclick="pzApplySubmit()">提交申请</button>
     </div>
   </div>
 </div>
@@ -1675,6 +2037,27 @@
     <div class="flex gap-2 mt-4">
       <button class="btn-p flex-1" onclick="confirmTaskHandle()">确认处理</button>
       <button class="btn-o" onclick="closeTaskHandle()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 任务附件上传弹窗（图片传原件到飞书，文档带平台链接） ===== -->
+<div id="modal-taskfile" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center" onclick="if(event.target===this)closeTaskFile()">
+  <div class="bg-white rounded-2xl w-[520px] p-6 fade-in">
+    <div class="flex items-center justify-between mb-1"><h3 class="font-bold">上传附件</h3><button class="text-gray-400 hover:text-gray-600" onclick="closeTaskFile()">✕</button></div>
+    <p class="text-[11.5px] text-gray-400 mb-4" id="af-target"></p>
+    <div class="border border-dashed border-gray-200 rounded-xl py-4 text-center mb-3">
+      <div class="text-[20px]">📎</div>
+      <div class="text-[12px] text-gray-500 mt-1">点下方文件名选取（原型示意，不走真实上传）</div>
+    </div>
+    <div id="af-cands" class="space-y-1.5 max-h-[220px] overflow-y-auto"></div>
+    <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">
+      <span class="text-[11px] text-gray-400" id="af-cnt"></span>
+      <span class="text-[11px] text-gray-400" id="af-quota"></span>
+    </div>
+    <div class="flex gap-2 mt-4">
+      <button class="btn-p flex-1" onclick="confirmTaskFile()">确认上传</button>
+      <button class="btn-o" onclick="closeTaskFile()">取消</button>
     </div>
   </div>
 </div>
@@ -1955,7 +2338,7 @@
       <div class="flex gap-1.5" id="tc-view"></div>
       <input id="tc-search" class="border border-gray-200 rounded-lg px-3 py-1.5 text-[12px] w-[150px] focus:outline-violet-300 ml-1.5" placeholder="搜索名称 / 编号" oninput="tcSearchInput()">
       <button class="ml-auto btn-p !py-1 !px-3 text-[11px]" onclick="openTaskNew()">+ 新建任务</button>
-      <button class="btn-o !py-1 !px-3 text-[11px]" id="tc-pin-btn" onclick="toggleTcPin()">📌 钉到工作台</button>
+      <button class="btn-o !py-1 !px-3 text-[11px]" id="tc-pin-btn" onclick="toggleTcPin()">📌 钉在首页</button>
       <button class="text-gray-400 hover:text-gray-600 text-lg" onclick="closeTaskCenter()">✕</button>
     </div>
     <div class="flex items-center gap-1.5">
@@ -1974,9 +2357,29 @@
       </span>
     </div>
   </div>
-  <div class="flex flex-1 overflow-hidden">
+  <div class="flex flex-1 overflow-hidden relative">
     <div class="w-[380px] shrink-0 border-r border-gray-100 overflow-y-auto p-4 space-y-2.5 bg-gray-50/40" id="tc-list"></div>
     <div class="flex-1 overflow-y-auto p-6" id="tc-detail"></div>
+    <!-- 右：智能体伙伴浮窗（悬浮覆盖于详情区之上，不挤压布局；基于左侧选中任务，可切换智能体） -->
+    <div id="tc-chat" class="absolute right-0 top-0 bottom-0 z-20 w-[380px] border-l border-gray-100 flex flex-col bg-gray-50/95 shadow-2xl">
+      <div class="px-3.5 pt-3 pb-2 shrink-0 border-b border-gray-100 bg-white">
+        <div class="flex items-center gap-2">
+          <span class="text-[13px] font-bold text-gray-700">🤝 智能体伙伴</span>
+          <span id="tc-chat-agents"></span>
+          <button class="ml-auto text-gray-300 hover:text-gray-600 text-[15px] leading-none" title="收起" onclick="toggleTcChat()">»</button>
+        </div>
+        <div class="mt-2 rounded-lg bg-violet-50 border border-violet-100 px-2.5 py-1.5 text-[10.5px] text-violet-700" id="tc-chat-ctx"></div>
+      </div>
+      <div class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3" id="tc-chat-body"></div>
+      <div class="p-2.5 border-t border-gray-100 bg-white shrink-0">
+        <div class="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2">
+          <input id="tc-chat-input" class="flex-1 text-[12px] focus:outline-none" placeholder="基于选中任务提问" autocomplete="off" onkeydown="if(event.key==='Enter')tcChatSend()">
+          <button class="w-7 h-7 rounded-lg bg-violet-600 text-white flex items-center justify-center text-[12px] hover:bg-violet-700" onclick="tcChatSend()">➤</button>
+        </div>
+      </div>
+    </div>
+    <!-- 收起后的重新唤起入口 -->
+    <button id="tc-chat-open" class="hidden absolute right-4 top-4 z-10 px-3 py-2 rounded-xl bg-violet-600 text-white text-[12px] font-semibold shadow-lg hover:bg-violet-700" title="展开智能体伙伴" onclick="toggleTcChat()">« 智能体伙伴</button>
   </div>
 </div>
 
@@ -2047,7 +2450,7 @@
     </div>
     <div class="space-y-3">
       <div>
-        <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">任务类型管理权限 <span class="text-gray-400 font-normal">（可维护的任务类型范围，默认按组织权限授权；按业务域授权时自动包含该域后续新增的类型）</span></label>
+        <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">任务类型管理权限 <span class="text-gray-400 font-normal">（可维护的任务类型范围，可组合授权、范围取并集，都不勾为不授权；按业务域授权时自动包含该域后续新增的类型）</span></label>
         <div id="uc-types" class="border border-gray-100 rounded-xl p-3 space-y-2"></div>
       </div>
       <div id="uc-scopes" class="grid grid-cols-2 gap-3"></div>
@@ -3085,7 +3488,7 @@ const VERSIONS = [
   {v:'v22', date:'2026-09-03', title:'任务执行子任务可操作 + 报价Agent skill 表单闭环', desc:'三处待办均可展开并处理子任务、一键转智能体会话；新增报价Agent：skill 生成表单 → 提交回传 → 智能体出报价单。', file:'versions/[原型]AI基础设施平台-整合版-v22-2026-09-03.html'},
   {v:'v23', date:'2026-09-09', title:'智能体伙伴纵向栏 + 每个智能体独立会话 + 收藏体系收敛', desc:'工作台布局重构：智能体伙伴改最左纵向栏、每个智能体独立会话、收藏统一收敛为「我的看板」，下线流程看板。', file:'versions/[原型]AI基础设施平台-整合版-v23-2026-09-09.html'},
   {v:'v24', date:'2026-09-10', title:'任务执行统一「处理」动作 + 子任务权限与主任务自动完成', desc:'主子任务统一「处理」动作（可选人工或智能体执行），处理权限按归属收敛，子任务全部完成时主任务自动办结。', file:'versions/[原型]AI基础设施平台-整合版-v24-2026-09-10.html'},
-  {v:'工作版', date:'2026-11-20', title:'任务按组织架构查看：两端视角与处理人多选 + 按组织权限授权', desc:'任务执行页与工作台任务中心均支持「团队任务」视角（取直属下级、受任务类型开关约束）与处理人多选，两端视角各自记忆；用户管理任务类型管理权限新增「按组织权限授权」并默认选中；用户列表加关联组织；关联 Key 去掉应用类型，只配 KeyID + 密钥。', file:'SELF'},
+  {v:'工作版', date:'2026-11-30', title:'任务与智能体伙伴联动：选中即带入上下文', desc:'工作台任务卡片点击改为选中，不再跳详情：输入框上方常驻当前任务条，智能体发开场消息，后续提问按该任务作答，换智能体不丢上下文。任务中心右侧智能体伙伴浮窗悬浮可收起，下拉切换智能体，基于选中任务问进展或派执行。用户管理任务类型管理权限由四选一改为可组合授权，组织权限 / 业务域 / 单个类型范围取并集。', file:'SELF'},
   {v:'线上版本 2026-11-04', date:'2026-11-04', release:true, title:'线上版本 2026-11-04', desc:'优化任务处理策略前的线上冻结快照。', file:'versions/[原型]AI基础设施平台-整合版-线上版本-2026-11-04.html'},
   {v:'Agent平台261021版本', date:'2026-10-21', release:true, title:'数据表能力成型：新增两选与上传解析、编辑收到详情页、分享到人', desc:'Agent 平台 261021 正式版（已冻结）。数据表新增先选上传文件 / 自定义，上传后表名描述自动解析填充；编辑入口收到详情页，可改应用权限；字段表收为业务语义六列，分享改分享到人；看板更新时间收到看板级；任务执行的执行方式在事件触发下转为选填。', file:'versions/[原型]AI基础设施平台-整合版-Agent平台261021版本-2026-10-21.html'},
   {v:'智能体平台任务中心1.1', date:'2026-09-18', release:true, title:'评审调整：处理动作与任务配置收敛，列表改日期筛选，办结为终态', desc:'任务中心 1.1 正式版（已冻结）。处理动作与任务配置收敛，列表改日期筛选（默认近 3 个月），办结为终态，子任务只在本层添加、可派智能体执行；平台我的任务增手动新建入口，扩展字段收为统一字段、格式同备注。', file:'versions/[原型]AI基础设施平台-整合版-智能体平台任务中心1.1-2026-09-18.html'},
@@ -3137,8 +3540,8 @@ function htmlEsc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt
 const PAGE_SPECS={
 'agents':{name:'智能体平台 · 我的智能体',
   desc:'登录用户可用智能体的入口页，按自主规划 / 工作流 / 深度三类分页展示，卡片进入智能体配置。',
-  fields:'智能体名称、创建方、创建时间、已挂载技能、已挂载知识资源、状态标签（授权可用 / 已发布）、简介。',
-  logic:'只展示当前用户有授权的智能体；卡片点击进入配置页，返回时回到本列表；创建入口按智能体类型分流。'},
+  fields:'智能体名称、创建方、创建时间、已挂载技能、已挂载知识资源、状态标签（授权可用 / 已发布）、简介、卡片操作（删除 / 配置 / 预览 / 分享，工作流Agent 另有运行记录）。',
+  logic:'只展示当前用户有授权的智能体；卡片点击进入配置页，返回时回到本列表；创建入口按智能体类型分流。卡片操作区左侧给删除 icon，点击弹二次确认，确认框带智能体名、创建人与影响范围：删除后本列表不再展示，项目空间挂载与定时任务一并解除（被删的是项目默认智能体时默认位顺延到剩余第一个），工作台「智能体伙伴」里同步移除，各处智能体下拉与挂载清单不再出现该智能体，删除不可恢复。会话记录存的是智能体名称与 ID 的快照，删除不影响历史会话的列表、筛选、详情与 trace 展开，只在智能体名后加灰色「已删除」标签。平台内置的主理智能体不可删除，操作区位置改为「平台内置，不可删除」提示。'},
 'agentconfig':{name:'智能体平台 · 智能体配置',
   desc:'单个智能体的能力装配页：挂载技能（Skills / MCP / 工具 / 数据表）、拆分 SubAgent、挂载知识库与项目空间、设置执行上限。',
   fields:'智能体名称与头像、基座模型、提示词、技能挂载清单（含版本号、版本时间、版本选择器）、SubAgent 清单、数据表挂载清单、知识资源挂载清单、执行轮数与超时上限。应用设置弹窗：关联 Key 配置（排在首位，必填：模型平台 KeyID + 密钥，填完带出所属项目 / 产品）、飞书应用（已加入群清单，每群带响应方式与响应数据格式标签）、网页应用内部链接、API调用、是否启用。飞书群会话配置弹窗：响应方式（被@时回复 / 群内新增消息时回复）、响应数据格式（卡片消息 / 普通消息）。SubAgent 配置项：名称（必填，20 字内）、能力描述（必填，500 字内）、模型（必填）与思考配置、提示词（必填，30000 字内）、知识库、可用数据表。',
@@ -3165,8 +3568,8 @@ const PAGE_SPECS={
   logic:'数据集生成两条路径：历史会话按智能体 / 时间 / 执行状态 / 用户反馈筛选后勾选，问题取会话输入、标准答案取历史输出；技能场景按智能体已挂载技能逐场景生成。质量指标中准确率与完整性依赖标准答案，数据集无标准答案时该维度置灰。跑批结束按维度给达标判定（达标 / 接近达标 / 不达标），综合得分按各维度达成比取均值再按未达标占比扣分；点维度卡下钻该维度用例明细，质量维度附判断模型打分理由；每条不达标维度给出指向具体配置项的处理建议，可一键跳转对应配置页。列表勾选两条任务进入对比：时间早的为基线，按维度方向判定改善或退化，跨智能体对比会提示差值不代表配置调整收益。'},
 'runs-mine':{name:'智能体平台 · 任务执行 · People | 我的任务',
   desc:'以处理人视角汇总全部来源的任务（智能体创建、业务系统派单、手动新建），支持处理、转交与删除。',
-  fields:'筛选区常显：视角（全部视角 / 我的任务 / 我团队的任务 / 我转交·跟进中）、状态、关键字、搜索、重置、更多筛选、导出、新建任务；更多筛选收起行：任务类型、日期区间、处理人（多选面板，含关键字搜索与清空）。列表：任务、任务大类、任务类型、来源、截止时间、创建时间、状态、飞书待办、处理人、创建人、备注信息、操作。',
-  logic:'筛选区分两行，任务类型 / 日期区间 / 处理人 收进「更多筛选」且默认收起，收起时开关上标出已生效的条数（日期区间按是否偏离默认近 3 个月判断），避免条件被藏起来看不见；视角 / 状态 / 任务类型 / 日期区间 / 处理人 / 关键字可叠加，日期默认近 3 个月（未完成取创建时间、已完成取完成时间）。视角四选：我的任务取处理人是本人的主任务与归属本人的子任务；我团队的任务取直属下级处理的任务，且只给任务类型开启了「支持按照组织架构查看」的，关掉该开关的类型只有处理人本人可见；全部视角为前两者的并集；我转交·跟进中只留本人转交出去、仍在跟进的。视角选择会被记住，下次进来仍是上次确认的视角，点「重 置」回到全部视角。处理人筛选可多选，候选取当前视角下实际出现的处理人，选中为精确匹配，子任务按自身处理人、已转交的主任务按接手人匹配；切视角后已选但不在新候选里的处理人自动剔除，避免筛出空列表。导出按当前筛选条件导出列表，结果为空时不导出并提示；处理动作统一，可选人工或派智能体执行；子任务全部完成时主任务自动办结且办结为终态；删除权限为创建人 / 管理员 / 任务类型管理者三者任一，删除级联子任务并撤回飞书待办。'},
+  fields:'筛选区常显：视角（全部视角 / 我的任务 / 我团队的任务 / 我转交·跟进中）、状态、关键字、搜索、重置、更多筛选、导出、新建任务；更多筛选收起行：任务类型、日期区间、处理人（多选面板，含关键字搜索与清空）。列表：任务、任务大类、任务类型、来源、截止时间、创建时间、状态、飞书待办、处理人、创建人、备注信息、操作。任务详情附件区：附件数与上限（N/8）、图片缩略图网格、文档行（文件名 + 大小 + 上传人与时间 + 来源）、飞书同步标签（已传飞书 / 已带链接 / 同步失败可重试）、上传与删除入口。上传弹窗：文件选取清单（带类型与同步方式标签）、已选计数、已有数与上限。',
+  logic:'筛选区分两行，任务类型 / 日期区间 / 处理人 收进「更多筛选」且默认收起，收起时开关上标出已生效的条数（日期区间按是否偏离默认近 3 个月判断），避免条件被藏起来看不见；视角 / 状态 / 任务类型 / 日期区间 / 处理人 / 关键字可叠加，日期默认近 3 个月（未完成取创建时间、已完成取完成时间）。视角四选：我的任务取处理人是本人的主任务与归属本人的子任务；我团队的任务取直属下级处理的任务，且只给任务类型开启了「支持按照组织架构查看」的，关掉该开关的类型只有处理人本人可见；全部视角为前两者的并集；我转交·跟进中只留本人转交出去、仍在跟进的。视角选择会被记住，下次进来仍是上次确认的视角，点「重 置」回到全部视角。处理人筛选可多选，候选取当前视角下实际出现的处理人，选中为精确匹配，子任务按自身处理人、已转交的主任务按接手人匹配；切视角后已选但不在新候选里的处理人自动剔除，避免筛出空列表。导出按当前筛选条件导出列表，结果为空时不导出并提示；处理动作统一，可选人工或派智能体执行；子任务全部完成时主任务自动办结且办结为终态；删除权限为创建人 / 管理员 / 任务类型管理者三者任一，删除级联子任务并撤回飞书待办。任务详情带附件区，主任务与子任务各自管各自的附件、互不继承，单个任务最多 8 个、区头标出已用数与上限，到上限后不允许再选并提示：来源有外部系统带入、群聊识别、智能体产出与手动上传四种，图片与文档都可点击预览，图片按缩略图网格展示、文档按行展示。附件同步飞书待办分两种带法——图片传原件、飞书侧可直接预览，文档只带平台可访问链接、点开回平台查看，避免大文件两边各存一份；同步状态逐条标注，失败的单条重试。上传与删除入口只给本层任务的处理人，已办结任务只读；上传、重试与删除都写入任务时间线，子任务的动态带子任务编号，在子任务详情里可追溯。'},
 'runs-agent':{name:'智能体平台 · 任务执行 · Agent | 执行任务',
   desc:'智能体侧的定时与触发类任务管理，区分会话创建与后台创建，可查看每条任务的执行记录。',
   fields:'名称、触发方式、执行方式、创建方式、执行内容、执行智能体、状态、更新人、更新时间、操作。定时触发配置项：触发时间、类型（一次性 / 重复）、重复方式（按分钟 / 按天 / 按周 / 按月）、每隔 XX 分钟、每日循环区间、截止时间。',
@@ -3175,6 +3578,18 @@ const PAGE_SPECS={
   desc:'智能体可复用能力的沉淀，分流程型（多节点流转，有独占详情页）与功能型（Skill 代码包，含 SKILL.md 与脚本，按版本发布）两类。',
   fields:'流程型卡片：技能名称、形态、节点数、在途、按时完成率、负责人、启停开关。功能型卡片：授权状态与使用状态双角标、技能名称、能力说明（超长折叠，可展开）、关联智能体、创建人、更新时间、引用次数、编辑 / 分享 / 删除。',
   logic:'新增入口统一在列表右上角，「自动创建 Skill」在新增按钮左侧、点击进自动创建弹窗；筛选条件（使用状态 / 授权状态 / 名称 / 智能体）对各页签通用。流程型技能点击进入独占详情页。功能型技能按四列卡片分页展示，每页 8 项；点技能名或「编辑」进 Skill 详情页，分享只做示意，删除时若已被智能体引用需先解除引用。'},
+'plaza-mcpnew':{name:'AI 能力广场 · 创建MCP服务',
+  desc:'把企业内部已有的服务登记成 MCP Server，登记时一并定下是否允许脱离 AI-Agent 平台在本地直接调用。',
+  fields:'名称（必填，20 字内）、关联业务id（必填，50 字符内）、是否开放本地使用（必填，开放 / 不开放）、描述（必填，200 字内）、工具及描述表格（工具 / URL / 工具描述 / 参数 / 操作）、取消、提交处理。工具行弹窗：工具名称、URL、工具描述（三项必填）、参数（选填，多个用逗号分隔）。',
+  logic:'从 MCP 页签右上「+ 创建MCP」进入，在能力广场内整页展开、列表区隐藏，点「返 回」或「取 消」回列表。关联业务id 只能英文开头、不能以下划线结尾、仅支持英文数字下划线，边输边校验并在输入框下标红；定义后不可修改，且不能与已有 MCP 的业务 id 重复。是否开放本地使用默认不开放，决定该 MCP 在申请使用弹窗里能否选本地调用。工具表格空态显示「暂无数据」，「添 加」弹窗填一行，已添加的行可编辑、删除，参数列显示入参个数。必填未填、业务 id 格式不符或一个工具都没加都不允许提交；提交后该 MCP 进入列表首位，授权状态为待授权。'},
+'plaza-mcpdetail':{name:'AI 能力广场 · MCP 详情页',
+  desc:'单个 MCP Server 的完整台账：对外的接入地址、暴露了哪些工具、以及当前被哪些应用方以什么方式在调用。',
+  fields:'面包屑（MCP广场 > 详情页）、服务名称、发布状态、是否支持本地调用、关联业务ID、描述、转移管理员、创建人与创建时间、使用数、SSE URL（带复制）。工具列表：编辑/更新、工具名称、工具说明、参数说明（查看）、关联接口、调用调试。使用数据：应用方式（代码开发 / 本地使用 / AI-Agent 平台）、应用场景、使用产品/项目、本地调用标识（VSCode / workbuddy / codex / 其他）、应用id、应用名称、使用申请人、更新时间、使用TOKEN、累计调用次数。底部：返回列表、申请使用。',
+  logic:'从 MCP 卡片「查看详情」进入，在能力广场内整页展开、列表区隐藏，点面包屑「MCP广场」、「返回列表」或切页签回列表。SSE URL 按关联业务 id 拼出，业务 id 定义后不可改，所以这个地址对调用方是稳定的。工具列表取该 MCP 登记的工具明细，新建的 MCP 直接取创建表单里填的工具行；参数说明与调用调试本次只做示意。使用数据按应用方式分列取值：使用产品/项目只在代码开发下有值，本地调用标识在代码开发与本地使用下有值，应用id 与应用名称只在 AI-Agent 平台下有值，其余列显示「--」；未开放本地使用的 MCP 只会有 AI-Agent 平台的记录，一条都没有时显示「暂无使用数据」，表尾给记录条数与累计调用次数合计。「申请使用」直接带着当前 MCP 打开申请弹窗，提交后仍留在详情页。'},
+'plaza-mcp':{name:'AI 能力广场 · MCP',
+  desc:'企业内部 MCP Server 的发现与申请入口，与智能体平台、AI 工作台平级的独立页面，四个页签分别对应 Agents / 知识仓库 / Skills / MCP 四类可申请能力。',
+  fields:'顶栏：Logo、四个能力页签、前往AI-Agent应用、用户头像。MCP 页签：搜索框（名称或业务 ID）、全部 / 我的单据两个子页签、应用 skill 下载、使用指南、+ 创建MCP。应用 skill 下载弹窗：skill 包名与版本号、使用场景说明、包内文件清单、三步本地配置步骤、下载 skill 包。卡片：MCP 名称、发布状态、业务 ID、工具说明摘要、支持本地调用标签、创建人、创建时间、使用数、申请使用、查看详情。我的单据：MCP Server、应用方式、应用标识、使用产品/项目、申请时间、状态（待审批 / 已通过 / 已驳回）。申请使用弹窗：应用方式（必填）、应用id 或 本地调用标识（必填，本地调用标识为多选面板，含已选数与清空）、应用产品/项目（选填，或按关联 Key 带出的所属项目与所属产品）、使用场景（必填，200 字内）、使用说明链接。',
+  logic:'从智能体平台顶栏「AI能力广场」或工作台「去 AI 能力广场」进入，点「前往AI-Agent应用」退回进来时的那个视图。搜索按 MCP 名称与业务 ID 模糊匹配，无结果时提示换关键词。申请使用的应用方式二选：选 AI-Agent平台时填应用id（取智能体平台已创建的智能体），选本地调用时该行隐藏、改选本地调用标识——四个固定选项 VSCode / workbuddy / codex / 其他，可多选，一个申请覆盖多个本地调用方，按钮上回显已选项、面板里给已选数与清空，一个都没选不允许提交；两种方式下使用场景都必填。应用产品/项目的填法跟着应用方式走：选 AI-Agent平台且所选智能体已配关联 Key 时，不让手选，直接按该 Key 归属带出所属项目与所属产品并标出来源 KeyID——Key 定了费用归集口径，产品/项目必须与之一致；该智能体没配 Key 或走本地调用时，回到可手选的下拉且为选填。换应用id 或换应用方式都会重新判定。本地调用这一项只对创建 MCP 时开放了本地使用的服务可选，未开放的置灰并标注原因，卡片与详情页同步标出该服务是否支持本地调用。应用 skill 包是平台通用的本地接入适配包，不按单个 MCP 区分，入口固定在列表区右上，弹窗里给使用场景、包内文件与本地配置步骤，下载不校验是否已有通过的申请。必填未填不允许提交；提交后写入「我的单据」并置为待审批，本地调用选了多个标识时应用标识列按顿号拼接展示，使用产品/项目列记下提交时的产品/项目（按 Key 带出的或手选的），没有则显示「--」。「查看详情」进 MCP 详情页，不再用弹窗。Agents / 知识仓库 / Skills 三个页签本次只保留入口，不展开列表。'},
 'skills-mcp':{name:'智能体平台 · 技能库 · MCP',
   desc:'外部 MCP Server 的接入清单，接入后作为能力挂载给智能体。',
   fields:'MCP 名称、能力说明、使用状态、授权状态、关联智能体。',
@@ -3218,8 +3633,8 @@ const PAGE_SPECS={
   logic:'任务类型是权限控制点与流转核心载体；配置去掉备案审核，改为保存即生效 + 测试模式 + 连通性校验；派单规则由业务系统定义，订阅智能体可选填；模型限速与熔断由企业网关统一治理。「支持按照组织架构查看」默认开启，开启后该类型的任务可被处理人的上级在任务执行页「我团队的任务」视角查看，关闭的类型在类型树上标出「不按组织架构查看」。'},
 'users':{name:'智能体平台 · 用户管理',
   desc:'平台用户与两组授权的维护：功能权限控制可见页面与可操作功能，数据管理权限控制可维护的对象范围。',
-  fields:'用户ID、姓名、登录账号、邮箱、角色、关联组织（组织名称 + 更新时间）、智能体数、操作。关联组织弹窗：所属部门、上级负责人、直属下级清单、组织来源与同步时间。任务类型管理权限四选一：按组织权限授权（默认）/ 不授权 / 按业务域授权 / 按单个类型授权。',
-  logic:'保存即生效，不设审核；无权限的入口前端不渲染，接口每次操作重新校验；数据管理权限按对象类型（智能体 / 知识库 / 项目空间 / 技能库 / 任务类型）分别授权。任务类型管理权限默认「按组织权限授权」，范围随组织位置自动变化（本人及直属下级处理的任务类型），组织架构调整后无需重新授权；需要固定范围时再改为按业务域或按单个类型授权。关联组织来自飞书组织同步，列表展示组织名称与最近更新时间，点击可查看该用户的所属部门、上级负责人与直属下级；组织层级与上下级关系在平台只读，调整在飞书组织架构中操作。上下级关系是任务执行页「我团队的任务」视角的取数依据。'},
+  fields:'用户ID、姓名、登录账号、邮箱、角色、关联组织（组织名称 + 更新时间）、智能体数、操作。关联组织弹窗：所属部门、上级负责人、直属下级清单、组织来源与同步时间。任务类型管理权限可组合：按组织权限授权（默认）/ 按业务域授权 / 按单个类型授权，多选取并集，都不勾为不授权。',
+  logic:'保存即生效，不设审核；无权限的入口前端不渲染，接口每次操作重新校验；数据管理权限按对象类型（智能体 / 知识库 / 项目空间 / 技能库 / 任务类型）分别授权。任务类型管理权限可组合授权、范围取并集：默认勾「按组织权限授权」，范围随组织位置自动变化（本人及直属下级处理的任务类型），组织架构调整后无需重新授权；需要固定范围时可叠加按业务域或按单个类型授权。关联组织来自飞书组织同步，列表展示组织名称与最近更新时间，点击可查看该用户的所属部门、上级负责人与直属下级；组织层级与上下级关系在平台只读，调整在飞书组织架构中操作。上下级关系是任务执行页「我团队的任务」视角的取数依据。'},
 'chatlog':{name:'智能体平台 · 会话记录',
   desc:'trace 粒度的消耗与执行情况留存，是各项执行上限取值的依据。一行 = 一条 trace（一次输入到一次输出），同一会话 ID 的多次来回占多行。',
   fields:'应用渠道、智能体、智能体id、创建时间、问题、输出、响应时长、消耗 tokens、自循环轮数、执行状态、会话来源、用户反馈、用户名、会话ID。traceID 与执行链路ID 不在列表展示，只在会话详情里给出。',
@@ -3230,8 +3645,8 @@ const PAGE_SPECS={
   logic:'从列表的会话 ID 进入，页头返回会话记录。该会话下的 trace 在「交互记录」里按时间正序纵向排列，每条一张卡片，卡头给「traceN · traceID · 执行链路ID · 时间 · 耗时与消耗 · 自循环轮数 · 执行状态」——trace 与执行链路是两个维度，两个 ID 并列展示，点击任一即复制到剪贴板；会话概要里的会话ID 同样可点击复制；从列表点进来的那条标「从列表进入」并描边高亮。trace 内过程按步展开：思考直接平铺，工具调用可展开看入参与返回原文（失败的调用标红），子智能体会话折叠时只给一行摘要（智能体、子会话 ID、耗时、消耗），展开后是一个与主会话同构的完整会话体——主智能体下发的输入、它自己的执行过程、返回给主智能体的输出；子会话内再调用子智能体时继续同样展开，层数不限，含下级会话的节点在摘要上标注。右上角「全部展开」一次性铺开所有 trace 的所有层级。未留存逐步原文的历史 trace 按自循环分轮记录还原，并在过程区标注。'},
 'wb-chat':{name:'AI 工作台 · 智能体伙伴与会话',
   desc:'用户侧工作入口：最左为智能体伙伴纵向栏，每个智能体一个独立会话，会话区顶部常驻「我的工作看板」，任务中心是其中一个分区。',
-  fields:'智能体伙伴列表、会话消息、工作看板指标、任务中心待办 / 跟进 / 关注计数、快捷动作。任务中心筛选：视角（全部视角 / 我的任务 / 团队任务）、状态页签、日期区间、处理人（多选）、名称编号搜索。',
-  logic:'切换智能体只切换显示，会话节点常驻以免延时回调丢失；看板可切换与收起，任务中心展开后可直接处理子任务或一键转智能体会话；项目上下文横幅出现时会话默认使用 KA 主理智能体并挂载该项目空间。任务中心视角与平台任务执行页同源但各记各的：团队任务取直属下级处理的、且任务类型开启「支持按照组织架构查看」的任务，全部视角为两者并集；视角跨刷新记忆；处理人候选只取当前视角可见的条目，切视角时自动剔除已失效的选项；状态页签计数跟随视角与筛选；团队视角下非本人的子任务只读。'},
+  fields:'智能体伙伴列表、会话消息、工作看板指标、任务中心待办 / 跟进 / 关注计数、快捷动作。当前任务上下文条：任务编号、名称、处理人与状态、详情入口、取消关联。任务中心筛选：视角（全部视角 / 我的任务 / 团队任务）、状态页签、日期区间、处理人（多选）、名称编号搜索。任务中心右侧智能体会话浮窗：智能体切换条、当前任务摘要、消息流、快捷动作（查进展 / 要建议 / 去处理 / 交给我执行 / 催办）、去工作台。任务详情附件区：附件数与上限（N/8）、图片缩略图、文档行（文件名 + 大小 + 上传人与时间 + 来源）、飞书同步标签、上传与删除入口。',
+  logic:'切换智能体只切换显示，会话节点常驻以免延时回调丢失；看板可切换与收起，任务中心展开后可直接处理子任务或一键转智能体会话；项目上下文横幅出现时会话默认使用 KA 主理智能体并挂载该项目空间。右侧「任务执行」的任务卡片点击即选中为当前会话任务（不跳详情，详情走卡上「详情 ›」）：卡片高亮、输入框上方常驻任务上下文条，当前智能体发一条开场消息并给出处理 / 转交 / 指派智能体执行入口，之后发送的消息都带该任务并按它作答。任务上下文跟人走，换智能体不清除、在新会话里补一条带入提示，同一任务在同一会话只发一次开场消息；进出项目上下文会一并清除。任务中心右侧智能体会话浮窗基于左侧选中任务，可切换智能体（每个智能体 × 每条任务一条独立消息流），可直接派该智能体执行，「去工作台」把这条任务带回工作台会话继续；浮窗可收起，收起后留重新唤起入口。任务中心视角与平台任务执行页同源但各记各的：团队任务取直属下级处理的、且任务类型开启「支持按照组织架构查看」的任务，全部视角为两者并集；视角跨刷新记忆；处理人候选只取当前视角可见的条目，切视角时自动剔除已失效的选项；状态页签计数跟随视角与筛选；团队视角下非本人的子任务只读。任务详情的附件区与平台任务执行页同一套口径。'},
 'dash':{name:'AI 工作台 · 经营看板',
   desc:'工作台的全屏看板视图，按分组查看看板项，支持收藏置顶。',
   fields:'看板分组、看板项名称、看板内容渲染区。',
@@ -3301,6 +3716,7 @@ function vis(id){const el=document.getElementById(id);return !!el&&!el.classList
 function pageKey(){
   if(vis('view-dash'))return 'dash';
   if(vis('view-workbench'))return 'wb-chat';
+  if(vis('view-plaza'))return pzTab!=='mcp'?'plaza-other':(vis('pz-mcp-new')?'plaza-mcpnew':(vis('pz-mcp-detail')?'plaza-mcpdetail':'plaza-mcp'));
   if(!vis('view-platform'))return '';
   if(vis('pg-agentconfig'))return 'agentconfig';
   if(vis('pg-wfconfig'))return 'wfconfig';
@@ -3334,6 +3750,301 @@ function emitPage(){
 function gotoWorkbench(){document.getElementById('view-platform').classList.add('hidden');document.getElementById('view-workbench').classList.remove('hidden');renderWbAll();maybePushWbDigest();emitPage()}
 function gotoPlatform(){document.getElementById('view-workbench').classList.add('hidden');document.getElementById('view-platform').classList.remove('hidden');emitPage()}
 function gotoPlatformResource(tab){gotoPlatform();showPage('resource');showRtab(tab)}
+
+/* ===== AI 能力广场 =====
+   独立视图，与智能体平台 / 工作台平级。从哪个视图进来就退回哪个视图。 */
+let pzTab='mcp',pzMcpSub='all',pzFrom='view-platform';
+const PZ_TAB_META={agents:{icon:'🗂',title:'Agents'},kb:{icon:'🗄',title:'知识仓库'},skills:{icon:'⚡',title:'Skills'}};
+/* 我的单据：当前登录人提交过的申请，way=agent/local */
+const PZ_ORDERS=[
+  {mcp:'知识库检索 MCP',way:'agent',ident:'aibot_ka_master',proj:'KA 客户经营中台',at:'2026-11-20 10:12',st:'已通过'},
+  {mcp:'BI 指标 MCP',way:'local',ident:'workbuddy、codex',proj:'',at:'2026-11-18 16:40',st:'待审批'},
+  {mcp:'企业微信 MCP',way:'agent',ident:'aibot_156_7781',proj:'',at:'2026-11-12 09:28',st:'已驳回'},
+];
+const PZ_ST_CLS={'已通过':'bg-emerald-100 text-emerald-700','待审批':'bg-amber-100 text-amber-700','已驳回':'bg-red-100 text-red-600'};
+
+function gotoPlaza(){
+  pzFrom=vis('view-workbench')?'view-workbench':'view-platform';
+  document.getElementById('view-workbench').classList.add('hidden');
+  document.getElementById('view-platform').classList.add('hidden');
+  document.getElementById('view-plaza').classList.remove('hidden');
+  showPzTab('mcp');
+}
+function plazaToPlatform(){
+  document.getElementById('view-plaza').classList.add('hidden');
+  document.getElementById(pzFrom).classList.remove('hidden');
+  emitPage();
+}
+function showPzTab(t){
+  pzTab=t;
+  document.querySelectorAll('#view-plaza .pztab').forEach(x=>x.classList.toggle('active',x.dataset.pz===t));
+  document.getElementById('pz-mcp').classList.toggle('hidden',t!=='mcp');
+  document.getElementById('pz-other').classList.toggle('hidden',t==='mcp');
+  if(t==='mcp'){closePzDetail();closePzNew();showPzMcpSub(pzMcpSub)}
+  else{const m=PZ_TAB_META[t];document.getElementById('pz-other-icon').textContent=m.icon;document.getElementById('pz-other-title').textContent=m.title}
+  emitPage();
+}
+function showPzMcpSub(s){
+  pzMcpSub=s;
+  document.querySelectorAll('#pz-mcp .pzsub').forEach(x=>x.classList.toggle('active',x.dataset.pzs===s));
+  document.getElementById('pz-mcp-all').classList.toggle('hidden',s!=='all');
+  document.getElementById('pz-mcp-mine').classList.toggle('hidden',s!=='mine');
+  s==='all'?renderPzMcp():renderPzOrders();
+}
+function renderPzMcp(){
+  const kw=(document.getElementById('pz-mcp-kw').value||'').trim().toLowerCase();
+  const list=MCP_ITEMS.filter(m=>!kw||m.name.toLowerCase().includes(kw)||(m.bid||'').toLowerCase().includes(kw));
+  document.getElementById('pz-mcp-empty').classList.toggle('hidden',list.length>0);
+  document.getElementById('pz-mcp-grid').innerHTML=list.map(m=>`
+    <div class="card p-4 flex flex-col">
+      <div class="flex items-start gap-2 mb-1">
+        <div class="font-bold text-[14px] leading-snug flex-1 min-w-0">${m.name}</div>
+        <span class="tag shrink-0 ${m.st==='待处理'?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700'}">${m.st||'已发布'}</span>
+      </div>
+      <div class="text-[11px] text-gray-400 col-mono border-l-2 border-gray-200 pl-1.5 mb-2.5">${m.bid}</div>
+      <div class="rounded-xl bg-gray-50 px-3 py-2.5 text-[11.5px] text-gray-500 leading-relaxed immediate-hover" title="${m.desc}">
+        #工具说明 - ${(m.tools||[]).join(' #')}
+      </div>
+      <div class="mt-2 h-[18px]">${m.local?'<span class="tag bg-violet-50 text-violet-600">支持本地调用</span>':''}</div>
+      <div class="flex items-center justify-between text-[11px] text-gray-400 mt-3 mb-2.5">
+        <span class="text-violet-500 font-semibold">@${m.by}</span><span class="col-mono">${m.at}</span>
+      </div>
+      <div class="flex items-center gap-2 mt-auto">
+        <span class="text-[11px] text-gray-400 mr-auto">使用数 ${m.refs}</span>
+        <button class="btn-p !py-1 !px-2.5 !text-[11.5px]" onclick="openPzApply('${m.name}')">申请使用</button>
+        <button class="btn-o !py-1 !px-2.5 !text-[11.5px]" onclick="openPzDetail('${m.name}')">查看详情</button>
+      </div>
+    </div>`).join('');
+}
+function renderPzOrders(){
+  document.getElementById('pz-order-tbody').innerHTML=PZ_ORDERS.length?PZ_ORDERS.map(o=>`
+    <tr class="border-b border-gray-50 hover:bg-violet-50/40">
+      <td class="px-5 py-3 font-semibold">${o.mcp}</td>
+      <td class="px-4 py-3 text-gray-500">${o.way==='local'?'本地调用':'AI-Agent平台'}</td>
+      <td class="px-4 py-3 text-gray-500 col-mono text-[11.5px]">${o.ident}</td>
+      <td class="px-4 py-3 text-gray-500">${o.proj||'<span class="text-gray-300">--</span>'}</td>
+      <td class="px-4 py-3 text-gray-400 col-mono text-[11.5px]">${o.at}</td>
+      <td class="px-5 py-3"><span class="tag ${PZ_ST_CLS[o.st]}">${o.st}</span></td>
+    </tr>`).join(''):'<tr><td colspan="6" class="px-5 py-12 text-center text-[12.5px] text-gray-400">还没有申请记录</td></tr>';
+}
+
+function openPzSkill(){$c('modal-pzskill').classList.remove('hidden')}
+function closePzSkill(){$c('modal-pzskill').classList.add('hidden')}
+
+/* ===== 创建 MCP 服务 =====
+   关联业务id 规则：英文开头、不以下划线结尾、只含英文数字下划线 */
+const PZN_BID_RE=/^[A-Za-z][A-Za-z0-9_]*[A-Za-z0-9]$/;
+let pznTools=[],pzntIdx=-1;
+function openPzNew(){
+  pznTools=[];
+  $c('pzn-name').value='';$c('pzn-bid').value='';$c('pzn-desc').value='';
+  document.querySelector('input[name="pzn-local"][value="0"]').checked=true;
+  $c('pzn-bid-err').classList.add('hidden');
+  pznCount();renderPznTools();
+  $c('pz-mcp-list').classList.add('hidden');
+  $c('pz-mcp-detail').classList.add('hidden');
+  $c('pz-mcp-new').classList.remove('hidden');
+  emitPage();
+}
+function closePzNew(){
+  $c('pz-mcp-new').classList.add('hidden');
+  $c('pz-mcp-list').classList.remove('hidden');
+  emitPage();
+}
+function pznCount(){
+  $c('pzn-name-c').textContent=$c('pzn-name').value.length;
+  $c('pzn-bid-c').textContent=$c('pzn-bid').value.length;
+  $c('pzn-desc-c').textContent=$c('pzn-desc').value.length;
+  const b=$c('pzn-bid').value.trim();
+  $c('pzn-bid-err').classList.toggle('hidden',!b||PZN_BID_RE.test(b));
+}
+function renderPznTools(){
+  $c('pzn-tool-tbody').innerHTML=pznTools.length?pznTools.map((t,i)=>`
+    <tr class="border-b border-gray-50">
+      <td class="px-4 py-2.5 font-semibold">${t.name}</td>
+      <td class="px-4 py-2.5 text-gray-500 col-mono text-[11.5px] break-all">${t.url}</td>
+      <td class="px-4 py-2.5 text-gray-500 immediate-hover" title="${t.desc}">${t.desc}</td>
+      <td class="px-4 py-2.5 text-gray-500">${t.params?t.params.split(/[,，]/).filter(Boolean).length:0}</td>
+      <td class="px-4 py-2.5">
+        <span class="text-violet-600 cursor-pointer mr-2.5" onclick="openPznTool(${i})">编辑</span>
+        <span class="text-gray-400 cursor-pointer hover:text-red-500" onclick="pznDelTool(${i})">删除</span>
+      </td>
+    </tr>`).join(''):'<tr><td colspan="5" class="px-4 py-12 text-center text-[12px] text-gray-400">暂无数据</td></tr>';
+}
+function openPznTool(i){
+  pzntIdx=i;const t=i>=0?pznTools[i]:{name:'',url:'',desc:'',params:''};
+  $c('pznt-title').textContent=i>=0?'编辑工具':'添加工具';
+  $c('pznt-name').value=t.name;$c('pznt-url').value=t.url;
+  $c('pznt-desc').value=t.desc;$c('pznt-params').value=t.params;
+  $c('modal-pzntool').classList.remove('hidden');
+}
+function closePznTool(){$c('modal-pzntool').classList.add('hidden')}
+function pzntSave(){
+  const name=$c('pznt-name').value.trim(),url=$c('pznt-url').value.trim(),desc=$c('pznt-desc').value.trim();
+  if(!name){toast('请填写工具名称');return}
+  if(!url){toast('请填写工具 URL');return}
+  if(!desc){toast('请填写工具描述');return}
+  const row={name,url,desc,params:$c('pznt-params').value.trim()};
+  pzntIdx>=0?pznTools[pzntIdx]=row:pznTools.push(row);
+  closePznTool();renderPznTools();
+}
+function pznDelTool(i){pznTools.splice(i,1);renderPznTools()}
+function pznSubmit(){
+  const name=$c('pzn-name').value.trim(),bid=$c('pzn-bid').value.trim(),desc=$c('pzn-desc').value.trim();
+  if(!name){toast('请填写名称');return}
+  if(!bid){toast('请填写关联业务id');return}
+  if(!PZN_BID_RE.test(bid)){toast('关联业务id 格式不符：英文开头、不以下划线结尾、仅英文数字下划线');return}
+  if(MCP_ITEMS.some(m=>m.bid===bid)){toast('关联业务id 已存在，请换一个');return}
+  if(!desc){toast('请填写描述');return}
+  if(!pznTools.length){toast('请至少添加一个工具');return}
+  const local=document.querySelector('input[name="pzn-local"]:checked').value==='1';
+  MCP_ITEMS.unshift({icon:'🧩',name,bid,local,desc,st:'待处理',tools:pznTools.map(t=>t.name),
+    toolRows:pznTools.slice(),agents:[],by:'罗紫函',at:nowStr(),refs:0,auth:'待授权',use:'未使用'});
+  closePzNew();showPzMcpSub('all');
+  toast('MCP 服务已提交处理（示意）：'+name+(local?'，已开放本地使用':'，未开放本地使用'));
+}
+
+/* MCP 详情页：在能力广场内整页展开，列表区隐藏 */
+let pzCur=null;
+function openPzDetail(name){
+  const m=MCP_ITEMS.find(x=>x.name===name);if(!m)return;pzCur=m;
+  $c('pzd-name').textContent=m.name;$c('pzd-bid').textContent=m.bid;
+  $c('pzd-desc').textContent=m.desc;$c('pzd-by').textContent=m.by;
+  $c('pzd-at').textContent=m.at;$c('pzd-refs').textContent=m.refs;
+  const pending=m.st==='待处理';
+  $c('pzd-st').textContent=m.st||'已发布';
+  $c('pzd-st').className='tag '+(pending?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700');
+  $c('pzd-local').innerHTML=m.local
+    ?'<span class="tag bg-violet-50 text-violet-600">支持本地调用</span>'
+    :'<span class="tag bg-gray-100 text-gray-500">未开放本地调用</span>';
+  $c('pzd-sse').textContent='http://vegamcp.chinawayltd.com/'+m.bid+'/sse';
+  renderPzDetailTools(m);renderPzUsage(m);
+  $c('pz-mcp-list').classList.add('hidden');
+  $c('pz-mcp-new').classList.add('hidden');
+  $c('pz-mcp-detail').classList.remove('hidden');
+  window.scrollTo(0,0);emitPage();
+}
+function pzdCopySse(){toast('已复制 SSE URL（示意）：'+$c('pzd-sse').textContent)}
+/* 工具列表：已有 MCP 取工具明细台账，新建的 MCP 取创建表单填的工具行 */
+function renderPzDetailTools(m){
+  const rows=PZ_TOOLS[m.bid]||(m.toolRows||[]).map(t=>({tool:t.name,desc:t.desc,params:t.params,api:t.url}));
+  $c('pzd-tool-tbody').innerHTML=rows.length?rows.map(t=>`
+    <tr class="border-b border-gray-50 hover:bg-violet-50/40">
+      <td class="px-4 py-3 font-semibold col-mono text-[11.5px]">${t.tool}</td>
+      <td class="px-4 py-3 text-gray-600 leading-relaxed">${t.desc||'—'}</td>
+      <td class="px-4 py-3"><span class="text-violet-600 cursor-pointer hover:underline" onclick="toast('参数说明（示意）：${t.params||'无入参'}')">查看</span></td>
+      <td class="px-4 py-3 text-gray-500 col-mono text-[11.5px]">${t.api||'—'}</td>
+      <td class="px-4 py-3"><button class="btn-o !py-1 !px-2.5 !text-[11px] whitespace-nowrap" onclick="toast('调用调试（示意）：${t.tool}')">调用调试</button></td>
+    </tr>`).join('')
+    :'<tr><td colspan="5" class="px-4 py-10 text-center text-[12px] text-gray-400">暂无工具</td></tr>';
+}
+/* 使用数据：按应用方式决定哪些列有值，代码开发看产品/项目，AI-Agent平台看应用id */
+function renderPzUsage(m){
+  const rows=PZ_USAGE[m.bid]||[],dash='<span class="text-gray-300">--</span>';
+  $c('pzd-usage-tbody').innerHTML=rows.length?rows.map(u=>`
+    <tr class="border-b border-gray-50 hover:bg-violet-50/40">
+      <td class="px-4 py-2.5"><span class="tag whitespace-nowrap ${PZ_WAY_CLS[u.way]}">${PZ_WAY_TXT[u.way]}</span></td>
+      <td class="px-4 py-2.5 text-gray-600">${u.scene}</td>
+      <td class="px-4 py-2.5 text-gray-500">${u.proj||dash}</td>
+      <td class="px-4 py-2.5 text-gray-500">${u.ident||dash}</td>
+      <td class="px-4 py-2.5 text-gray-500 col-mono text-[11.5px]">${u.aid||dash}</td>
+      <td class="px-4 py-2.5 text-gray-500">${u.aname||dash}</td>
+      <td class="px-4 py-2.5 text-gray-500 col-mono text-[11.5px]">${u.by}</td>
+      <td class="px-4 py-2.5 text-gray-400 col-mono text-[11.5px] whitespace-nowrap">${u.at}</td>
+      <td class="px-4 py-2.5 text-gray-500 whitespace-nowrap">${u.token}</td>
+      <td class="px-4 py-2.5 text-right font-semibold col-mono">${u.calls}</td>
+    </tr>`).join('')
+    :'<tr><td colspan="10" class="px-4 py-10 text-center text-[12px] text-gray-400">暂无使用数据</td></tr>';
+  $c('pzd-usage-foot').innerHTML=rows.length?`
+    <tr class="bg-gray-50/60 text-[11.5px]">
+      <td class="px-4 py-2.5 font-semibold text-gray-500" colspan="9">合计 ${rows.length} 条使用记录</td>
+      <td class="px-4 py-2.5 text-right font-bold text-violet-600 col-mono">${rows.reduce((s,u)=>s+u.calls,0)}</td>
+    </tr>`:'';
+}
+function closePzDetail(){
+  $c('pz-mcp-detail').classList.add('hidden');
+  $c('pz-mcp-list').classList.remove('hidden');
+  window.scrollTo(0,0);emitPage();
+}
+function pzApplyFromDetail(){if(pzCur)openPzApply(pzCur.name)}
+
+/* 申请使用：应用方式决定填应用id还是本地调用标识 */
+function openPzApply(name){
+  const m=MCP_ITEMS.find(x=>x.name===name);if(!m)return;pzCur=m;
+  $c('pza-name').textContent=m.name;
+  /* 未开放本地使用的 MCP：本地调用置灰不可选 */
+  const opt=$c('pza-way').querySelector('option[value="local"]');
+  opt.disabled=!m.local;
+  opt.textContent=m.local?'本地调用':'本地调用（该服务未开放）';
+  $c('pza-way').value='agent';
+  $c('pza-proj').innerHTML='<option value="">选择产品/项目（可搜索）</option>'
+    +projects.map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
+  $c('pza-aid').innerHTML='<option value="">请选择智能体平台创建的智能体id</option>'
+    +agents.map(a=>`<option value="${a.id}">${a.name}（${a.id}）</option>`).join('');
+  pzaLocalSel=[];$c('pza-local-panel').classList.add('hidden');renderPzaLocal();
+  $c('pza-scene').value='';pzaCount();pzaSwitchWay();pzaSyncKey();
+  $c('modal-pzapply').classList.remove('hidden');
+}
+function closePzApply(){$c('modal-pzapply').classList.add('hidden')}
+function pzaCount(){$c('pza-cnt').textContent=$c('pza-scene').value.length}
+function pzaSwitchWay(){
+  const local=$c('pza-way').value==='local';
+  $c('pza-row-aid').classList.toggle('hidden',local);
+  $c('pza-row-local').classList.toggle('hidden',!local);
+  $c('pza-row-local').classList.toggle('flex',local);
+  if(!local)$c('pza-local-panel').classList.add('hidden');
+  pzaSyncKey();
+}
+/* AI-Agent平台方式：所选智能体已配关联 Key 时，产品/项目按 Key 的归属带出、不手选 */
+function pzaKeyHit(){
+  if($c('pza-way').value!=='agent')return null;
+  const id=$c('pza-aid').value;
+  return id&&asKeyReady(id)?asTeamHit(asKeys[id]):null;
+}
+function pzaSyncKey(){
+  const h=pzaKeyHit(),box=$c('pza-proj-key');
+  $c('pza-proj').classList.toggle('hidden',!!h);
+  box.classList.toggle('hidden',!h);
+  if(h)box.innerHTML=`<div><span class="text-gray-400 mr-1.5">所属项目</span><b class="text-violet-700">${h.proj}</b></div>
+      <div><span class="text-gray-400 mr-1.5">所属产品</span>${h.prod}</div>
+      <div class="text-[11px] text-gray-400 pt-0.5">由关联 Key ${h.kid} 带出，不可修改</div>`;
+}
+/* 本地调用标识：可多选，一个申请可覆盖多个本地调用方 */
+const PZA_LOCAL_OPTS=['VSCode','workbuddy','codex','其他'];
+let pzaLocalSel=[];
+function pzaToggleLocal(){$c('pza-local-panel').classList.toggle('hidden')}
+document.addEventListener('click',e=>{
+  const p=$c('pza-local-panel');
+  if(p&&!p.classList.contains('hidden')&&!e.target.closest('#pza-local-panel')&&!e.target.closest('#pza-local-btn'))p.classList.add('hidden');
+});
+function pzaPickLocal(v,on){
+  pzaLocalSel=on?pzaLocalSel.concat([v]):pzaLocalSel.filter(x=>x!==v);
+  renderPzaLocal();
+}
+function pzaClearLocal(){pzaLocalSel=[];renderPzaLocal()}
+function renderPzaLocal(){
+  $c('pza-local-opts').innerHTML=PZA_LOCAL_OPTS.map(v=>`
+    <label class="flex items-center gap-2 px-1 py-1 rounded hover:bg-violet-50 cursor-pointer">
+      <input type="checkbox" class="accent-violet-600" value="${v}" ${pzaLocalSel.includes(v)?'checked':''}
+        onchange="pzaPickLocal('${v}',this.checked)">${v}
+    </label>`).join('');
+  $c('pza-local-cnt').textContent='已选 '+pzaLocalSel.length+' 项';
+  const t=$c('pza-local-txt');
+  t.textContent=pzaLocalSel.length?pzaLocalSel.join('、'):'请选择本地调用标识（可多选）';
+  t.classList.toggle('text-gray-400',!pzaLocalSel.length);
+}
+function pzApplySubmit(){
+  const local=$c('pza-way').value==='local';
+  const ident=local?pzaLocalSel.join('、'):$c('pza-aid').value;
+  if(!ident){toast(local?'请选择本地调用标识':'请选择应用id');return}
+  if(!$c('pza-scene').value.trim()){toast('请填写使用场景');return}
+  const h=pzaKeyHit(),proj=h?h.proj:$c('pza-proj').value;
+  PZ_ORDERS.unshift({mcp:pzCur.name,way:local?'local':'agent',ident,proj,at:nowStr(),st:'待审批'});
+  closePzApply();
+  toast('申请已提交（示意）：'+pzCur.name+' · '+(local?'本地调用':'AI-Agent平台')
+    +(h?'，产品/项目按关联 Key 带出：'+h.proj:'')+'，可在「我的单据」查看审批状态');
+  if(pzMcpSub==='mine')renderPzOrders();
+}
 
 function showPage(pg){
   ['agents','resource','projdetail','runs','agentconfig','wfconfig','skills','platform','users','chatlog','eval'].forEach(p=>document.getElementById('pg-'+p).classList.toggle('hidden',p!==pg));
@@ -3377,7 +4088,7 @@ const CHATLOGS=[
   {id:'C-2098',title:'核对调研访谈记录完整性',agent:'KA 主理智能体',aid:'aibot_178_9200',user:'罗紫函',ch:'预览',deep:true,st:'done',date:'2026-09-27 10:46',rt:96,src:'skills: ka-research-1, lark-…',fb:'-',tid:'tr-3b17c0',lkid:'lk-3b17c0',sid:'02a8c4…',
    q:'远航调研的 8 位访谈对象，记录都传到项目空间了吗？',a:'项目空间里只有 6 位访谈对象的记录，缺赵主管、陈专员…',
    rounds:[[5400,480,'检索项目空间访谈记录'],[7200,620,'解析文档核对访谈对象清单']]},
-  {id:'C-2096',title:'客户报价核算',agent:'报价 Agent',aid:'aibot_204_1130',user:'陈嘉禾',ch:'飞书',deep:false,st:'done',date:'2026-09-27 09:48',rt:38,src:'-',fb:'赞',tid:'tr-44a972',lkid:'lk-44a972',sid:'44a972…',
+  {id:'C-2096',title:'客户报价核算',agent:'报价Agent',aid:'aibot_quote_01',user:'陈嘉禾',ch:'飞书',deep:false,st:'done',date:'2026-09-27 09:48',rt:38,src:'-',fb:'赞',tid:'tr-44a972',lkid:'lk-44a972',sid:'44a972…',
    q:'按最新价目表核算山东正丰 3 条线路报价',a:'报价单已生成，含三条线路单价与总价…',rounds:[]},
   {id:'C-2095',title:'批量核对上月对账差异',agent:'财务对账智能体',aid:'aibot_311_4502',user:'苏未迟',ch:'预览',deep:true,st:'cost',date:'2026-09-26 17:12',rt:1106,src:'skills: fin-recon-2, lark-…',fb:'-',tid:'tr-a5f337',lkid:'lk-a5f337',sid:'a5f337…',
    q:'核对上月全部对账差异并列出待处理清单',a:'已核对 82% 批次，剩余清单见附表…',
@@ -3483,7 +4194,7 @@ function renderChatLog(){
     return `<tr class="border-b border-gray-50 hover:bg-violet-50/40 cursor-pointer align-top" onclick="openClDetail(${idx})">
       <td class="px-4 py-3 text-gray-600 whitespace-nowrap">${r.ch}</td>
       <td class="px-3 whitespace-nowrap">
-        <div class="text-gray-700">${cut(r.agent,10)}</div>
+        <div class="text-gray-700">${cut(r.agent,10)}${agentDelTag(r.agent)}</div>
         <div class="text-[10px] text-gray-400 mt-0.5">${r.deep?'深度智能体':'会话型'}</div>
       </td>
       <td class="px-3 text-gray-500 whitespace-nowrap col-mono !text-[11.5px]">${r.aid}</td>
@@ -3515,7 +4226,7 @@ function renderChatLog(){
 function openClDetail(i){
   const r=CHATLOGS[i],c=clStat(r),s=CL_STATUS[r.st];
   $c('cld-title').textContent=r.title;
-  $c('cld-sub').innerHTML=`${r.ch} · ${r.agent} · ${r.aid} · ${r.user} · ${r.date} · 响应时长 ${r.rt}s`
+  $c('cld-sub').innerHTML=`${r.ch} · ${r.agent}${agentDelTag(r.agent)} · ${r.aid} · ${r.user} · ${r.date} · 响应时长 ${r.rt}s`
     +` · traceID <span class="col-mono text-gray-600 cursor-pointer hover:text-violet-600" onclick="clCopy('${r.tid}','traceID')" title="点击复制 traceID">${r.tid}</span>`
     +` · 执行链路ID <span class="col-mono text-gray-600 cursor-pointer hover:text-violet-600" onclick="clCopy('${r.lkid}','执行链路ID')" title="点击复制执行链路ID">${r.lkid}</span>`
     +` · 会话ID <span class="col-mono text-gray-600 cursor-pointer hover:text-violet-600" onclick="clCopy('${r.sid}','会话ID')" title="点击复制会话ID">${r.sid}</span>`
@@ -3588,13 +4299,82 @@ const levelCfg={
 
 /* ===== 技能库：五 tab（Skills / MCP / 工具 / 数据表 / 看板） ===== */
 const MCP_ITEMS=[
-  {icon:'🧩',name:'CRM MCP Server',desc:'对接销售 CRM 的标准 MCP 服务，暴露商机查询、客户档案读取、阶段推进、跟进记录写入四类能力，权限跟随登录人的 CRM 数据范围。',tools:['商机查询','客户档案读取','阶段推进','跟进记录写入'],agents:['路书（销售AI）','KA 主理智能体'],by:'张伟',at:'2026-08-14 10:22',refs:37,auth:'授权可用',use:'使用中'},
-  {icon:'🎫',name:'天润客服 MCP',desc:'天润 case 单系统 MCP 封装，支持 case 列表查询、单据详情、状态回写与工单转任务，客成侧所有取数统一走这里。',tools:['case 列表查询','case 单详情','状态回写','工单转任务'],agents:['客成助手'],by:'李娜',at:'2026-08-20 15:04',refs:24,auth:'授权可用',use:'使用中'},
-  {icon:'📚',name:'知识库检索 MCP',desc:'企业知识空间语义检索服务，按客户/项目空间做权限隔离，返回片段带出处链接，供智能体做引用回答。',tools:['语义检索','片段出处查询'],agents:['KA 主理智能体','解决方案生成','客成助手'],by:'平台团队',at:'2026-07-28 09:41',refs:96,auth:'授权可用',use:'使用中'},
-  {icon:'📅',name:'飞书日程 MCP',desc:'读写飞书日历：查空闲时段、创建会议、拉参会人。用于拜访排期与项目例会自动预约。',tools:['查空闲时段','创建会议','拉参会人'],agents:['路书（销售AI）'],by:'王强',at:'2026-09-01 11:36',refs:8,auth:'授权可用',use:'未使用'},
-  {icon:'🏢',name:'企业微信 MCP',desc:'企微外部群与客户联系人接口，支持群消息发送、客户标签读取。当前仅测试环境开通，等待安全评审。',tools:['群消息发送','客户标签读取'],agents:[],by:'陈静',at:'2026-09-08 17:12',refs:0,auth:'待授权',use:'未使用'},
-  {icon:'📊',name:'BI 指标 MCP',desc:'数据中台指标服务，按指标编码取值并支持维度下钻，工作看板的口径统一从这里拉取。',tools:['指标取值','维度下钻','指标元信息查询'],agents:['KA 主理智能体','客成助手','路书（销售AI）'],by:'平台团队',at:'2026-08-30 14:08',refs:52,auth:'授权可用',use:'使用中'},
+  {icon:'🧩',name:'CRM MCP Server',bid:'crm_opportunity',local:false,desc:'对接销售 CRM 的标准 MCP 服务，暴露商机查询、客户档案读取、阶段推进、跟进记录写入四类能力，权限跟随登录人的 CRM 数据范围。',tools:['商机查询','客户档案读取','阶段推进','跟进记录写入'],agents:['路书（销售AI）','KA 主理智能体'],by:'张伟',at:'2026-08-14 10:22',refs:37,auth:'授权可用',use:'使用中'},
+  {icon:'🎫',name:'天润客服 MCP',bid:'tr_case',local:false,desc:'天润 case 单系统 MCP 封装，支持 case 列表查询、单据详情、状态回写与工单转任务，客成侧所有取数统一走这里。',tools:['case 列表查询','case 单详情','状态回写','工单转任务'],agents:['客成助手'],by:'李娜',at:'2026-08-20 15:04',refs:24,auth:'授权可用',use:'使用中'},
+  {icon:'📚',name:'知识库检索 MCP',bid:'kb_search',local:true,desc:'企业知识空间语义检索服务，按客户/项目空间做权限隔离，返回片段带出处链接，供智能体做引用回答。',tools:['语义检索','片段出处查询'],agents:['KA 主理智能体','解决方案生成','客成助手'],by:'平台团队',at:'2026-07-28 09:41',refs:96,auth:'授权可用',use:'使用中'},
+  {icon:'📅',name:'飞书日程 MCP',bid:'lark_calendar',local:false,desc:'读写飞书日历：查空闲时段、创建会议、拉参会人。用于拜访排期与项目例会自动预约。',tools:['查空闲时段','创建会议','拉参会人'],agents:['路书（销售AI）'],by:'王强',at:'2026-09-01 11:36',refs:8,auth:'授权可用',use:'未使用'},
+  {icon:'🏢',name:'企业微信 MCP',bid:'wecom_contact',local:false,desc:'企微外部群与客户联系人接口，支持群消息发送、客户标签读取。当前仅测试环境开通，等待安全评审。',tools:['群消息发送','客户标签读取'],agents:[],by:'陈静',at:'2026-09-08 17:12',refs:0,auth:'待授权',use:'未使用'},
+  {icon:'📊',name:'BI 指标 MCP',bid:'bi_metric',local:true,desc:'数据中台指标服务，按指标编码取值并支持维度下钻，工作看板的口径统一从这里拉取。',tools:['指标取值','维度下钻','指标元信息查询'],agents:['KA 主理智能体','客成助手','路书（销售AI）'],by:'平台团队',at:'2026-08-30 14:08',refs:52,auth:'授权可用',use:'使用中'},
 ];
+/* MCP 工具明细：详情页工具列表用，key 为关联业务id；tool=英文工具名 / api=关联接口 / params=入参 */
+function PZT(tool,cn,desc,params,api){return {tool,cn,desc,params,api}}
+const PZ_TOOLS={
+  crm_opportunity:[
+    PZT('opportunity_page','商机查询','按客户、阶段、负责人分页查询商机，仅返回登录人 CRM 数据范围内的记录。','customer_name, stage, owner, page, size','/v1/crm/mcp/opportunity/page'),
+    PZT('customer_profile','客户档案读取','读取客户主档与联系人信息，含分级、行业、历史合同额。','customer_id','/v1/crm/mcp/customer/profile'),
+    PZT('stage_advance','阶段推进','把指定商机推进到下一阶段，需带推进理由，写入 CRM 操作日志。','opportunity_id, target_stage, reason','/v1/crm/mcp/opportunity/stage'),
+    PZT('follow_record_add','跟进记录写入','为商机追加一条跟进记录，支持带附件链接。','opportunity_id, content, attach_url','/v1/crm/mcp/opportunity/follow'),
+  ],
+  tr_case:[
+    PZT('case_page','case 列表查询','按客户、状态、时间区间分页查询 case 单。','customer_name, status, start_time, end_time, page','/v1/tr/mcp/case/page'),
+    PZT('case_detail','case 单详情','查询单个 case 的处理过程、responsible 与 SLA 剩余时长。','case_id','/v1/tr/mcp/case/detail'),
+    PZT('case_status_write','状态回写','回写 case 单状态与处理结论，仅限有处理权限的工单。','case_id, status, conclusion','/v1/tr/mcp/case/status'),
+    PZT('case_to_task','工单转任务','把 case 单转为 AI 工作台任务并指派处理人。','case_id, assignee, due_date','/v1/tr/mcp/case/to-task'),
+  ],
+  kb_search:[
+    PZT('kb_semantic_search','语义检索','在指定知识空间内做语义检索，返回片段与相似度，按空间权限隔离。','space_id, query, top_k','/v1/kb/mcp/search/semantic'),
+    PZT('kb_chunk_source','片段出处查询','按片段 id 取原文出处与文档链接，供引用标注。','chunk_id','/v1/kb/mcp/chunk/source'),
+  ],
+  lark_calendar:[
+    PZT('calendar_free_busy','查空闲时段','查询指定人员在时间区间内的空闲时段。','user_ids, start_time, end_time','/v1/lark/mcp/calendar/freebusy'),
+    PZT('calendar_event_create','创建会议','创建飞书日程并发送邀请，支持带会议链接。','title, start_time, end_time, attendees','/v1/lark/mcp/calendar/event'),
+    PZT('calendar_attendee_list','拉参会人','读取指定日程的参会人及回执状态。','event_id','/v1/lark/mcp/calendar/attendee'),
+  ],
+  wecom_contact:[
+    PZT('wecom_group_send','群消息发送','向企微外部客户群发送消息，当前仅测试环境可用。','chat_id, msg_type, content','/v1/wecom/mcp/group/send'),
+    PZT('wecom_tag_read','客户标签读取','读取外部联系人的企微标签与所属客户。','external_user_id','/v1/wecom/mcp/contact/tag'),
+  ],
+  bi_metric:[
+    PZT('metric_value','指标取值','按指标编码与维度条件取指标值，口径由数据中台统一维护。','metric_code, dimensions, period','/v1/bi/mcp/metric/value'),
+    PZT('metric_drill','维度下钻','对指定指标按维度下钻，返回分组明细。','metric_code, drill_dimension, period','/v1/bi/mcp/metric/drill'),
+    PZT('metric_meta','指标元信息查询','查询指标的口径说明、计算公式与可用维度。','metric_code','/v1/bi/mcp/metric/meta'),
+  ],
+};
+/* MCP 使用数据：way code=代码开发 / local=本地使用 / agent=AI-Agent平台
+   使用产品/项目只在代码开发下有值；本地调用标识只在代码开发与本地使用下有值；应用id/应用名称只在 AI-Agent平台下有值 */
+function PZU(way,scene,o){return Object.assign({way,scene,proj:'',ident:'',aid:'',aname:'',by:'',at:'',token:'已推送至飞书',calls:0},o||{})}
+const PZ_USAGE={
+  crm_opportunity:[
+    PZU('agent','商机阶段推进提醒',{aid:'aibot_116_7803',aname:'路书（销售AI）',by:'leidonghua',at:'2026-11-27 14:21:39',calls:1302}),
+    PZU('agent','KA 客户档案取数',{aid:'aibot_873_3964',aname:'KA 主理智能体',by:'tongyezhuo',at:'2026-11-27 14:17:22',calls:388}),
+    PZU('agent','销售日报跟进记录回写',{aid:'aibot_879_7674',aname:'销售管理-beta',by:'tongyezhuo',at:'2026-11-26 09:12:50',calls:471}),
+  ],
+  tr_case:[
+    PZU('agent','客户 case 单状态播报',{aid:'aibot_865_7669',aname:'客成助手',by:'chenjing',at:'2026-11-27 11:14:08',calls:232}),
+    PZU('agent','工单转任务',{aid:'aibot_967_3295',aname:'客成助手-排班',by:'xiyi',at:'2026-11-25 10:42:52',calls:79}),
+  ],
+  kb_search:[
+    PZU('agent','方案问答引用检索',{aid:'aibot_789_10721',aname:'解决方案生成',by:'liuyang01',at:'2026-11-27 10:32:37',calls:2860}),
+    PZU('agent','KA 空间知识检索',{aid:'aibot_970_8937',aname:'KA 主理智能体',by:'wangjinsheng',at:'2026-11-27 10:14:00',calls:1204}),
+    PZU('local','售前随身问答',{ident:'workbuddy',by:'zhangwei',at:'2026-11-26 19:05:11',calls:566}),
+    PZU('local','标品文档速查',{ident:'其他',by:'haokexin',at:'2026-11-24 15:48:02',token:'待推送',calls:43}),
+    PZU('code','知识检索接口联调',{proj:'智能客服 2.0',ident:'VSCode',by:'luozihan',at:'2026-11-27 09:50:18',calls:318}),
+    PZU('code','检索召回率回归脚本',{proj:'知识中台',ident:'codex',by:'rensiyu',at:'2026-11-23 21:02:44',calls:127}),
+  ],
+  lark_calendar:[
+    PZU('agent','拜访排期自动预约',{aid:'aibot_116_7803',aname:'路书（销售AI）',by:'wangqiang',at:'2026-11-20 16:30:21',calls:64}),
+  ],
+  wecom_contact:[],
+  bi_metric:[
+    PZU('agent','工作看板指标口径取值',{aid:'aibot_873_3964',aname:'KA 主理智能体',by:'tongyezhuo',at:'2026-11-27 13:52:50',calls:1980}),
+    PZU('agent','客成健康度指标下钻',{aid:'aibot_865_7669',aname:'客成助手',by:'chenjing',at:'2026-11-26 17:26:09',calls:742}),
+    PZU('local','销管报表本地核对',{ident:'workbuddy',by:'rensiyu',at:'2026-11-27 08:41:33',calls:289}),
+    PZU('code','指标服务接口联调',{proj:'销管报表',ident:'VSCode',by:'luozihan',at:'2026-11-27 11:36:55',calls:410}),
+    PZU('code','指标口径批量校验',{proj:'数据中台',ident:'codex',by:'zhoutian',at:'2026-11-22 20:18:07',token:'待推送',calls:96}),
+  ],
+};
+const PZ_WAY_TXT={code:'代码开发',local:'本地使用',agent:'AI-Agent 平台'};
+const PZ_WAY_CLS={code:'bg-sky-50 text-sky-600',local:'bg-violet-50 text-violet-600',agent:'bg-emerald-50 text-emerald-600'};
 /* ===== 数据表模型 =====
    kind: upload=上传数据表（平台内，人工维护） / custom=自定义数据表（平台内，智能体可写）
    字段只描述业务语义：字段名 / 类型 / 中文名 / 数据示例 / 业务含义 / 枚举说明
@@ -4654,7 +5434,7 @@ function openQuickCfg(id){
 function closeQuickCfg(){document.getElementById('modal-quickcfg').classList.add('hidden')}
 function qcFillAgent(cur){
   document.getElementById('qc-agent').innerHTML='<option value="">请选择智能体</option>'
-    +myApps.concat(agents.map(a=>a.name)).filter((v,i,a)=>a.indexOf(v)===i)
+    +myApps.concat(agentOpts().map(a=>a.name)).filter((v,i,a)=>a.indexOf(v)===i)
       .map(n=>`<option value="${n}"${n===cur?' selected':''}>${n}</option>`).join('');
 }
 function qcFillBiz(cur){
@@ -6447,6 +7227,137 @@ function retryFsSync(id){
   t.timeline&&t.timeline.push([nowStamp(),`${ME} 手动重试飞书待办同步，已同步成功`]);
   renderRunMine();renderWbTasks();toast(`「${t.title}」飞书待办已重试同步成功`);
 }
+
+/* ================= 任务附件 =================
+   同步到飞书待办分两种带法：图片传原件，飞书侧可直接预览；文档只带平台可访问链接，
+   避免大文件在平台与飞书各存一份。两种带法的同步状态各自记录，失败可单条重试。 */
+const TASK_FILE_MAX=8;
+const taskFileHost=(t,path)=>path==null?t:subAt(t,path);
+const taskFileList=(t,path)=>{const h=taskFileHost(t,path);return (h&&h.files)||[]};
+const taskFileIsImg=f=>f.kind==='image';
+const taskFileIcon=f=>taskFileIsImg(f)?'🖼️':(/\.pdf$/i.test(f.name)?'📕':/\.(xlsx|xls|csv)$/i.test(f.name)?'📊':/\.(pptx|ppt)$/i.test(f.name)?'📙':'📄');
+/* 飞书同步标签：图片为原件上传，文档为链接带入；fail 时可重试 */
+function taskFileFs(f){
+  if(f.fsFail)return{k:'fail',txt:'同步失败',cls:'bg-red-100 text-red-600',tip:'附件同步飞书待办失败，可重试；重试前飞书侧看不到该附件'};
+  return taskFileIsImg(f)
+    ?{k:'img',txt:'已传飞书',cls:'bg-blue-100 text-blue-700',tip:'图片以原件上传至飞书待办，飞书侧可直接预览'}
+    :{k:'doc',txt:'已带链接',cls:'bg-indigo-100 text-indigo-700',tip:'文档以平台可访问链接带入飞书待办描述，点击回平台查看，不在飞书侧另存一份'};
+}
+function taskFilePreview(tid,path,i){
+  const f=taskFileList(wbTasks.find(x=>x.id===tid),path)[i];if(!f)return;
+  toast(`预览「${f.name}」（示意）`);
+}
+/* 子任务的附件动态要带上子任务编号，否则子任务详情的时间线按编号过滤时取不到 */
+const taskFileAt=(t,path)=>path==null?'':`（子任务 #${subKeyOf(t,path)}）`;
+function retryTaskFileSync(tid,path,i){
+  const t=wbTasks.find(x=>x.id===tid);if(!t)return;
+  const f=taskFileList(t,path)[i];if(!f)return;
+  f.fsFail=false;
+  t.timeline.push([nowStamp(),`${ME} 重试附件「${f.name}」${taskFileAt(t,path)}同步，已${taskFileIsImg(f)?'上传原件至':'带链接进'}飞书待办`]);
+  tdRefresh();renderTcDetail&&renderTcDetail();toast(`「${f.name}」已重试同步成功`);
+}
+function delTaskFile(tid,path,i){
+  const t=wbTasks.find(x=>x.id===tid);if(!t)return;
+  const ls=taskFileList(t,path),f=ls[i];if(!f)return;
+  if(!confirm(`确认删除附件「${f.name}」？删除后飞书待办里的${taskFileIsImg(f)?'图片':'链接'}一并移除。`))return;
+  ls.splice(i,1);
+  t.timeline.push([nowStamp(),`${ME} 删除附件「${f.name}」${taskFileAt(t,path)}，飞书待办同步移除`]);
+  tdRefresh();renderTcDetail&&renderTcDetail();toast('附件已删除');
+}
+/* 附件区：主任务与子任务各自管各自的附件，互不继承 */
+function taskFileBlock(t,sub,path){
+  const host=sub||t,fs=host.files||[],canEdit=!host.done&&(sub?subIsMine(sub):isMainOwner(t));
+  const pa=path==null?'null':`'${path}'`;
+  const imgs=fs.map((f,i)=>({f,i})).filter(x=>taskFileIsImg(x.f));
+  const docs=fs.map((f,i)=>({f,i})).filter(x=>!taskFileIsImg(x.f));
+  const fsTag=(f,i)=>{const s=taskFileFs(f);return `<span class="tag ${s.cls} !text-[9.5px]" title="${attrEsc(s.tip)}">${s.txt}</span>${s.k==='fail'?`<button class="text-[10px] text-violet-600 hover:text-violet-700 ml-1" onclick="event.stopPropagation();retryTaskFileSync(${t.id},${pa},${i})">重试</button>`:''}`};
+  const del=i=>canEdit?`<button class="text-[10px] text-gray-300 hover:text-red-500 ml-1.5" title="删除附件" onclick="event.stopPropagation();delTaskFile(${t.id},${pa},${i})">✕</button>`:'';
+  return `
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-[12.5px] font-bold">📎 附件${fs.length?` · ${fs.length}/${TASK_FILE_MAX}`:''}</span>
+      <span class="text-[10.5px] text-gray-400">点击可预览；图片传原件到飞书待办，文档带平台链接</span>
+      ${canEdit?`<button class="btn-o !py-0.5 !px-2 text-[11px] ml-auto shrink-0" onclick="openTaskFile(${t.id},${pa})">+ 上传</button>`
+        :`<span class="text-[10.5px] text-gray-300 ml-auto shrink-0">${host.done?'已办结，不可增删附件':'非本人任务，不可增删附件'}</span>`}
+    </div>
+    ${fs.length?`<div class="mb-4 max-w-2xl space-y-2.5">
+      ${imgs.length?`<div class="flex flex-wrap gap-2.5">${imgs.map(({f,i})=>`
+        <div class="w-[112px] cursor-pointer group" onclick="taskFilePreview(${t.id},${pa},${i})">
+          <div class="h-[74px] rounded-lg border border-gray-200 bg-gradient-to-br from-violet-50 to-gray-100 flex items-center justify-center text-[22px] group-hover:border-violet-300">${taskFileIcon(f)}</div>
+          <div class="text-[10.5px] text-gray-600 mt-1 truncate" title="${attrEsc(f.name)}">${taskEsc(f.name)}</div>
+          <div class="flex items-center mt-0.5">${fsTag(f,i)}${del(i)}</div>
+        </div>`).join('')}</div>`:''}
+      ${docs.length?`<div class="rounded-xl border border-gray-100 divide-y divide-gray-50">${docs.map(({f,i})=>`
+        <div class="flex items-center gap-2 px-3 py-2 hover:bg-gray-50/60">
+          <span class="text-[15px] shrink-0">${taskFileIcon(f)}</span>
+          <span class="text-[12px] text-gray-700 truncate cursor-pointer hover:text-violet-600" title="${attrEsc(f.name)}" onclick="taskFilePreview(${t.id},${pa},${i})">${taskEsc(f.name)}</span>
+          <span class="text-[10.5px] text-gray-400 shrink-0">${f.size}</span>
+          <span class="text-[10.5px] text-gray-400 shrink-0 ml-auto">${taskEsc(f.by)} · ${f.at}${f.from?` · ${f.from}`:''}</span>
+          ${fsTag(f,i)}${del(i)}
+        </div>`).join('')}</div>`:''}
+    </div>`
+    :`<div class="text-[11.5px] text-gray-300 border border-dashed border-gray-200 rounded-lg py-2.5 text-center mb-4 max-w-2xl">暂无附件${canEdit?'，可点右上「+ 上传」添加':''}</div>`}`;
+}
+/* 上传弹窗：原型里给一组候选文件示意选取，类型按扩展名判定 */
+let afTaskId=null,afPath=null,afPick=[];
+const TASK_FILE_CANDS=[
+  {name:'现场照片-设备面板.jpg',kind:'image',size:'1.6 MB'},
+  {name:'客户确认截图.png',kind:'image',size:'520 KB'},
+  {name:'问题排查记录.docx',kind:'doc',size:'78 KB'},
+  {name:'费用核对明细.xlsx',kind:'doc',size:'214 KB'},
+  {name:'客户反馈汇总.pdf',kind:'doc',size:'3.2 MB'}
+];
+function openTaskFile(id,path){
+  const t=wbTasks.find(x=>x.id===id);if(!t)return;
+  const host=taskFileHost(t,path);if(!host)return;
+  if(host.done){toast('已办结任务不可增删附件');return}
+  afTaskId=id;afPath=path==null?null:String(path);afPick=[];
+  document.getElementById('af-target').innerHTML=path==null
+    ?`任务：<b class="text-gray-600">${taskEsc(t.title)}</b>`
+    :`子任务 <b class="text-gray-600">#${subKeyOf(t,path)}「${taskEsc(host.n)}」</b>`;
+  renderTaskFilePick();
+  document.getElementById('modal-taskfile').classList.remove('hidden');
+}
+function renderTaskFilePick(){
+  document.getElementById('af-cands').innerHTML=TASK_FILE_CANDS.map((c,i)=>`
+    <label class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg border ${afPick.includes(i)?'border-violet-300 bg-violet-50/60':'border-gray-100'} cursor-pointer hover:border-violet-200">
+      <input type="checkbox" class="accent-violet-600" ${afPick.includes(i)?'checked':''} onchange="afToggle(${i})">
+      <span class="text-[14px]">${taskFileIcon(c)}</span>
+      <span class="text-[12px] text-gray-700 truncate">${taskEsc(c.name)}</span>
+      <span class="text-[10.5px] text-gray-400 ml-auto shrink-0">${c.size}</span>
+      <span class="tag ${c.kind==='image'?'bg-blue-100 text-blue-700':'bg-indigo-100 text-indigo-700'} !text-[9.5px] shrink-0">${c.kind==='image'?'传原件':'带链接'}</span>
+    </label>`).join('');
+  document.getElementById('af-cnt').textContent=afPick.length?`已选 ${afPick.length} 个`:'未选择文件';
+  const has=taskFileList(wbTasks.find(x=>x.id===afTaskId),afPath).length;
+  document.getElementById('af-quota').textContent=`已有 ${has} 个 · 上限 ${TASK_FILE_MAX} 个`;
+}
+function afToggle(i){
+  if(afPick.includes(i))afPick=afPick.filter(x=>x!==i);
+  else{
+    const t=wbTasks.find(x=>x.id===afTaskId);
+    if(taskFileList(t,afPath).length+afPick.length>=TASK_FILE_MAX){toast(`单个任务最多挂 ${TASK_FILE_MAX} 个附件`);renderTaskFilePick();return}
+    afPick.push(i);
+  }
+  renderTaskFilePick();
+}
+function closeTaskFile(){document.getElementById('modal-taskfile').classList.add('hidden')}
+function confirmTaskFile(){
+  if(!afPick.length){toast('请选择要上传的文件');return}
+  const t=wbTasks.find(x=>x.id===afTaskId);if(!t)return;
+  const host=taskFileHost(t,afPath);if(!host)return;
+  if(!host.files)host.files=[];
+  const names=[],at=nowStamp();
+  afPick.forEach(i=>{
+    const c=TASK_FILE_CANDS[i];
+    host.files.push({name:c.name,kind:c.kind,size:c.size,by:ME,at,from:'手动上传'});
+    names.push(c.name);
+  });
+  const imgN=afPick.filter(i=>TASK_FILE_CANDS[i].kind==='image').length;
+  const docN=afPick.length-imgN;
+  const way=[imgN?`${imgN} 张图片已传原件`:'',docN?`${docN} 个文档已带链接`:''].filter(Boolean).join('、');
+  t.timeline.push([at,`${ME} 上传附件：${names.join('、')}${taskFileAt(t,afPath)}，${way}到飞书待办`]);
+  closeTaskFile();tdRefresh();renderTcDetail&&renderTcDetail();renderWbTasks&&renderWbTasks();
+  toast(`已上传 ${afPick.length} 个附件，${way}到飞书待办`);
+}
 const rmRange=()=>({from:document.getElementById('rm-from').value,to:document.getElementById('rm-to').value});
 function rmResetRange(){
   const d=defaultRange();
@@ -6871,15 +7782,15 @@ function tdRefresh(){
   if(!document.getElementById('modal-taskdetail').classList.contains('hidden')&&tdLastId)openTaskDetail(tdLastId);
 }
 /* ---- 任务删除：创建人 / 管理员 / 该任务类型的管理权限，三者任一即可删；处理人本身不可删 ---- */
-const meUser=()=>users.find(u=>u.name===ME)||{role:'普通用户',types:{mode:'none',domains:[],codes:[]}};
+const meUser=()=>users.find(u=>u.name===ME)||{role:'普通用户',types:{modes:[],domains:[],codes:[]}};
 /* 任务的 type 是「一级 › 二级 › 三级」串，按一级业务域或类型编码匹配授权范围 */
 function typeInMyScope(type){
-  const u=meUser(),sc=u.types||{mode:'none',domains:[],codes:[]};
+  const u=meUser(),sc=u.types||{modes:[],domains:[],codes:[]};
   const domain=(type||'').split('›')[0].trim();
-  if(sc.mode==='domain')return sc.domains.includes(domain);
-  if(sc.mode==='code'){
+  if(sc.modes.includes('domain')&&sc.domains.includes(domain))return true;
+  if(sc.modes.includes('code')){
     const codes=taskTypeTree.flatMap(g=>g.children.filter(c=>(type||'').includes(c.l2)).map(c=>c.code));
-    return codes.some(c=>sc.codes.includes(c));
+    if(codes.some(c=>sc.codes.includes(c)))return true;
   }
   return false;
 }
@@ -7012,6 +7923,7 @@ function openTaskDetail(id){
     <div class="grid grid-cols-4 gap-x-4 gap-y-2.5 text-[11.5px] mb-4">
       ${info.map(([k,v])=>`<div><div class="text-gray-400">${k}</div><div class="text-gray-700 mt-0.5 break-all">${v}</div></div>`).join('')}
     </div>
+    ${taskFileBlock(t,null,null)}
     <div class="flex items-center gap-2 mb-2">
       <span class="text-[12.5px] font-bold">子任务处理记录</span>
       <span class="text-[10.5px] text-gray-400">仅列本任务的直接下级；下级自己的子任务在它的详情里添加</span>
@@ -7510,20 +8422,20 @@ const SCOPE_DEFS=[{k:'agent',n:'智能体管理权限'},{k:'kb',n:'知识库管�
 let users=[
   {id:1393,name:'罗紫函',acct:'luozihan',mail:'luozihan@example.com',role:'管理员',agents:55,sup:null,
    func:['chat','chat-exp','user','kb','kb-comp','skill','skill-board','run','run-assign','pf','pf-model-cfg','pf-task-cfg'],
-   types:{mode:'domain',domains:['服务一条链','营销管理'],codes:[]},scopes:{agent:12,kb:13,proj:10,skill:6}},
+   types:{modes:['domain'],domains:['服务一条链','营销管理'],codes:[]},scopes:{agent:12,kb:13,proj:10,skill:6}},
   {id:1392,name:'木明',acct:'muming',mail:'muming@example.com',role:'普通用户',agents:8,sup:null,
    func:['chat','kb','run','run-assign','pf','pf-task-cfg'],
-   types:{mode:'domain',domains:['服务一条链'],codes:[]},scopes:{agent:4,kb:3,proj:2,skill:1}},
+   types:{modes:['domain'],domains:['服务一条链'],codes:[]},scopes:{agent:4,kb:3,proj:2,skill:1}},
   {id:1391,name:'郝可欣',acct:'haokexin',mail:'haokexin@example.com',role:'普通用户',agents:12,sup:'罗紫函',
-   func:['chat','kb','skill','run'],types:{mode:'code',domains:[],codes:['MKT-DISPATCH']},scopes:{agent:6,kb:5,proj:3,skill:2}},
+   func:['chat','kb','skill','run'],types:{modes:['code'],domains:[],codes:['MKT-DISPATCH']},scopes:{agent:6,kb:5,proj:3,skill:2}},
   {id:1390,name:'王磊',acct:'wanglei',mail:'wanglei@example.com',role:'普通用户',agents:3,sup:null,
-   func:['run','run-assign'],types:{mode:'org',domains:[],codes:[]},scopes:{agent:2,kb:1,proj:4,skill:0}},
+   func:['run','run-assign'],types:{modes:['org'],domains:[],codes:[]},scopes:{agent:2,kb:1,proj:4,skill:0}},
   {id:1389,name:'任思宇',acct:'rensiyu',mail:'rensiyu@example.com',role:'普通用户',agents:21,sup:'罗紫函',
-   func:['chat','kb','skill','skill-board','run'],types:{mode:'org',domains:[],codes:[]},scopes:{agent:9,kb:7,proj:2,skill:3}},
+   func:['chat','kb','skill','skill-board','run'],types:{modes:['org'],domains:[],codes:[]},scopes:{agent:9,kb:7,proj:2,skill:3}},
   {id:1388,name:'何伟文',acct:'heweiwen',mail:'heweiwen@example.com',role:'普通用户',agents:6,sup:'木明',
-   func:['chat','kb','run'],types:{mode:'org',domains:[],codes:[]},scopes:{agent:3,kb:4,proj:1,skill:0}},
+   func:['chat','kb','run'],types:{modes:['org'],domains:[],codes:[]},scopes:{agent:3,kb:4,proj:1,skill:0}},
   {id:1387,name:'刘洋',acct:'liuyang',mail:'liuyang@example.com',role:'普通用户',agents:2,sup:'罗紫函',
-   func:['run'],types:{mode:'org',domains:[],codes:[]},scopes:{agent:1,kb:0,proj:2,skill:0}}
+   func:['run'],types:{modes:['org'],domains:[],codes:[]},scopes:{agent:1,kb:0,proj:2,skill:0}}
 ];
 /* 组织架构由飞书同步，平台只读；任务按组织架构查看与用户列表的关联组织都取这份来源 */
 const ORG_SYNC={name:'G7易流飞书组织同步',at:'2026-11-18 03:00:12'};
@@ -7538,10 +8450,11 @@ function deptPathOf(name){
 /* 直属下级：只算汇报线上的下一层，不递归 */
 function directReports(name){return users.filter(u=>u.sup===name).map(u=>u.name)}
 function typesLabel(t){
-  if(t.mode==='org')return '按组织权限：本人及直属下级';
-  if(t.mode==='domain')return t.domains.length?`业务域：${t.domains.join(' / ')}`:'未授权';
-  if(t.mode==='code')return t.codes.length?`指定类型：${t.codes.join(' / ')}`:'未授权';
-  return '未授权';
+  const parts=[];
+  if(t.modes.includes('org'))parts.push('组织权限：本人及直属下级');
+  if(t.modes.includes('domain')&&t.domains.length)parts.push(`业务域：${t.domains.join(' / ')}`);
+  if(t.modes.includes('code')&&t.codes.length)parts.push(`指定类型：${t.codes.join(' / ')}`);
+  return parts.length?parts.join(' + '):'未授权';
 }
 function resetUsers(){document.getElementById('us-role').value='';document.getElementById('us-kw').value='';renderUsers()}
 function renderUsers(){
@@ -7597,7 +8510,7 @@ function toggleUser(id){
 let ucEdit=null;
 function openUserCfg(id){
   const isNew=id<0, u=isNew?null:users.find(x=>x.id===id);
-  ucEdit={id,func:isNew?['run']:[...u.func],types:isNew?{mode:'org',domains:[],codes:[]}:JSON.parse(JSON.stringify(u.types))};
+  ucEdit={id,func:isNew?['run']:[...u.func],types:isNew?{modes:['org'],domains:[],codes:[]}:JSON.parse(JSON.stringify(u.types))};
   document.getElementById('uc-title').textContent=isNew?'新增用户':`编辑用户 · ${u.name}`;
   document.getElementById('uc-role').value=isNew?'普通用户':u.role;
   document.getElementById('uc-name').value=isNew?'':u.name;
@@ -7641,18 +8554,22 @@ function renderUcTypes(){
   const t=ucEdit.types, all=taskTypeTree.flatMap(g=>g.children.filter(c=>c.enabled).map(c=>({code:c.code,label:`${g.l1} › ${c.l2}`})));
   document.getElementById('uc-types').innerHTML=`
     <div class="flex gap-4 text-[12px] text-gray-600">
-      ${[['org','按组织权限授权'],['none','不授权'],['domain','按业务域授权'],['code','按单个类型授权']].map(([m,n])=>`
-        <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="uc-tmode" class="accent-violet-600" ${t.mode===m?'checked':''} onchange="ucTypeMode('${m}')">${n}</label>`).join('')}
+      ${[['org','按组织权限授权'],['domain','按业务域授权'],['code','按单个类型授权']].map(([m,n])=>`
+        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-violet-600" ${t.modes.includes(m)?'checked':''} onchange="ucTypeMode('${m}')">${n}</label>`).join('')}
     </div>
-    ${t.mode==='org'?`<div class="pt-1"><p class="text-[11px] text-gray-400">范围随组织位置自动变化：可维护本人及直属下级处理的任务类型，组织架构调整后无需重新授权</p></div>`:''}
-    ${t.mode==='domain'?`<div class="flex flex-wrap gap-x-4 gap-y-1.5 pt-1">${taskTypeTree.map(g=>`
+    ${t.modes.includes('org')?`<div class="pt-1"><p class="text-[11px] text-gray-400">范围随组织位置自动变化：可维护本人及直属下级处理的任务类型，组织架构调整后无需重新授权</p></div>`:''}
+    ${t.modes.includes('domain')?`<div class="flex flex-wrap gap-x-4 gap-y-1.5 pt-1">${taskTypeTree.map(g=>`
       <label class="flex items-center gap-1.5 text-[12px] text-gray-600 cursor-pointer"><input type="checkbox" class="accent-violet-600" ${t.domains.includes(g.l1)?'checked':''} onchange="ucTypePick('domains','${g.l1}')">${g.l1}</label>`).join('')}
       <p class="text-[11px] text-gray-400 w-full">已授权业务域下后续新增的任务类型自动纳入管理范围</p></div>`:''}
-    ${t.mode==='code'?`<div class="space-y-1 pt-1 max-h-32 overflow-y-auto">${all.map(x=>`
+    ${t.modes.includes('code')?`<div class="space-y-1 pt-1 max-h-32 overflow-y-auto">${all.map(x=>`
       <label class="flex items-center gap-1.5 text-[12px] text-gray-600 cursor-pointer"><input type="checkbox" class="accent-violet-600" ${t.codes.includes(x.code)?'checked':''} onchange="ucTypePick('codes','${x.code}')">${x.label}</label>`).join('')}
       <p class="text-[11px] text-gray-400">仅列启用中的类型；不在范围内的类型不会出现在该用户的任务配置树中</p></div>`:''}`;
 }
-function ucTypeMode(m){ucEdit.types.mode=m;renderUcTypes()}
+function ucTypeMode(m){
+  const arr=ucEdit.types.modes;
+  ucEdit.types.modes=arr.includes(m)?arr.filter(x=>x!==m):[...arr,m];
+  renderUcTypes();
+}
 function ucTypePick(field,v){
   const arr=ucEdit.types[field];
   ucEdit.types[field]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
@@ -7875,7 +8792,7 @@ function openRaTask(){
   document.getElementById('rt-evcat').value='任务事件';
   document.querySelector('input[name="rt-tstate"][value="完成"]').checked=true;
   document.querySelectorAll('.rt-out').forEach(c=>c.checked=false);
-  document.getElementById('rt-agent').innerHTML='<option value="">选择可管理的智能体</option>'+agents.map(a=>`<option>${a.name}</option>`).join('');
+  document.getElementById('rt-agent').innerHTML='<option value="">选择可管理的智能体</option>'+agentOpts().map(a=>`<option>${a.name}</option>`).join('');
   rtFillEvents();rtEvCatChange();rtTrigChange();rtSpanChange();rtModeChange();rtKindChange();
   document.getElementById('modal-ratask').classList.remove('hidden');
 }
@@ -8321,9 +9238,38 @@ function agBadge(b){
     :b==='待更新'?'bg-orange-100 text-orange-500':b==='已停用'?'bg-red-100 text-red-500':'bg-blue-100 text-blue-600';
   return `<span class="tag ${cls}">${b}</span>`;
 }
+/* ================= 智能体删除 =================
+   列表按 del 标记过滤，不从数组里摘除；会话记录存的是智能体名称与 id 的快照，
+   与本数组没有引用关系，所以历史会话不随删除消失，只在行上标「已删除」。 */
+const ICON_TRASH='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 4.2h10.8M6 4.2V2.7h4v1.5M4.1 4.2l.6 9.1h6.6l.6-9.1"/><path d="M6.7 6.7v4.4M9.3 6.7v4.4"/></svg>';
+const delAgentNames=new Set();
+const agentIsDeleted=n=>delAgentNames.has(n);
+/* 已删除标记：会话记录等留存页用，名称后缀一个灰标签 */
+const agentDelTag=n=>agentIsDeleted(n)?'<span class="tag bg-gray-100 text-gray-400 ml-1" title="智能体已删除，历史会话记录保留">已删除</span>':'';
+/* 下拉与挂载清单都不给已删除的智能体，避免选到已不存在的对象 */
+const agentOpts=()=>agents.filter(a=>!a.del);
+function delAgentBtn(id,flow){
+  return `<button class="text-gray-300 hover:text-red-500" title="删除智能体" onclick="delAgent('${id}',${!!flow})">${ICON_TRASH}</button>`;
+}
+function delAgent(id,flow){
+  const a=(flow?wfAgents:agents).find(x=>x.id===id);if(!a)return;
+  if(!flow&&a.hot){toast('平台内置智能体不可删除');return}
+  if(!confirm(`确认删除智能体「${a.name}」？\n\n创建人：${a.by}\n删除后：本列表不再展示，项目空间挂载与定时任务一并解除；历史会话记录保留可查。\n删除不可恢复。`))return;
+  a.del=true;delAgentNames.add(a.name);
+  projects.forEach(p=>{
+    if(!(p.agents||[]).includes(a.name))return;
+    p.agents=p.agents.filter(x=>x!==a.name);
+    if(p.defaultAgent===a.name)p.defaultAgent=p.agents[0]||'';
+  });
+  if(myApps.includes(a.name)){myApps=myApps.filter(x=>x!==a.name);if(document.getElementById('wb-agent-col'))renderAppChips()}
+  renderAgents();
+  if(document.getElementById('proj-agent-filter')){renderProjAgentFilter();renderProjects()}
+  if(document.getElementById('cl-from'))renderChatLog();
+  toast(`「${a.name}」已删除，历史会话记录保留`);
+}
 /* 工作流Agent 卡片：挂载项分工具 / 知识库 / 数据表 / MCP 服务四类计数 */
 function renderWfAgentCards(){
-  document.getElementById('agent-grid').innerHTML=wfAgents.map(a=>{
+  document.getElementById('agent-grid').innerHTML=wfAgents.filter(a=>!a.del).map(a=>{
     const tn=a.tools?a.tools.split(',').length:0;
     const row=(label,n,txt)=>`<div class="flex gap-1">${label}(${n}): <span class="${n?'text-violet-500':'text-gray-400'} truncate">${n?txt:'--'}</span></div>`;
     return `
@@ -8348,7 +9294,9 @@ function renderWfAgentCards(){
       <label class="flex items-center gap-1.5"><input type="checkbox" class="accent-violet-600" ${a.doc?'checked':''} ${a.off?'disabled':''} onclick="toast('文档生成（示意）')">文档生成</label>
     </div>
     <div class="flex gap-2 mt-3 justify-end items-center">
-      <button class="text-gray-300 hover:text-violet-600 text-sm mr-auto" title="运行记录" onclick="toast('运行记录（示意）')">◴</button>
+      <button class="text-gray-300 hover:text-violet-600 text-sm" title="运行记录" onclick="toast('运行记录（示意）')">◴</button>
+      ${delAgentBtn(a.id,true)}
+      <span class="mr-auto"></span>
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="openWfConfig('${a.id}')">配置</button>
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="toast('预览（示意）')">预览</button>
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="toast('分享（示意）')">分享</button>
@@ -8358,7 +9306,7 @@ function renderWfAgentCards(){
 function renderAgents(){
   if(aTab==='flow'){renderWfAgentCards();return}
   /* 主理智能体为深度Agent，其余归自主规划 */
-  const list=agents.filter(a=>aTab==='deep'?a.hot:!a.hot);
+  const list=agents.filter(a=>!a.del&&(aTab==='deep'?a.hot:!a.hot));
   document.getElementById('agent-grid').innerHTML=list.map(a=>`
   <div class="card p-4 ${a.hot?'!border-violet-300 ring-1 ring-violet-100':''}">
     <div class="flex items-center justify-between mb-3">
@@ -8375,7 +9323,10 @@ function renderAgents(){
       <div>工具: <span class="text-violet-500">${a.tools}</span></div>
       <div>知识库: <span class="text-violet-500">${a.kb}</span></div>
     </div>
-    <div class="flex gap-2 mt-3 justify-end">
+    <div class="flex gap-2 mt-3 justify-end items-center">
+      <button class="text-gray-300 hover:text-violet-600 text-sm" title="运行记录" onclick="toast('运行记录（示意）')">◴</button>
+      ${a.hot?`<span class="text-gray-200 cursor-not-allowed" title="平台内置智能体，不可删除">${ICON_TRASH}</span>`:delAgentBtn(a.id,false)}
+      <span class="mr-auto"></span>
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="openAgentConfig('${a.id}')">配置</button>
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="toast('预览（示意）')">预览</button>
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="toast('分享（示意）')">分享</button>
@@ -9164,6 +10115,7 @@ function renderProjects(){
 /* ===== 关联智能体 ===== */
 let agentProjId=null, agentDefaultSel='';
 const manageableAgents=[...new Set(agents.map(a=>a.name).concat(allApps))];
+const manageableLive=()=>manageableAgents.filter(a=>!agentIsDeleted(a));
 function openProjAgents(id){
   agentProjId=id;const p=projects.find(x=>x.id===id);agentDefaultSel=p.defaultAgent||p.agents[0];
   document.getElementById('pa-sub').textContent=p.name+' · 选择项目默认使用的智能体（群会话与任务默认由其处理）';
@@ -9188,7 +10140,7 @@ function togglePaAdd(){
 function renderPaAdd(){
   const p=projects.find(x=>x.id===agentProjId);
   const kw=(document.getElementById('pa-add-search').value||'').trim();
-  const list=manageableAgents.filter(a=>!p.agents.includes(a)&&(!kw||a.includes(kw)));
+  const list=manageableLive().filter(a=>!p.agents.includes(a)&&(!kw||a.includes(kw)));
   document.getElementById('pa-add-list').innerHTML=list.map(a=>`
   <div class="flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-violet-50/60 text-[12.5px]">
     <span>🤖</span><span class="flex-1">${a}</span>
@@ -9439,8 +10391,10 @@ const AS_TEAM_KEYS=[
   {kid:'LTAI-2b56ef08',sec:'Vn4dR9wL',proj:'KA 客户经营中台',prod:'销售管理 · KA 主理'},
   {kid:'LTAI-91ad4c7e',sec:'Hs6jT3yB',proj:'检修运维数字化',prod:'设备运维 · 工单中心'},
 ];
-/* 已发布的智能体给一份已配好的 Key 做示意，其余为未配置 */
+/* 已发布的智能体给几份已配好的 Key 做示意，其余为未配置 */
 asKeys['aibot_ka_master']={kid:'LTAI-2b56ef08',sec:'Vn4dR9wL'};
+asKeys['aibot_quote_01']={kid:'LTAI-7f3c9a21',sec:'Zq8mK2pX'};
+asKeys['aibot_624_297']={kid:'LTAI-91ad4c7e',sec:'Hs6jT3yB'};
 function asCfg(){
   if(!asKeys[asAgent.id])asKeys[asAgent.id]={kid:'',sec:''};
   return asKeys[asAgent.id];
@@ -9934,11 +10888,13 @@ function wbShowSession(){
 function wbResetSessions(){
   document.getElementById('wb-chat').innerHTML='';wbPaneSeq=0;
   Object.keys(wbPaneIds).forEach(k=>delete wbPaneIds[k]);
-  wbGreeted.clear();
+  wbGreeted.clear();wbTaskCtx=null;renderWbTaskCtx();
 }
 function switchAgent(a){
   if(a===currentAgent){wbShowSession();return}
-  currentAgent=a;renderAppChips();renderQuickActions();
+  currentAgent=a;renderAppChips();renderQuickActions();renderWbTaskCtx();
+  /* 任务上下文跟人走：换智能体不丢当前任务，新会话里补一条带入提示 */
+  if(wbCtxEntry())wbTaskCtxIntro();
   wbAgentScopeSummary(a);toast(`已切换至「${agentNick(a)}」会话`);
 }
 /* 快捷动作分两段：当前智能体的专属能力（随切换变化）+ 工作台通用动作 */
@@ -10326,9 +11282,10 @@ function wbSend(){
   }
   inp.value='';
   const chat=wbChatEl();
-  chat.insertAdjacentHTML('beforeend',`<div class="flex gap-3 mb-4 flex-row-reverse"><div class="w-8 h-8 rounded-full bg-violet-600 text-white flex items-center justify-center shrink-0 text-sm">罗</div><div class="bg-violet-600 text-white rounded-xl rounded-tr-none px-4 py-3 text-[13px] max-w-lg">${v}</div></div>`);
+  const ctx=wbCtxEntry();
+  chat.insertAdjacentHTML('beforeend',`<div class="flex gap-3 mb-4 flex-row-reverse"><div class="w-8 h-8 rounded-full bg-violet-600 text-white flex items-center justify-center shrink-0 text-sm">罗</div><div class="max-w-lg">${ctx?`<div class="text-[10px] text-violet-500 mb-1 text-right truncate">📋 ${ctx.key} ${ctx.title}</div>`:''}<div class="bg-violet-600 text-white rounded-xl rounded-tr-none px-4 py-3 text-[13px]">${v}</div></div></div>`);
   const tid='wbt-'+Date.now();
-  chat.insertAdjacentHTML('beforeend',`<div class="flex gap-3 mb-4" id="${tid}"><div class="w-8 h-8 shrink-0">${agentAvatarSvg(currentAgent,32)}</div><div><div class="text-[11px] text-gray-400 mb-1" title="${currentAgent}">${agentNick(currentAgent)} 刚刚</div><div class="bg-gray-50 rounded-xl rounded-tl-none px-4 py-3 text-[13px] text-gray-700 max-w-lg typing">正在基于${curProject?'项目统一上下文':'可用知识库'}处理…</div></div></div>`);
+  chat.insertAdjacentHTML('beforeend',`<div class="flex gap-3 mb-4" id="${tid}"><div class="w-8 h-8 shrink-0">${agentAvatarSvg(currentAgent,32)}</div><div><div class="text-[11px] text-gray-400 mb-1" title="${currentAgent}">${agentNick(currentAgent)} 刚刚</div><div class="bg-gray-50 rounded-xl rounded-tl-none px-4 py-3 text-[13px] text-gray-700 max-w-lg typing">正在基于${ctx?`任务 ${ctx.key} 的上下文`:(curProject?'项目统一上下文':'可用知识库')}处理…</div></div></div>`);
   chat.scrollTop=chat.scrollHeight;
   setTimeout(()=>{
     const bubble=document.getElementById(tid).querySelector('.typing, .bg-gray-50');
@@ -10336,12 +11293,30 @@ function wbSend(){
     if(wbQuoteIntent(v)){document.getElementById(tid).remove();chat.scrollTop=chat.scrollHeight;return}
     if(wbPageIntent(v)){document.getElementById(tid).remove();chat.scrollTop=chat.scrollHeight;return}
     if(wbTaskIntent(v)){document.getElementById(tid).remove();chat.scrollTop=chat.scrollHeight;return}
-    const reply=curProject
+    const reply=ctx
+      ?wbCtxReply(ctx,v)
+      :curProject
       ?`已基于「${curProject.customer}」项目上下文完成「${v}」初稿：<br>· 引用 Project Summary 3 处、公司知识仓库 2 篇（可溯源）<br>· 相关行动项已拆解为待办，<b>待你确认后</b>同步飞书待办<br>· 文档已保存至项目空间，可在「我的空间-生成的文档」查看`
       :`收到，「${v}」正在处理。提示：从「我的空间-项目空间」进入具体项目后，我可以携带项目上下文直接产出。`;
     bubble.innerHTML=reply;
     chat.scrollTop=chat.scrollHeight;
   },1400);
+}
+/* 带任务上下文时的应答：回到这条任务上，并给出该任务可做的下一步 */
+function wbCtxReply(c,v){
+  const t=c.t,s=c.s,i=wbTaskCtx.idx==null?'null':`'${wbTaskCtx.idx}'`;
+  const can=s?subActable(t,wbTaskCtx.idx):isMainOwner(t);
+  const last=(t.timeline||[]).slice(-1)[0];
+  return `围绕当前任务 <b>${c.key}</b>「${c.title}」回答「${v}」：
+    <div class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">· 任务状态：${c.done?'已完成':t.due} · 处理人 ${c.handler}${t.proc?` · ${t.proc} ${t.node}节点${t.sla?'，SLA '+t.sla:''}`:''}
+    ${last?`<br>· 最近动态：${last[0]} ${taskEsc(last[1])}`:''}
+    <br>· 已引用该任务的时间线、附件与${t.proj?`项目「${t.proj}」上下文`:'个人任务上下文'}</div>
+    ${c.done?'':`<div class="flex gap-2 mt-2 flex-wrap">
+      ${can?`<button class="btn-p !py-1 !px-3 text-[11px]" onclick="openTaskHandle(${t.id},${i})">按建议处理</button>
+      <button class="btn-o !py-1 !px-3 text-[11px]" onclick="${s?`wbSubAgent(${t.id},${i})`:`wbAgentAction(${t.id})`}">⚙️ 交给智能体执行</button>`
+      :`<button class="btn-o !py-1 !px-3 text-[11px]" onclick="toast('已在飞书提醒 ${c.handler}（附任务卡片）')">🔔 催 ${c.handler}</button>`}
+      <button class="text-[11px] text-gray-400 hover:text-violet-600 self-center" onclick="tcOpenTask(${t.id},${i})">详情 ›</button>
+    </div>`}`;
 }
 /* ================= 通用任务模块：工作台交互（v16） ================= */
 /* 数据模型：任务不区分归属类型，仅有来源 + 是否关联项目空间（proj 为空即个人任务） */
@@ -10401,21 +11376,37 @@ const wbTasks=[
 ];
 /* 平台任务执行页扩展字段：任务说明 / 主任务 / 子任务(处理人+处理说明) / 创建时间 / 处理人 / 任务备注 */
 const wbTaskExtra={
-  482317:{createdAt:'08-24 14:02',desc:'客户提供调度系统全量数据字典，含运单/车辆/司机三张主表',parent:'远航项目数据对接方案',handler:'罗紫函',remark:'KA 客户，本周五前必须给到',subs:[
-    {n:'确认数据脱敏口径',h:'罗紫函',note:'与客户 IT 确认仅提供脱敏字段',done:true},
+  482317:{createdAt:'08-24 14:02',desc:'客户提供调度系统全量数据字典，含运单/车辆/司机三张主表',parent:'远航项目数据对接方案',handler:'罗紫函',remark:'KA 客户，本周五前必须给到',
+   files:[
+    {name:'远航调度系统-数据字典 v1.2.xlsx',kind:'doc',size:'286 KB',by:'KA 主理智能体',at:'08-24 14:02',from:'群聊识别'},
+    {name:'客户 IT 侧字段口径说明.docx',kind:'doc',size:'64 KB',by:'罗紫函',at:'08-25 10:12',from:'手动上传'}],
+   subs:[
+    {n:'确认数据脱敏口径',h:'罗紫函',note:'与客户 IT 确认仅提供脱敏字段',done:true,
+     files:[{name:'脱敏口径确认截图.png',kind:'image',size:'412 KB',by:'罗紫函',at:'08-25 09:40',from:'手动上传'}]},
     {n:'整理字典并发送客户',h:'刘洋',note:'待脱敏口径同步后导出',done:false}]},
   719304:{createdAt:'08-24 16:42',desc:'确认 V3 版一页纸方案的报价与交付周期表述',parent:'一页纸方案输出',handler:'罗紫函',remark:'定稿后同步项目群并归档项目空间',subs:[
     {n:'报价区间确认',h:'罗紫函',note:'待财务口径确认',done:false},
     {n:'排版校对',h:'罗紫函',agent:'KA 主理智能体',note:'已出初版，待报价回填',done:true}]},
   305618:{createdAt:'08-25 09:30',desc:'预约客户信息部+运营部管理层汇报会，输出议程',parent:'远航项目周度推进',handler:'罗紫函',remark:'会议室需支持 20 人视频',subs:[]},
   558203:{createdAt:'08-25 17:35',desc:'将徐州聚鸿拜访纪要补录至 CRM 并关联商机',parent:'徐州聚鸿商机跟进',handler:'罗紫函',remark:'',bizNo:'CRM · OPP-2026-0873',subs:[],
+   files:[
+    {name:'徐州聚鸿拜访纪要.docx',kind:'doc',size:'52 KB',by:'路书（销售AI）',at:'08-25 17:35',from:'智能体产出'},
+    {name:'现场白板照片.jpg',kind:'image',size:'2.1 MB',by:'罗紫函',at:'08-25 17:38',from:'手动上传'}],
    /* 扩展字段：CRM 推送任务时随带的冗余信息，平台原样展示，与基础信息同格式 */
    ext:{'客户等级':'A 类 · KA','所属区域':'华东 · 徐州','商机金额':'预计 220 万','商机阶段':'CR3 方案验证'}},
   /* 617452-2 演示多级拆解：子任务自己也可以继续拆子任务，层级不限 */
   617452:{createdAt:'08-23 09:12',desc:'KA 客户报障司机端定位漂移，安抚+诊断并行',handler:'罗紫函',remark:'KA 客户，注意客情',
-   ext:{'客户等级':'A 类 · KA','报障渠道':'客服热线','设备型号':'T90-Pro','影响车辆数':'12 台'},subs:[
+   ext:{'客户等级':'A 类 · KA','报障渠道':'客服热线','设备型号':'T90-Pro','影响车辆数':'12 台'},
+   files:[
+    {name:'司机端定位漂移录屏截图.png',kind:'image',size:'1.2 MB',by:'智能客服-CASE单',at:'08-23 09:12',from:'外部系统带入'},
+    {name:'漂移车辆轨迹对比图.jpg',kind:'image',size:'860 KB',by:'技术诊断助手',at:'08-23 11:20',from:'智能体产出'},
+    {name:'工单#4821 客户报障记录.pdf',kind:'doc',size:'1.8 MB',by:'智能客服-CASE单',at:'08-23 09:12',from:'外部系统带入'},
+    {name:'GPS 上报明细-近7天.xlsx',kind:'doc',size:'4.6 MB',by:'罗紫函',at:'08-23 14:20',from:'手动上传',fsFail:true}],
+   subs:[
     {n:'客户安抚',h:'罗紫函',agent:'客成助手',note:'话术草稿已确认并发送',done:true},
-    {n:'技术诊断',h:'罗紫函',agent:'技术诊断助手',note:'初判 GPS 模块固件问题，复核中',done:false,subs:[
+    {n:'技术诊断',h:'罗紫函',agent:'技术诊断助手',note:'初判 GPS 模块固件问题，复核中',done:false,
+     files:[{name:'固件版本比对表.xlsx',kind:'doc',size:'128 KB',by:'技术诊断助手',at:'08-23 15:06',from:'智能体产出'}],
+     subs:[
       {n:'调取问题车辆轨迹日志',h:'罗紫函',note:'取近 7 天 12 台车轨迹',done:true,doneAt:'08-23 14:20',subs:[
         {n:'导出原始 GPS 上报明细',h:'罗紫函',note:'含卫星数与信号强度字段',done:true,doneAt:'08-23 11:40'},
         {n:'标注漂移时间段',h:'罗紫函',note:'定位到 3 段异常窗口',done:true,doneAt:'08-23 14:18'}]},
@@ -10443,7 +11434,9 @@ const wbTaskExtra={
   396512:{createdAt:'08-22 11:20',desc:'设备恢复后客成回访确认，工单闭环',handler:'王芳（客成）',remark:'客户确认解决',doneAt:'08-23 15:48',subs:[
     {n:'闭环回访',h:'王芳（客成）',note:'客户确认已解决',done:true,doneAt:'08-23 15:48'}]},
   /* 直属下级的任务 */
-  735461:{createdAt:'08-26 09:12',desc:'客户要求给出安全培训排期并确认讲师',parent:'新景昌车队安全方案',handler:'任思宇',remark:'客户侧要求本周内给排期',subs:[
+  735461:{createdAt:'08-26 09:12',desc:'客户要求给出安全培训排期并确认讲师',parent:'新景昌车队安全方案',handler:'任思宇',remark:'客户侧要求本周内给排期',
+   files:[{name:'安全培训排期表-草稿.xlsx',kind:'doc',size:'36 KB',by:'任思宇',at:'08-26 15:20',from:'手动上传'}],
+   subs:[
     {n:'对接内部讲师档期',h:'任思宇',note:'已约交付中心',done:false}]},
   735462:{createdAt:'08-25 08:40',desc:'商机停滞 7 天，要求本周完成二次拜访并回写跟进记录',handler:'任思宇',remark:'日报驱动派单，需回写 CRM',bizNo:'CRM · OPP-2026-0901',subs:[]},
   735463:{createdAt:'08-26 14:20',desc:'客户对账单金额有争议，需客成核对计费明细后答复',handler:'郝可欣',remark:'投诉类，需当日答复',subs:[]},
@@ -10458,7 +11451,7 @@ function deriveBizNo(t){
   return m?`case 单系统 · #${m[1]}`:'';
 }
 wbTasks.forEach(t=>{
-  Object.assign(t,{createdAt:'—',desc:'',parent:null,handler:'罗紫函',remark:'',bizNo:'',doneAt:'',agent:null,agentAt:'',subs:[]},wbTaskExtra[t.id]||{});
+  Object.assign(t,{createdAt:'—',desc:'',parent:null,handler:'罗紫函',remark:'',bizNo:'',doneAt:'',agent:null,agentAt:'',subs:[],files:[]},wbTaskExtra[t.id]||{});
   t.bizNo=deriveBizNo(t);
 });
 
@@ -10501,7 +11494,7 @@ function renderWbTasks(){
     (list.length?`<div class="text-[11px] text-gray-400 font-semibold">我的待办 ${list.length}</div>${mineHtml}`:'')+
     (follow.length?`<div class="text-[11px] text-gray-400 font-semibold ${list.length?'mt-4':''}">我转交 · 跟进中 ${follow.length} <span class="font-normal">智能体自动盯，进展主动告知</span></div>${followHtml}`:'')+
     (!list.length&&!follow.length?(kw?`<div class="text-center text-gray-300 text-xs py-6">没有匹配「${kw}」的任务</div>`:'<div class="text-center text-gray-400 text-xs py-6">待办已清空 🎉</div>'):'');
-  renderPinnedTc();renderBoard();
+  renderWbTaskCtx();renderPinnedTc();renderBoard();
   if(!document.getElementById('task-center').classList.contains('hidden')){renderTcList();renderTcDetail()}
   if(!document.getElementById('pg-runs').classList.contains('hidden'))renderRunMine();
 }
@@ -10555,8 +11548,87 @@ function entryCardBody(e,extra){
       ${open?`<div class="mt-1.5 space-y-2">${ss.map((x,i)=>wbSubRow(t,x,base?`${base}-${i+1}`:String(i+1))).join('')}</div>`:''}
     </div>`:''}`;
 }
-/* 条目卡片：与任务中心左侧卡片共用 entryCardBody，整卡可点进任务中心详情
-   卡内按钮一律 event.stopPropagation()，避免点按钮时误触发进详情 */
+/* ===== 当前任务上下文：右侧任务卡片点击 = 选中并带入会话，不跳详情页 ===== */
+let wbTaskCtx=null;   // {id, idx, key}
+function wbCtxEntry(){
+  if(!wbTaskCtx)return null;
+  const t=wbTasks.find(x=>x.id===wbTaskCtx.id);if(!t)return null;
+  const s=wbTaskCtx.idx==null?null:subAt(t,wbTaskCtx.idx);
+  if(wbTaskCtx.idx!=null&&!s)return null;
+  return {t,s,key:wbTaskCtx.key,title:s?s.n:t.title,handler:s?s.h:(t.transfer?t.transfer.to:(t.handler||ME)),done:s?s.done:t.done};
+}
+function renderWbTaskCtx(){
+  const bar=document.getElementById('wb-task-ctx');if(!bar)return;
+  const c=wbCtxEntry(),inp=document.getElementById('wb-input');
+  if(!c){
+    bar.classList.add('hidden');bar.innerHTML='';
+    if(inp)inp.placeholder='输入需要我为您处理的任务，@ 可切换智能体';
+    return;
+  }
+  bar.classList.remove('hidden');
+  bar.innerHTML=`<span class="text-[12px] shrink-0">📋</span>
+    <span class="text-[10.5px] text-violet-500 shrink-0">当前任务</span>
+    <span class="text-[10px] text-violet-400 shrink-0">${c.key}</span>
+    <span class="text-[12px] font-semibold text-violet-800 truncate">${c.title}</span>
+    <span class="text-[10.5px] text-violet-500 shrink-0 truncate max-w-[120px]">${c.done?'已完成':'处理人 '+c.handler}</span>
+    <span class="ml-auto flex items-center gap-2 shrink-0">
+      <button class="text-[11px] text-violet-600 hover:underline" onclick="wbCtxDetail()">详情 ›</button>
+      <button class="text-[13px] text-violet-300 hover:text-red-500" title="取消关联，恢复普通会话" onclick="wbClearTaskCtx()">✕</button>
+    </span>`;
+  if(inp)inp.placeholder=`基于「${c.title}」提问，@ 可切换智能体`;
+}
+function wbClearTaskCtx(){
+  const had=!!wbTaskCtx;wbTaskCtx=null;
+  renderWbTaskCtx();renderWbTasks();
+  if(had)toast('已取消任务关联，会话恢复为普通提问');
+}
+function wbCtxDetail(){if(wbTaskCtx)tcOpenTask(wbTaskCtx.id,wbTaskCtx.idx)}
+/* 选中任务：高亮卡片 + 挂上下文条 + 在当前智能体会话里发一条开场消息（不切换智能体） */
+function wbSelectTask(id,idx){
+  const t=wbTasks.find(x=>x.id===id);if(!t)return;
+  const s=idx==null?null:subAt(t,idx);
+  const key=s?subKeyOf(t,idx):String(id);
+  if(wbTaskCtx&&wbTaskCtx.key===key){
+    const old=document.getElementById(wbCtxMsgId(key));
+    if(old){old.scrollIntoView({behavior:'smooth',block:'center'});return}
+  }
+  wbTaskCtx={id,idx:idx==null?null:idx,key};
+  renderWbTaskCtx();renderWbTasks();
+  wbTaskCtxIntro();
+}
+/* 开场消息节点 id：同一任务在不同智能体会话里各有一条，故带上会话面板 id */
+function wbCtxMsgId(key){return 'wbctx-'+wbPaneId(currentAgent)+'-'+String(key).replace(/-/g,'_')}
+/* 开场消息：当前智能体给出该任务的处理入口，按主/子任务给不同动作 */
+function wbTaskCtxIntro(){
+  const c=wbCtxEntry();if(!c)return;
+  const t=c.t,s=c.s,idx=wbTaskCtx.idx,i=idx==null?'null':`'${idx}'`;
+  const mid=wbCtxMsgId(c.key);
+  if(document.getElementById(mid)){document.getElementById(mid).scrollIntoView({behavior:'smooth',block:'center'});return}
+  const parent=s?subParentTitle(t,idx):(t.parent||null);
+  const can=s?subActable(t,idx):isMainOwner(t);
+  const ops=c.done
+    ?`<button class="btn-o !py-1 !px-3 text-[11px]" onclick="tcOpenTask(${t.id},${i})">看处理记录 ›</button>`
+    :can
+    ?`<button class="btn-p !py-1 !px-3 text-[11px]" onclick="openTaskHandle(${t.id},${i})">处理</button>
+      <button class="btn-o !py-1 !px-3 text-[11px]" onclick="${s?`ptTransferSub(${t.id},${i})`:`wbAskTransfer(${t.id})`}">转交</button>
+      <button class="btn-o !py-1 !px-3 text-[11px]" onclick="${s?`wbSubAgent(${t.id},${i})`:`wbAgentAction(${t.id})`}">⚙️ 指派智能体执行</button>
+      <button class="text-[11px] text-gray-400 hover:text-violet-600" onclick="tcOpenTask(${t.id},${i})">详情 ›</button>`
+    :`<span class="text-[11px] text-gray-400">处理人为 <b class="text-gray-500">${c.handler}</b>，你可以问我进展或让我帮你盯</span>
+      <button class="text-[11px] text-gray-400 hover:text-violet-600 ml-auto" onclick="tcOpenTask(${t.id},${i})">详情 ›</button>`;
+  const chat=wbChatEl();
+  chat.insertAdjacentHTML('beforeend',`<div class="flex gap-3 mb-4" id="${mid}">
+    <div class="w-8 h-8 shrink-0">${agentAvatarSvg(currentAgent,32)}</div>
+    <div class="min-w-0"><div class="text-[11px] text-gray-400 mb-1" title="${currentAgent}">${agentNick(currentAgent)} 刚刚 <span class="tag bg-violet-100 text-violet-700 ml-1">已关联任务</span></div>
+      <div class="bg-gray-50 rounded-xl rounded-tl-none px-4 py-3 text-[13px] text-gray-700 max-w-lg">
+        已切到当前任务 <b>${c.key}</b>「${c.title}」${s?'（子任务）':''}，接下来的提问我都按这条任务来答。
+        <div class="text-[11px] text-gray-400 mt-1">${taskPolicyTag(t,s)} ${t.proj||'个人任务'} · 处理人 ${c.handler} · ${c.done?'已完成':t.due}${parent?`<br><span class="text-gray-300">↑ 上级任务：</span>${parent}`:''}</div>
+        <div class="flex gap-2 mt-2 items-center flex-wrap">${ops}</div>
+      </div>
+    </div></div>`);
+  chat.scrollTop=chat.scrollHeight;
+}
+/* 条目卡片：与任务中心左侧卡片共用 entryCardBody，整卡点击 = 选中并带入会话
+   卡内按钮一律 event.stopPropagation()，避免点按钮时误触发选中 */
 function wbEntryCard(e){
   const t=e.t,s=e.sub,i=e.idx?`'${e.idx}'`:'null',u=urgCfg[t.urgency];
   const bd=e.transfer?'!border-l-violet-400':u.bd;
@@ -10574,9 +11646,13 @@ function wbEntryCard(e){
     :isMainOwner(t)
     ?`<button class="btn-p !py-1 !px-3 text-[11px]" onclick="event.stopPropagation();openTaskHandle(${t.id})">处理</button>
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="event.stopPropagation();wbAskTransfer(${t.id})">转交</button>
+      <button class="text-[11px] text-gray-400 hover:text-violet-600" onclick="event.stopPropagation();tcOpenTask(${t.id},${i})">详情 ›</button>
       <button class="text-[11px] text-gray-400 hover:text-violet-600 ml-auto" onclick="event.stopPropagation();wbAgentAction(${t.id})">智能体 ›</button>`
-    :`<span class="text-[10.5px] text-gray-400">主任务处理人为 <b class="text-gray-500">${t.handler||'—'}</b>，你可处理归属自己的子任务条目</span>`;
-  return `<div class="card p-3.5 border-l-4 ${bd} cursor-pointer hover:bg-violet-50/30" id="ptask-${e.key}" onclick="tcOpenTask(${t.id},${i})">
+    :`<span class="text-[10.5px] text-gray-400">主任务处理人为 <b class="text-gray-500">${t.handler||'—'}</b>，你可处理归属自己的子任务条目</span>
+      <button class="text-[11px] text-gray-400 hover:text-violet-600 ml-auto shrink-0" onclick="event.stopPropagation();tcOpenTask(${t.id},${i})">详情 ›</button>`;
+  const on=wbTaskCtx&&wbTaskCtx.key===e.key;
+  return `<div class="card p-3.5 border-l-4 ${on?'!border-l-violet-600 ring-2 ring-violet-300 bg-violet-50/40':bd} cursor-pointer hover:bg-violet-50/30" id="ptask-${e.key}" title="点击：以这条任务进入智能体会话" onclick="wbSelectTask(${t.id},${i})">
+    ${on?'<div class="text-[10px] text-violet-600 font-semibold mb-1">● 当前会话任务</div>':''}
     ${entryCardBody(e,`${wbAgentBox(e)}<div class="flex gap-2 mt-2 items-center flex-wrap">${ops}</div>`)}
   </div>`;
 }
@@ -10909,11 +11985,11 @@ function openTaskCenter(){
   document.getElementById('task-center').classList.remove('hidden');
   const list=tcListData();
   if(!tcSel||!list.some(e=>e.key===tcSel))tcSel=list.length?list[0].key:null;
-  renderTcList();renderTcDetail();
+  renderTcList();renderTcDetail();renderTcChat();
 }
 function closeTaskCenter(){document.getElementById('task-center').classList.add('hidden')}
 function setTcFilter(f){tcFilter=f;const list=tcListData();tcSel=list.length?list[0].key:null;renderTcList();renderTcDetail()}
-function tcSelect(k){tcSel=String(k);renderTcList();renderTcDetail()}
+function tcSelect(k){tcSel=String(k);renderTcList();renderTcDetail();renderTcChat()}
 function setTcRange(k,v){
   tcRange={...tcRange,[k]:v};
   const list=tcListData();if(!list.some(e=>e.key===tcSel))tcSel=list.length?list[0].key:null;
@@ -10935,7 +12011,7 @@ function renderTcList(){
     <span class="text-gray-300">至</span>
     <input type="date" class="text-[11px] text-gray-600 focus:outline-none w-[94px] bg-transparent" value="${tcRange.to||''}" onchange="setTcRange('to',this.value)">
     <button class="text-[11px] text-gray-400 hover:text-violet-600 ml-0.5" title="恢复默认近 3 个月" onclick="resetTcRange()">↺</button>`;
-  document.getElementById('tc-pin-btn').textContent=tcEntryOpen?'📌 已在看板展开（点击收起）':'📌 在工作看板展开';
+  document.getElementById('tc-pin-btn').textContent=tcEntryOpen?'📌 已钉在首页（点击收起）':'📌 钉在首页';
   /* 卡片主体与工作台任务执行卡片共用 entryCardBody */
   document.getElementById('tc-list').innerHTML=tcListData().map(e=>{
     const u=urgCfg[e.t.urgency];
@@ -10944,6 +12020,106 @@ function renderTcList(){
     </div>`;
   }).join('')||'<div class="text-center text-gray-400 text-xs py-10">没有符合条件的任务</div>';
 }
+/* ===== 任务中心右侧：智能体伙伴浮窗（基于左侧选中任务，可切换智能体） ===== */
+let tcChatOpen=true,tcChatAgent=null;
+const tcChatLog={};   /* key: 任务条目 key + '@' + 智能体，各自独立消息流 */
+function toggleTcChat(){
+  tcChatOpen=!tcChatOpen;
+  document.getElementById('tc-chat').classList.toggle('hidden',!tcChatOpen);
+  document.getElementById('tc-chat-open').classList.toggle('hidden',tcChatOpen);
+  if(tcChatOpen)renderTcChat();
+}
+function tcChatAgentList(){return [...new Set((curProject?['KA 主理智能体']:[]).concat(myApps))]}
+function tcChatPickAgent(a){tcChatAgent=a;renderTcChat();toast(`已切换至「${agentNick(a)}」`)}
+function tcChatKey(e){return e.key+'@'+tcChatAgent}
+function renderTcChat(){
+  if(!tcChatOpen||!document.getElementById('tc-chat'))return;
+  const list=tcChatAgentList();
+  if(!list.includes(tcChatAgent))tcChatAgent=list.includes(currentAgent)?currentAgent:list[0]||null;
+  document.getElementById('tc-chat-agents').innerHTML=list.length
+    ?`<select class="border border-gray-200 rounded-lg px-2 py-1 text-[11px] text-gray-700 bg-white focus:outline-violet-300 max-w-[130px]" onchange="tcChatPickAgent(this.value)">${list.map(a=>`<option value="${a}" ${a===tcChatAgent?'selected':''}>${agentNick(a)}</option>`).join('')}</select>`
+    :'<span class="text-[11px] text-gray-300">还没有可用的智能体</span>';
+  const e=tcFindEntry(tcSel);
+  const ctx=document.getElementById('tc-chat-ctx'),body=document.getElementById('tc-chat-body');
+  const inp=document.getElementById('tc-chat-input');
+  if(!e){
+    ctx.innerHTML='未选中任务 · 会话按普通提问处理';
+    body.innerHTML='<div class="text-center text-gray-300 text-[11.5px] py-10">在左侧选中一条任务，就能基于它和智能体对话</div>';
+    if(inp)inp.placeholder='基于选中任务提问';
+    return;
+  }
+  const t=e.t,done=e.done;
+  ctx.innerHTML=`<span class="text-violet-400">📋 当前任务</span> <b>${e.key}</b> ${e.title}
+    <div class="text-violet-500 mt-0.5">处理人 ${e.handler} · ${done?'已完成':t.due}${t.proj?' · '+t.proj:''}</div>`;
+  if(inp)inp.placeholder=`基于「${e.title}」提问`;
+  const log=tcChatLog[tcChatKey(e)]||[];
+  const i=e.sub?`'${e.idx}'`:'null';
+  const can=e.sub?subActable(t,e.idx):isMainOwner(t);
+  const hello=`我是${agentNick(tcChatAgent)}，已读取 <b>${e.key}</b>「${e.title}」的时间线与附件。可以问我进展、要建议，或直接让我执行。`;
+  const quick=done
+    ?`<button class="btn-o !py-0.5 !px-2 text-[10.5px]" onclick="tcChatQuick('复盘这条任务的处理过程')">复盘处理过程</button>`
+    :`<button class="btn-o !py-0.5 !px-2 text-[10.5px]" onclick="tcChatQuick('这条任务现在什么进展')">查进展</button>
+      <button class="btn-o !py-0.5 !px-2 text-[10.5px]" onclick="tcChatQuick('下一步该怎么推进')">要建议</button>
+      ${can?`<button class="btn-o !py-0.5 !px-2 text-[10.5px]" onclick="openTaskHandle(${t.id},${i})">去处理</button>
+      <button class="btn-o !py-0.5 !px-2 text-[10.5px]" onclick="tcChatAssign()">⚙️ 交给我执行</button>`
+      :`<button class="btn-o !py-0.5 !px-2 text-[10.5px]" onclick="toast('已在飞书提醒 ${e.handler}（附任务卡片）')">🔔 催 ${e.handler}</button>`}`;
+  body.innerHTML=`<div class="flex gap-2">
+      <div class="w-7 h-7 shrink-0">${agentAvatarSvg(tcChatAgent,28)}</div>
+      <div class="min-w-0"><div class="text-[10px] text-gray-400 mb-1">${agentNick(tcChatAgent)}</div>
+        <div class="bg-white border border-gray-100 rounded-xl rounded-tl-none px-3 py-2 text-[12px] text-gray-700">${hello}
+          <div class="flex gap-1.5 mt-2 flex-wrap">${quick}</div></div></div>
+    </div>`+log.map(m=>m.me
+      ?`<div class="flex justify-end"><div class="bg-violet-600 text-white rounded-xl rounded-tr-none px-3 py-2 text-[12px] max-w-[85%]">${m.html}</div></div>`
+      :`<div class="flex gap-2"><div class="w-7 h-7 shrink-0">${agentAvatarSvg(m.by||tcChatAgent,28)}</div>
+        <div class="min-w-0"><div class="text-[10px] text-gray-400 mb-1">${agentNick(m.by||tcChatAgent)} ${m.at||'刚刚'}</div>
+        <div class="bg-white border border-gray-100 rounded-xl rounded-tl-none px-3 py-2 text-[12px] text-gray-700">${m.html}</div></div></div>`).join('');
+  body.scrollTop=body.scrollHeight;
+}
+function tcChatQuick(q){document.getElementById('tc-chat-input').value=q;tcChatSend()}
+function tcChatSend(){
+  const inp=document.getElementById('tc-chat-input'),v=inp.value.trim();if(!v)return;
+  const e=tcFindEntry(tcSel);
+  if(!e){toast('请先在左侧选中一条任务');return}
+  inp.value='';
+  const k=tcChatKey(e);
+  const log=tcChatLog[k]||(tcChatLog[k]=[]);
+  log.push({me:true,html:taskEsc(v)});
+  log.push({by:tcChatAgent,html:'<span class="typing">正在读取该任务上下文…</span>'});
+  renderTcChat();
+  const pending=log[log.length-1];
+  setTimeout(()=>{
+    const t=e.t,i=e.sub?`'${e.idx}'`:'null';
+    const can=e.sub?subActable(t,e.idx):isMainOwner(t);
+    const last=(t.timeline||[]).slice(-1)[0];
+    pending.at=nowStamp().slice(-5);
+    pending.html=`围绕 <b>${e.key}</b>「${e.title}」回答「${taskEsc(v)}」：
+      <div class="text-[10.5px] text-gray-500 mt-1 leading-relaxed">· 状态：${e.done?'已完成':t.due} · 处理人 ${e.handler}${t.proc?` · ${t.proc} ${t.node}节点${t.sla?'，SLA '+t.sla:''}`:''}
+      ${last?`<br>· 最近动态：${last[0]} ${taskEsc(last[1])}`:''}
+      <br>· 已引用该任务时间线、附件与${t.proj?`项目「${t.proj}」`:'个人任务'}上下文</div>
+      ${e.done?'':`<div class="flex gap-1.5 mt-2 flex-wrap">
+        ${can?`<button class="btn-p !py-0.5 !px-2 text-[10.5px]" onclick="openTaskHandle(${t.id},${i})">按建议处理</button>
+        <button class="btn-o !py-0.5 !px-2 text-[10.5px]" onclick="tcChatAssign()">⚙️ 交给我执行</button>`
+        :`<button class="btn-o !py-0.5 !px-2 text-[10.5px]" onclick="toast('已在飞书提醒 ${e.handler}（附任务卡片）')">🔔 催 ${e.handler}</button>`}
+      </div>`}`;
+    renderTcChat();
+  },900);
+}
+/* 在浮窗里把任务交给当前选中的智能体执行，复用工作台派出逻辑 */
+function tcChatAssign(){
+  const e=tcFindEntry(tcSel);if(!e)return;
+  if(e.done){toast('该任务已办结，无需派出');return}
+  if(e.sub){
+    const s=e.sub;
+    s.agent=tcChatAgent;s.agentResult=null;
+    e.t.timeline.push([nowStamp(),`${ME} 在任务中心指派「${tcChatAgent}」处理子任务 #${e.key}，处理人仍为 ${s.h}`]);
+    renderWbTasks();tdRefresh();renderTcChat();
+    toast(`已派出 ${tcChatAgent} 处理子任务 ${e.key}`);
+    return;
+  }
+  wbConfirmAgentHandle(e.t.id,null,tcChatAgent);
+  renderTcChat();
+}
+
 /* 子任务处理节点（主任务详情与子任务详情共用）
    base=null 时列主任务的子任务，base 为路径时列该子任务自己的子任务；下级节点递归缩进 */
 function tcNodeList(t,base){
@@ -10997,6 +12173,7 @@ function renderTcDetail(){
     <div class="grid grid-cols-4 gap-x-4 gap-y-2.5 text-[11.5px] mb-4 max-w-3xl">
       ${info.map(([k,v])=>`<div><div class="text-gray-400">${k}</div><div class="text-gray-700 mt-0.5 break-all">${v}</div></div>`).join('')}
     </div>
+    ${taskFileBlock(t,null,null)}
     <div class="flex gap-2 mb-5 items-center">${t.done
       ?'<span class="text-[11.5px] text-gray-300">已办结，办结为终态不可重新打开</span>'
       :t.transfer?`<button class="btn-o !py-1.5 !px-4 text-xs" onclick="ptNudge(${t.id});renderTcList();renderTcDetail()">🔔 催办</button><button class="btn-o !py-1.5 !px-4 text-xs" onclick="ptTakeBack(${t.id});renderTcList();renderTcDetail()">收回</button>`
@@ -11026,9 +12203,10 @@ function renderTcSubDetail(el,e){
       <span class="tag ${s.done?'bg-emerald-100 text-emerald-700':'bg-violet-100 text-violet-700'} shrink-0 !text-[10px]">${s.done?'已完成':'进行中'}</span>
     </div>
     <p class="text-[11.5px] text-gray-400 mb-4">任务编号 ${e.key}</p>
-    <div class="grid grid-cols-4 gap-x-4 gap-y-2.5 text-[11.5px] mb-5 max-w-3xl">
+    <div class="grid grid-cols-4 gap-x-4 gap-y-2.5 text-[11.5px] mb-4 max-w-3xl">
       ${info.map(([k,v])=>`<div><div class="text-gray-400">${k}</div><div class="text-gray-700 mt-0.5 break-all">${v}</div></div>`).join('')}
     </div>
+    ${taskFileBlock(t,s,p)}
     <div class="flex gap-2 mb-5 items-center flex-wrap">${s.done
       ?'<span class="text-[11.5px] text-gray-300">已办结，办结为终态不可重新打开</span>'
       :subIsMine(s)
@@ -12667,7 +13845,7 @@ function renderClSession(){
 
     <div class="card p-4 mb-4 max-w-[1000px]">
       <div class="grid grid-cols-3 lg:grid-cols-7 gap-4 text-[12px]">
-        <div><div class="text-[10.5px] text-gray-400 mb-0.5">智能体</div><div class="font-semibold text-gray-700">${clEsc(r.agent)}</div><div class="text-[10px] text-gray-400">${r.deep?'深度智能体':'会话型'}</div></div>
+        <div><div class="text-[10.5px] text-gray-400 mb-0.5">智能体</div><div class="font-semibold text-gray-700">${clEsc(r.agent)}${agentDelTag(r.agent)}</div><div class="text-[10px] text-gray-400">${r.deep?'深度智能体':'会话型'}</div></div>
         <div><div class="text-[10.5px] text-gray-400 mb-0.5">应用渠道</div><div class="text-gray-700">${clEsc(r.ch)}</div></div>
         <div><div class="text-[10.5px] text-gray-400 mb-0.5">用户</div><div class="text-gray-700">${clEsc(r.user)}</div></div>
         <div><div class="text-[10.5px] text-gray-400 mb-0.5">会话开始</div><div class="text-gray-700 col-mono">${clEsc(r.date)}</div></div>
@@ -12762,7 +13940,7 @@ let EV_TASKS=[
   {id:'et-05',n:'KA 主理智能体 · 调优前基线',aid:'aibot_ka_master',set:'ds-01',
    dims:['speed','rounds','cost','acc','comp','fmt'],judge:'DeepSeek-R1',t:'2026-11-08 10:12',seed:160,
    prompt:'重点看方案结构完整性与收益口径是否与价目表一致。'},
-  {id:'et-04',n:'报价 Agent · 价目表更新后验证',aid:'aibot_quote_01',set:'ds-02',
+  {id:'et-04',n:'报价Agent · 价目表更新后验证',aid:'aibot_quote_01',set:'ds-02',
    dims:['speed','rounds','acc','fmt'],judge:'Qwen3-235B-Thinking',t:'2026-11-05 15:08',seed:4,
    prompt:'单价口径必须与最新价目表一致，含税口径需显式标注。'},
   {id:'et-03',n:'综合测试机器人 · 工单分类抽检',aid:'aibot_624_297',set:'ds-03',
@@ -12923,7 +14101,7 @@ function evSetUpload(){
 let evtDims={speed:true,rounds:true,cost:true,acc:true,comp:true,fmt:true};
 function openEvTaskNew(setId){
   const ag=$c('evt-agent');
-  ag.innerHTML=agents.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+  ag.innerHTML=agentOpts().map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
   evtFillSets(setId);
   $c('evt-name').value='';
   $c('evt-prompt').value='';
@@ -13008,9 +14186,8 @@ function openEvGen(mode){
     const st=$c('evg-status');
     st.add(new Option('全部状态',''));
     Object.entries(CL_STATUS).forEach(([k,v])=>st.add(new Option(v.n,k)));
-    const gs=$c('evgs-agent');
-    agents.forEach(a=>gs.add(new Option(a.name,a.id)));
   }
+  $c('evgs-agent').innerHTML=agentOpts().map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
   $c('evg-name').value='';
   $c('modal-evgen').classList.remove('hidden');
   evGenTab(evGen.mode);
