@@ -865,13 +865,15 @@
         <select id="cl-status" class="border border-gray-200 rounded-lg px-3 py-1.5 text-[12.5px] text-gray-600 w-[150px]" onchange="renderChatLog()"><option value="">请选择执行状态</option></select>
         <button class="btn-p !py-1.5 !px-4 text-xs" onclick="renderChatLog()">查 询</button>
         <button class="btn-o !py-1.5 !px-4 text-xs" onclick="resetChatLog()">重 置</button>
-        <button class="btn-o !py-1.5 !px-4 text-xs ml-auto" onclick="toast('导出当前筛选结果（示意）')">导出</button>
+        <button id="cl-abort-btn" class="btn-o !py-1.5 !px-4 text-xs ml-auto !border-red-200 !text-red-500 hover:!bg-red-50 disabled:!border-gray-200 disabled:!text-gray-300 disabled:hover:!bg-transparent disabled:cursor-not-allowed" disabled onclick="abortSelChats()">终止会话</button>
+        <button class="btn-o !py-1.5 !px-4 text-xs" onclick="toast('导出当前筛选结果（示意）')">导出</button>
       </div>
 
       <div class="card max-w-[1240px]">
         <div class="overflow-x-auto">
           <table class="text-[12.5px] min-w-[1900px]">
             <thead><tr class="text-left text-gray-400 border-b border-gray-100">
+              <th class="pl-4 pr-1 py-3 font-medium w-8"><input type="checkbox" id="cl-ckall" class="accent-violet-600" title="全选当前筛选结果中执行中的会话" onclick="clSelAllRunning(this.checked)"></th>
               <th class="px-4 py-3 font-medium whitespace-nowrap">应用渠道</th>
               <th class="px-3 font-medium whitespace-nowrap">智能体</th>
               <th class="px-3 font-medium whitespace-nowrap">智能体id</th>
@@ -1243,7 +1245,8 @@
   <header class="flex items-center gap-3 px-5 py-2.5 border-b border-gray-100 shrink-0">
     <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-500 flex items-center justify-center text-white text-xs font-black">G</div>
     <span class="font-bold text-[15px]">罗紫函 的 AI 工作台</span>
-    <span class="text-[11px] text-gray-400 ml-2">🌱 专注当下，成就卓越。</span>
+    <select id="wb-home-sel" class="text-[11.5px] border border-violet-200 rounded-lg px-2 py-1 bg-violet-50/60 text-violet-700 font-semibold cursor-pointer focus:outline-none" title="切换主页面" onchange="switchHome(this.value)"></select>
+    <span class="text-[11px] text-gray-400 ml-1" id="wb-home-hint">🌱 专注当下，成就卓越。</span>
     <div class="ml-auto flex items-center gap-3">
       <button class="text-xs text-violet-600 font-semibold hover:underline" onclick="openDash()">📊 经营看板</button>
       <button class="text-xs text-gray-500 hover:text-violet-600" onclick="gotoPlatform()">⚙ 智能体平台 ↗</button>
@@ -1259,7 +1262,18 @@
     <button class="ml-auto text-xs text-gray-400 hover:text-red-500" onclick="exitProject()">退出项目 ✕</button>
   </div>
 
-  <div class="flex flex-1 overflow-hidden">
+  <!-- 主页面方案渲染区：选中非默认方案时整页替换下方内容区，页头与切换器常驻 -->
+  <div id="wb-home-stage" class="hidden flex-1 min-h-0 flex-col bg-gray-50">
+    <div class="shrink-0 flex items-center gap-2 px-5 py-1.5 bg-violet-50/60 border-b border-violet-100 text-[11.5px]">
+      <span class="tag bg-violet-600 text-white">主页面方案</span>
+      <span class="font-semibold text-violet-700" id="wb-home-name"></span>
+      <span class="text-gray-400" id="wb-home-meta"></span>
+      <button class="ml-auto text-violet-600 font-semibold hover:underline" onclick="switchHome('default')">返回默认工作台</button>
+    </div>
+    <iframe id="wb-home-frame" class="flex-1 w-full border-0" title="主页面方案"></iframe>
+  </div>
+
+  <div id="wb-default-body" class="flex flex-1 overflow-hidden">
     <!-- 最左：智能体伙伴（智能体列表） -->
     <div id="wb-agent-col" class="resp-agentcol w-[200px] shrink-0 border-r border-gray-100 flex flex-col bg-gray-50/40">
       <div class="flex items-center gap-1 px-3 pt-3 pb-2 shrink-0">
@@ -3113,24 +3127,47 @@
         </div>
         <div id="as-key-form" class="mt-2.5"></div>
       </div>
+      <!-- AI能力广场&工作台应用：勾选后该智能体在能力广场与工作台可被发现、可直接使用 -->
+      <div class="border border-gray-100 rounded-xl p-3.5">
+        <div class="flex items-center gap-2 cursor-pointer select-none" onclick="toggleCapSec('as-plaza')">
+          <span class="text-gray-400 text-xs" id="arrow-as-plaza">▸</span>
+          <span class="font-semibold text-[13px]">AI能力广场&工作台应用</span>
+          <span class="text-gray-300 text-[11px]" title="勾选「应用」后，该智能体在 AI 能力广场可被检索，并可在工作台直接发起会话">ⓘ</span>
+          <label class="ml-auto flex items-center gap-1.5 text-[12px] text-gray-600 cursor-pointer" onclick="event.stopPropagation()">
+            <input type="checkbox" id="as-use-plaza" class="accent-violet-600" checked onchange="renderAsChannel()">应用
+          </label>
+        </div>
+        <div id="as-plaza" class="hidden mt-3 text-[11.5px] text-gray-500 space-y-1.5">
+          <div>· 在 AI 能力广场按名称与能力描述可被检索，展示创建人与使用数</div>
+          <div>· 在工作台「智能体伙伴」栏可直接发起会话</div>
+        </div>
+      </div>
+      <!-- 飞书应用：机器人编号与密钥为接入所需，可「自动创建并应用」免去到飞书后台建应用 -->
       <div class="border border-gray-100 rounded-xl p-3.5">
         <div class="flex items-center gap-2 cursor-pointer select-none" onclick="toggleCapSec('as-feishu')">
           <span class="text-gray-400 text-xs" id="arrow-as-feishu">▾</span>
           <span class="font-semibold text-[13px]">飞书应用</span>
-          <span class="tag bg-emerald-100 text-emerald-700">已启用</span>
-          <button class="ml-auto btn-o !py-1 !px-3 text-[11px]" onclick="event.stopPropagation();openFsGroupCfg('__default__')">飞书群会话配置</button>
+          <span class="text-gray-300 text-[11px]" title="填入飞书机器人编号与密钥后，该智能体可在飞书群与单聊中应答">ⓘ</span>
+          <button class="btn-p !py-1 !px-3 text-[11px] !bg-rose-500 hover:!bg-rose-600" onclick="event.stopPropagation();autoCreateFsApp()">自动创建并应用</button>
+          <button class="ml-auto btn-o !py-1 !px-3 text-[11px]" id="as-fs-groupcfg" onclick="event.stopPropagation();openFsGroupCfg('__default__')">飞书群会话配置</button>
+          <label class="flex items-center gap-1.5 text-[12px] text-gray-600 cursor-pointer" onclick="event.stopPropagation()">
+            <input type="checkbox" id="as-use-feishu" class="accent-violet-600" checked onchange="renderAsChannel()">应用
+          </label>
         </div>
         <div id="as-feishu" class="mt-3">
-          <div class="text-[11px] text-gray-400 mb-2">该智能体已加入 <b class="text-gray-600" id="as-feishu-cnt">0</b> 个飞书群，可按群分别设置响应方式与响应数据格式</div>
-          <div class="space-y-1.5 max-h-56 overflow-y-auto" id="as-feishu-list"></div>
+          <div id="as-fs-cred" class="mb-3"></div>
+          <div id="as-fs-think"></div>
         </div>
       </div>
       <div class="border border-gray-100 rounded-xl p-3.5">
         <div class="flex items-center gap-2">
           <span class="font-semibold text-[13px]">网页应用</span>
-          <span class="tag bg-emerald-100 text-emerald-700">已启用</span>
+          <span class="text-gray-300 text-[11px]" title="以内部链接方式嵌入或直接访问该智能体的对话页">ⓘ</span>
+          <label class="ml-auto flex items-center gap-1.5 text-[12px] text-gray-600 cursor-pointer">
+            <input type="checkbox" id="as-use-web" class="accent-violet-600" checked onchange="renderAsChannel()">应用
+          </label>
         </div>
-        <div class="flex items-center gap-2 mt-2.5 text-[12px] text-gray-500">
+        <div id="as-web-body" class="flex items-center gap-2 mt-2.5 text-[12px] text-gray-500">
           <span class="shrink-0">内部应用链接</span>
           <input class="flex-1 border border-gray-200 rounded-lg px-2.5 py-1.5 text-[11.5px] text-gray-500 bg-gray-50" readonly value="https://ai-agent.chinawayltd.com/chatV?robotNo=aibot_711_6176">
           <button class="btn-o !py-1 !px-2.5 text-[11px]" onclick="toast('链接已复制（示意）')">复制</button>
@@ -3138,7 +3175,10 @@
       </div>
       <div class="border border-gray-100 rounded-xl p-3.5 flex items-center gap-2">
         <span class="font-semibold text-[13px]">API调用</span>
-        <span class="tag bg-gray-100 text-gray-500">未启用</span>
+        <span class="text-gray-300 text-[11px]" title="以 OpenAPI 方式被外部系统调用，需单独申请">ⓘ</span>
+        <label class="ml-auto flex items-center gap-1.5 text-[12px] text-gray-600 cursor-pointer">
+          <input type="checkbox" id="as-use-api" class="accent-violet-600" onchange="renderAsChannel()">应用
+        </label>
       </div>
       <div class="flex items-center gap-3 pt-1 text-[12.5px]">
         <span class="text-gray-600 font-semibold">是否启用</span>
@@ -3483,16 +3523,10 @@ let curProject=null, resTab='custom', addedAppSel=new Set(), currentAgent='路�
 const LATEST_VER = '工作版';
 const SELF_FILE = decodeURIComponent(location.pathname.split('/').pop());
 const VERSIONS = [
-  {v:'v20', date:'2026-08-20', title:'飞书群响应方式按群配置', desc:'应用设置与项目空间关联群均支持按群配置响应方式：被@时回复 / 群内新增消息时回复。', file:'versions/[原型]AI基础设施平台-整合版-v20-2026-08-20.html'},
-  {v:'v21', date:'2026-09-02', title:'工作台多业务承载：统一渲染管线 + 收藏置顶', desc:'工作台新增多标签「工作区渲染区」，业务页面与模型生成 HTML 统一渲染，智能体可主动推送，标签 ☆ 可收藏置顶。', file:'versions/[原型]AI基础设施平台-整合版-v21-2026-09-02.html'},
-  {v:'v22', date:'2026-09-03', title:'任务执行子任务可操作 + 报价Agent skill 表单闭环', desc:'三处待办均可展开并处理子任务、一键转智能体会话；新增报价Agent：skill 生成表单 → 提交回传 → 智能体出报价单。', file:'versions/[原型]AI基础设施平台-整合版-v22-2026-09-03.html'},
-  {v:'v23', date:'2026-09-09', title:'智能体伙伴纵向栏 + 每个智能体独立会话 + 收藏体系收敛', desc:'工作台布局重构：智能体伙伴改最左纵向栏、每个智能体独立会话、收藏统一收敛为「我的看板」，下线流程看板。', file:'versions/[原型]AI基础设施平台-整合版-v23-2026-09-09.html'},
-  {v:'v24', date:'2026-09-10', title:'任务执行统一「处理」动作 + 子任务权限与主任务自动完成', desc:'主子任务统一「处理」动作（可选人工或智能体执行），处理权限按归属收敛，子任务全部完成时主任务自动办结。', file:'versions/[原型]AI基础设施平台-整合版-v24-2026-09-10.html'},
-  {v:'工作版', date:'2026-11-30', title:'任务与智能体伙伴联动：选中即带入上下文', desc:'工作台任务卡片点击改为选中，不再跳详情：输入框上方常驻当前任务条，智能体发开场消息，后续提问按该任务作答，换智能体不丢上下文。任务中心右侧智能体伙伴浮窗悬浮可收起，下拉切换智能体，基于选中任务问进展或派执行。用户管理任务类型管理权限由四选一改为可组合授权，组织权限 / 业务域 / 单个类型范围取并集。', file:'SELF'},
+  {v:'工作版', date:'2026-12-03', title:'AI 工作台主页面方案可切换', desc:'工作台页头新增主页面下拉：默认工作台为原有界面，另可整页切到已发布的经营看板方案，由用户自选、不绑角色，选择在会话内保持。', file:'SELF'},
+  {v:'Agent平台261130版本', date:'2026-11-30', release:true, title:'任务与智能体伙伴联动：选中即带入上下文', desc:'Agent 平台 261130 正式版（已冻结）。工作台任务卡片点击改为选中，不再跳详情：输入框上方常驻当前任务条，智能体发开场消息，后续提问按该任务作答，换智能体不丢上下文。任务中心右侧智能体伙伴浮窗悬浮可收起，下拉切换智能体，基于选中任务问进展或派执行。用户管理任务类型管理权限由四选一改为可组合授权，组织权限 / 业务域 / 单个类型范围取并集。', file:'versions/[原型]AI基础设施平台-整合版-Agent平台261130版本-2026-11-30.html'},
   {v:'线上版本 2026-11-04', date:'2026-11-04', release:true, title:'线上版本 2026-11-04', desc:'优化任务处理策略前的线上冻结快照。', file:'versions/[原型]AI基础设施平台-整合版-线上版本-2026-11-04.html'},
   {v:'Agent平台261021版本', date:'2026-10-21', release:true, title:'数据表能力成型：新增两选与上传解析、编辑收到详情页、分享到人', desc:'Agent 平台 261021 正式版（已冻结）。数据表新增先选上传文件 / 自定义，上传后表名描述自动解析填充；编辑入口收到详情页，可改应用权限；字段表收为业务语义六列，分享改分享到人；看板更新时间收到看板级；任务执行的执行方式在事件触发下转为选填。', file:'versions/[原型]AI基础设施平台-整合版-Agent平台261021版本-2026-10-21.html'},
-  {v:'智能体平台任务中心1.1', date:'2026-09-18', release:true, title:'评审调整：处理动作与任务配置收敛，列表改日期筛选，办结为终态', desc:'任务中心 1.1 正式版（已冻结）。处理动作与任务配置收敛，列表改日期筛选（默认近 3 个月），办结为终态，子任务只在本层添加、可派智能体执行；平台我的任务增手动新建入口，扩展字段收为统一字段、格式同备注。', file:'versions/[原型]AI基础设施平台-整合版-智能体平台任务中心1.1-2026-09-18.html'},
-  {v:'智能体平台任务中心1.0', date:'2026-09-15', release:true, title:'任务中心正式版：任务执行闭环 + 任务配置以权限取代审核', desc:'任务中心 1.0 正式版（已冻结）。任务执行：主子任务统一「处理」动作、转交跟进、按任务类型筛选、飞书待办同步状态（已同步 / 未开启同步 / 同步失败可重试）、任务删除（创建人 / 管理员 / 任务类型管理者三者任一可删，级联子任务并撤回待办）。任务配置：新增用户管理与功能权限树，任务类型与业务对接去掉备案审核改为保存即生效 + 测试模式 + 连通性校验，派单由业务系统定义，订阅智能体可选填。', file:'versions/[原型]AI基础设施平台-整合版-智能体平台任务中心1.0-2026-09-15.html'},
   {v:'移动版', date:'2026-09-13', title:'AI 工作台移动端适配', desc:'四个底部页签承载工作台：会话（智能体抽屉 + 折叠看板）、任务（处理人视角 + 抽屉式处理/转交/新建）、空间、我的。', file:'[原型]AI工作台-移动端.html'},
 ];
 
@@ -3501,7 +3535,7 @@ function isEmbed(){return /[?&]embed=1\b/.test(location.search)}
 function renderVersionList(){
   const tbody=document.getElementById('ver-tbody');
   /* 工作版置顶，正式版与移动版紧随其后（命名版本不参与 vNN 排序），其余按版本号倒序 */
-  const PIN=[LATEST_VER,'线上版本 2026-11-04','Agent平台261021版本','智能体平台任务中心1.1','智能体平台任务中心1.0','移动版'];
+  const PIN=[LATEST_VER,'Agent平台261130版本','线上版本 2026-11-04','Agent平台261021版本','移动版'];
   const sorted=[...VERSIONS].sort((a,b)=>{
     const pa=PIN.indexOf(a.v),pb=PIN.indexOf(b.v);
     if(pa>=0||pb>=0)return (pa<0?9:pa)-(pb<0?9:pb);
@@ -3540,12 +3574,12 @@ function htmlEsc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt
 const PAGE_SPECS={
 'agents':{name:'智能体平台 · 我的智能体',
   desc:'登录用户可用智能体的入口页，按自主规划 / 工作流 / 深度三类分页展示，卡片进入智能体配置。',
-  fields:'智能体名称、创建方、创建时间、已挂载技能、已挂载知识资源、状态标签（授权可用 / 已发布）、简介、卡片操作（删除 / 配置 / 预览 / 分享，工作流Agent 另有运行记录）。',
-  logic:'只展示当前用户有授权的智能体；卡片点击进入配置页，返回时回到本列表；创建入口按智能体类型分流。卡片操作区左侧给删除 icon，点击弹二次确认，确认框带智能体名、创建人与影响范围：删除后本列表不再展示，项目空间挂载与定时任务一并解除（被删的是项目默认智能体时默认位顺延到剩余第一个），工作台「智能体伙伴」里同步移除，各处智能体下拉与挂载清单不再出现该智能体，删除不可恢复。会话记录存的是智能体名称与 ID 的快照，删除不影响历史会话的列表、筛选、详情与 trace 展开，只在智能体名后加灰色「已删除」标签。平台内置的主理智能体不可删除，操作区位置改为「平台内置，不可删除」提示。'},
+  fields:'智能体名称、创建方、创建时间、已挂载技能、已挂载知识资源、状态标签（授权可用 / 已发布）、简介、卡片操作（运行记录 / 复制 / 删除 / 配置 / 预览 / 分享）。',
+  logic:'只展示当前用户有授权的智能体；卡片点击进入配置页，返回时回到本列表；创建入口按智能体类型分流。卡片操作区左侧给复制 icon，点击弹二次确认，确认框列出副本名称与复制范围：基座模型、提示词、技能挂载（含版本选择）、数据表与知识资源挂载、SubAgent、执行轮数与超时上限整份带过去；关联 Key 与飞书机器人凭证不继承——Key 定了费用归集口径、一个 Key 只归一个智能体，副本需在自己的「应用设置」里重新配置。副本名称取「原名-副本」，同名往后递增，创建人记为当前用户、创建时间取复制时点，状态为「待发布」且不带「主理」标记，插在原卡片后面，可继续编辑后再发布；内置主理智能体也可复制，副本为普通智能体。卡片操作区左侧给删除 icon，点击弹二次确认，确认框带智能体名、创建人与影响范围：删除后本列表不再展示，项目空间挂载与定时任务一并解除（被删的是项目默认智能体时默认位顺延到剩余第一个），工作台「智能体伙伴」里同步移除，各处智能体下拉与挂载清单不再出现该智能体，删除不可恢复。会话记录存的是智能体名称与 ID 的快照，删除不影响历史会话的列表、筛选、详情与 trace 展开，只在智能体名后加灰色「已删除」标签。平台内置的主理智能体不可删除，操作区位置改为「平台内置，不可删除」提示。'},
 'agentconfig':{name:'智能体平台 · 智能体配置',
   desc:'单个智能体的能力装配页：挂载技能（Skills / MCP / 工具 / 数据表）、拆分 SubAgent、挂载知识库与项目空间、设置执行上限。',
-  fields:'智能体名称与头像、基座模型、提示词、技能挂载清单（含版本号、版本时间、版本选择器）、SubAgent 清单、数据表挂载清单、知识资源挂载清单、执行轮数与超时上限。应用设置弹窗：关联 Key 配置（排在首位，必填：模型平台 KeyID + 密钥，填完带出所属项目 / 产品）、飞书应用（已加入群清单，每群带响应方式与响应数据格式标签）、网页应用内部链接、API调用、是否启用。飞书群会话配置弹窗：响应方式（被@时回复 / 群内新增消息时回复）、响应数据格式（卡片消息 / 普通消息）。SubAgent 配置项：名称（必填，20 字内）、能力描述（必填，500 字内）、模型（必填）与思考配置、提示词（必填，30000 字内）、知识库、可用数据表。',
-  logic:'从卡片进入，页头返回我的智能体；技能与知识资源只能选择已授权对象；保存即生效，无需审核。SubAgent 按场景拆出的子能力各自配模型、思考档位、提示词与可用数据表，主智能体按能力描述决定何时分派；校验顺序为名称 → 能力描述 → 提示词。SubAgent 的思考配置按所选模型的能力渲染，换模型时回到该模型的默认档位。数据表只能从技能库里授权可用的表中挂载，待授权的表不进清单；主智能体挂载的表与各 SubAgent 挂载的表相互独立，互不继承。两处数据表选择器都可按表名模糊筛选，已勾中但被筛掉的表不丢选中状态，每次打开清空关键词；每张表后面给档位下拉，可选档位按该表设定的智能体应用权限上限封顶，勾选时默认只读、需要写入再手动调高，表后标出该表的上限。已挂载的标签显示本智能体用的档位，表级上限比它高时另挂一个「上限 X」；表级上限被调低时，超过上限的挂载自动降到上限。skills 每条显示当前应用的版本号与版本时间，可选「跟随技能更新」或锁定到某个版本；可选清单只给已发布与历史版本，待发布版本不进清单。选跟随技能更新的挂载恒等于技能库已发布版，技能库发新版后自动更新并生效，不出更新提示、无需点「更 新」；锁定到某一版本的挂载不随技能库变动，技能库发新版时只出更新提示并通知本智能体的管理员，由有发布权限的管理员手动切版本，切版本只落草稿、点页头「更 新」才生效；从锁定改回跟随技能更新即时生效，不进草稿。页头「应用设置」配接入渠道：飞书应用下的响应方式与响应数据格式都按群设置，只对飞书群会话生效，未单独设置的群走默认配置（被@时回复 + 卡片消息），项目空间的关联群列表与这里共用同一份配置。关联 Key 配置排在应用设置首位且为必填，每个智能体只能配一个 Key，调用量与费用按该 Key 归集：填模型平台的 KeyID + 密钥，两项都填完后反查该 Key 归属的项目与产品并显示，查不到则提示核对、不算配置完成。密钥默认打码，可切换显示。调试不校验 Key，未配 Key 时调试预览区出提示；点页头「更 新」发布前必须配好 Key，未配或未查到归属项目则拦住并跳到应用设置，「保 存」只落草稿不校验。'},
+  fields:'智能体名称与头像、基座模型、提示词、技能挂载清单（含版本号、版本时间、版本选择器）、SubAgent 清单、数据表挂载清单、知识资源挂载清单、执行轮数与超时上限。应用设置弹窗：关联 Key 配置（排在首位，必填：模型平台 KeyID + 密钥，填完带出所属项目 / 产品）、AI能力广场&工作台应用、飞书应用（飞书机器人编号 + 密钥、自动创建并应用、是否输出思考过程、飞书群会话配置）、网页应用内部链接、API调用、是否启用，四个渠道各带「应用」勾选框。飞书群会话配置弹窗：响应方式（被@时回复 / 群内新增消息时回复）、响应数据格式（卡片消息 / 普通消息）。SubAgent 配置项：名称（必填，20 字内）、能力描述（必填，500 字内）、模型（必填）与思考配置、提示词（必填，30000 字内）、知识库、可用数据表。',
+  logic:'从卡片进入，页头返回我的智能体；技能与知识资源只能选择已授权对象；保存即生效，无需审核。SubAgent 按场景拆出的子能力各自配模型、思考档位、提示词与可用数据表，主智能体按能力描述决定何时分派；校验顺序为名称 → 能力描述 → 提示词。SubAgent 的思考配置按所选模型的能力渲染，换模型时回到该模型的默认档位。数据表只能从技能库里授权可用的表中挂载，待授权的表不进清单；主智能体挂载的表与各 SubAgent 挂载的表相互独立，互不继承。两处数据表选择器都可按表名模糊筛选，已勾中但被筛掉的表不丢选中状态，每次打开清空关键词；每张表后面给档位下拉，可选档位按该表设定的智能体应用权限上限封顶，勾选时默认只读、需要写入再手动调高，表后标出该表的上限。已挂载的标签显示本智能体用的档位，表级上限比它高时另挂一个「上限 X」；表级上限被调低时，超过上限的挂载自动降到上限。skills 每条显示当前应用的版本号与版本时间，可选「跟随技能更新」或锁定到某个版本；可选清单只给已发布与历史版本，待发布版本不进清单。选跟随技能更新的挂载恒等于技能库已发布版，技能库发新版后自动更新并生效，不出更新提示、无需点「更 新」；锁定到某一版本的挂载不随技能库变动，技能库发新版时只出更新提示并通知本智能体的管理员，由有发布权限的管理员手动切版本，切版本只落草稿、点页头「更 新」才生效；从锁定改回跟随技能更新即时生效，不进草稿。页头「应用设置」配接入渠道：四个渠道各自用「应用」勾选框控制是否生效。飞书应用需配飞书机器人编号与密钥，两项都填完飞书群与单聊才应答；点「自动创建并应用」由平台代建飞书自建应用并开启机器人能力，编号与密钥直接回填并标「自动创建 · 已应用」，已填过则先确认是否覆盖，手工改过任一项即不再算自动创建；这两项不进发布校验，未配只是飞书渠道不通、不拦「更 新」。「是否输出思考过程」按智能体设置、默认否，只对飞书单人会话生效，群会话不输出（群内多人可见，思考过程会干扰沟通）。未勾选「应用」时凭证输入、思考过程选项与「飞书群会话配置」一并置灰。飞书应用下不再列已加入的飞书群，响应方式与响应数据格式仍按群设置，只对飞书群会话生效，未单独设置的群走默认配置（被@时回复 + 卡片消息），项目空间的关联群列表与这里共用同一份配置。关联 Key 配置排在应用设置首位且为必填，每个智能体只能配一个 Key，调用量与费用按该 Key 归集：填模型平台的 KeyID + 密钥，两项都填完后反查该 Key 归属的项目与产品并显示，查不到则提示核对、不算配置完成。密钥默认打码，可切换显示。调试不校验 Key，未配 Key 时调试预览区出提示；点页头「更 新」发布前必须配好 Key，未配或未查到归属项目则拦住并跳到应用设置，「保 存」只落草稿不校验。'},
 'wfconfig':{name:'智能体平台 · 工作流配置',
   desc:'工作流Agent 的节点编排画布：节点可增删、拖拽与连线，选中节点在右侧配置输入、能力参数与输出。',
   fields:'页头：智能体名称、正式版本时间、当前版本时间、状态标签。画布：节点（开始 / Agent / 大模型节点 / 问题分类 / 知识库检索 / 直接回复 / 工具 / MCP 等）、连线、缩放比例。大模型 / Agent 节点配置：描述、输入参数、基座模型与提示词（大模型节点）、输出格式（文本 / JSON解析）、输出参数名。问题分类节点配置：描述、输入参数、分类方式（模型判断 / 代码处理）、分类清单、上下文配置、执行节点提示。直接回复节点配置：描述、回复方式（上一个节点直接输出 / 结束不做任何处理 / 输出固定内容）、固定内容与引用参数。',
@@ -3637,8 +3671,8 @@ const PAGE_SPECS={
   logic:'保存即生效，不设审核；无权限的入口前端不渲染，接口每次操作重新校验；数据管理权限按对象类型（智能体 / 知识库 / 项目空间 / 技能库 / 任务类型）分别授权。任务类型管理权限可组合授权、范围取并集：默认勾「按组织权限授权」，范围随组织位置自动变化（本人及直属下级处理的任务类型），组织架构调整后无需重新授权；需要固定范围时可叠加按业务域或按单个类型授权。关联组织来自飞书组织同步，列表展示组织名称与最近更新时间，点击可查看该用户的所属部门、上级负责人与直属下级；组织层级与上下级关系在平台只读，调整在飞书组织架构中操作。上下级关系是任务执行页「我团队的任务」视角的取数依据。'},
 'chatlog':{name:'智能体平台 · 会话记录',
   desc:'trace 粒度的消耗与执行情况留存，是各项执行上限取值的依据。一行 = 一条 trace（一次输入到一次输出），同一会话 ID 的多次来回占多行。',
-  fields:'应用渠道、智能体、智能体id、创建时间、问题、输出、响应时长、消耗 tokens、自循环轮数、执行状态、会话来源、用户反馈、用户名、会话ID。traceID 与执行链路ID 不在列表展示，只在会话详情里给出。',
-  logic:'汇总卡片同时给 trace 数与其归属的会话数。消耗 tokens 一列内展示输入、输出与折算金额，口径与模型服务返回的用量一致，可与实际计费对账；自循环轮数指该 trace 内深度智能体自主循环的次数，会话型智能体显示「—」；异常占比偏高说明上限设置过紧。traceID 与执行链路ID 不占列表列宽，排查时进会话详情点击复制。点击行查看分轮消耗明细，点击会话 ID 进入会话详情看该会话下的全部 trace。'},
+  fields:'勾选框、应用渠道、智能体、智能体id、创建时间、问题、输出、响应时长、消耗 tokens、自循环轮数、执行状态、会话来源、用户反馈、用户名、会话ID。筛选区右侧给「终止会话」按钮。执行状态含执行中、正常完成、达到轮数上限、达到消耗量上限、判定无进展终止、用户主动中止、执行异常。traceID 与执行链路ID 不在列表展示，只在会话详情里给出。',
+  logic:'汇总卡片同时给 trace 数与其归属的会话数。消耗 tokens 一列内展示输入、输出与折算金额，口径与模型服务返回的用量一致，可与实际计费对账；自循环轮数指该 trace 内深度智能体自主循环的次数，会话型智能体显示「—」；异常占比偏高说明上限设置过紧。traceID 与执行链路ID 不占列表列宽，排查时进会话详情点击复制。点击行查看分轮消耗明细，点击会话 ID 进入会话详情看该会话下的全部 trace。终止会话：只有「执行中」的 trace 可勾选，终态行不给勾选框、显示占位横线；表头勾选框全选当前筛选结果里执行中的行，部分选中时为半选态。「终止会话」按钮默认置灰，选中后可点并带上已选数量；点击弹二次确认，列出每条的智能体、会话 ID、已跑轮数与已消耗 tokens，并说明已消耗照计费、未完成的输出不再产出、终止不可恢复。确认后状态改为「用户主动中止」——平台侧终止与用户自己中止结果一致，不另立状态，因此不计入异常占比；输出列填「已终止，未产出完整输出」。筛选条件变化或点「重 置」都清空已选，已终止的行不再可选。'},
 'chatlog-detail':{name:'智能体平台 · 会话详情',
   desc:'一个会话 ID 下的全部 trace，在「交互记录」里按时间正序铺开，每条 trace 是一组「用户输入 → 执行过程 → 输出」，子智能体会话穿插在过程中可逐层展开。',
   fields:'会话概要（智能体、应用渠道、用户、会话开始时间、trace 条数与自循环合计、响应时长合计、消耗与金额合计、最后一条 trace 的执行状态）；交互记录内每条 trace 的序号、traceID、执行链路ID（两者均点击复制）、时间、耗时与消耗、自循环轮数、用户输入与附件、执行过程（思考 / 工具调用的入参与返回 / 子智能体会话）、输出与用户反馈。',
@@ -4061,6 +4095,7 @@ function showPage(pg){
 /* ================= 会话记录（执行链路粒度：消耗 tokens / 自循环轮数 / 执行状态） =================
    执行状态沿用需求文档的六种结束原因；异常场景在状态后标注具体原因（如无输出）。 */
 const CL_STATUS={
+  running:{n:'执行中',        kind:'run',  cls:'bg-blue-100 text-blue-600'},
   done:   {n:'正常完成',      kind:'ok',   cls:'bg-emerald-100 text-emerald-700'},
   turn:   {n:'达到轮数上限',  kind:'warn', cls:'bg-amber-100 text-amber-700'},
   cost:   {n:'达到消耗量上限',kind:'warn', cls:'bg-amber-100 text-amber-700'},
@@ -4073,6 +4108,15 @@ const CL_STATUS={
    deep=深度智能体（统计自循环轮数）；rounds 为该 trace 内的自循环分轮消耗，会话型为空
    ch=应用渠道，aid=智能体id，q=本 trace 输入，a=本 trace 输出，rt=响应时长(s)，src=会话来源，fb=用户反馈 */
 const CHATLOGS=[
+  /* 执行中的 trace：还没出最终输出，可在列表勾选后终止 */
+  {id:'C-2106',title:'三季度竞对动态汇总',agent:'KA 主理智能体',aid:'aibot_178_9200',user:'罗紫函',ch:'飞书群',deep:true,st:'running',date:'2026-09-30 09:41',rt:842,src:'skills: ka-research-1, lark-…',fb:'-',tid:'tr-c71f04',lkid:'lk-c71f04',sid:'c71f04…',
+   q:'把三季度竞对的报价动作和中标情况汇总一份，按客户分组',a:'—',
+   rounds:[[6200,540,'检索竞对台账与招投标公开信息'],[9400,760,'派发子智能体按客户分组整理'],[7100,0,'子会话仍在回写，等待汇总']]},
+  {id:'C-2105',title:'对账差异逐笔核对',agent:'财务对账智能体',aid:'aibot_311_4502',user:'苏未迟',ch:'预览',deep:true,st:'running',date:'2026-09-30 09:28',rt:1507,src:'skills: fin-recon-2, lark-…',fb:'-',tid:'tr-b93e55',lkid:'lk-b93e55',sid:'b93e55…',
+   q:'上月对账还有 37 笔差异没平，逐笔核对一下给出处理建议',a:'—',
+   rounds:[[8300,910,'拉取差异明细并按类型分桶'],[11200,1340,'逐笔比对流水与发票'],[9800,0,'第 23 笔起仍在核对']]},
+  {id:'C-2104',title:'工单积压原因分析',agent:'综合测试机器人',aid:'aibot_624_297',user:'黄川',ch:'网页',deep:false,st:'running',date:'2026-09-30 09:15',rt:96,src:'skills: ops-ticket-1',fb:'-',tid:'tr-7a2d18',lkid:'lk-7a2d18',sid:'7a2d18…',
+   q:'华东区工单积压的主要原因是什么？按数量排前三',a:'—',rounds:[]},
   {id:'C-2102',title:'一页纸方案补风险与应对',agent:'KA 主理智能体',aid:'aibot_178_9200',user:'罗紫函',ch:'预览',deep:true,st:'done',date:'2026-09-27 15:48',rt:114,src:'skills: ka-solution-1, lark-…',fb:'赞',tid:'tr-8f2a93',lkid:'lk-8f2a93',sid:'a9d3ce…',
    q:'再加一段风险与应对，三条以内，每条要挂到实施节奏的具体阶段上',a:'已补入「风险与应对」三条，均挂到实施节奏的具体节点…',
    rounds:[[4900,620,'检索标杆案例的同类风险处置'],[3800,880,'挂到实施阶段并核对篇幅，输出终稿']]},
@@ -4146,6 +4190,7 @@ function resetChatLog(){
   $c('cl-from').value='2026-09-01';$c('cl-to').value='2026-09-30';
   ['cl-agent','cl-channel','cl-status','cl-fb'].forEach(i=>$c(i).value='');
   ['cl-user','cl-kw','cl-kwa'].forEach(i=>$c(i).value='');
+  clSel=new Set();
   renderChatLog();
 }
 function clFiltered(){
@@ -4166,8 +4211,45 @@ function clFiltered(){
     return true;
   });
 }
+/* ================= 终止会话 =================
+   只有「执行中」的 trace 可勾选终止；终态记录不给勾选框
+   终止后记为「用户主动中止」——平台侧终止与用户自己中止结果一致，不另立状态
+   已消耗 tokens 照计费，abort 不计入异常占比 */
+let clSel=new Set();
+function clToggleOne(idx,on){on?clSel.add(idx):clSel.delete(idx);renderClAbortBar()}
+function clSelAllRunning(on){
+  clSel=on?new Set(clFiltered().filter(r=>r.st==='running').map(r=>CHATLOGS.indexOf(r))):new Set();
+  document.querySelectorAll('.cl-ck').forEach(c=>c.checked=on);
+  renderClAbortBar();
+}
+/* 按钮文案带已选数；全选框按当前筛选结果里执行中的行算全 / 半选 */
+function renderClAbortBar(){
+  const btn=$c('cl-abort-btn');if(!btn)return;
+  const n=clSel.size;
+  btn.disabled=!n;
+  btn.textContent=n?`终止会话 (${n})`:'终止会话';
+  const run=clFiltered().filter(r=>r.st==='running').length;
+  const all=$c('cl-ckall');
+  if(all){all.checked=run>0&&n===run;all.indeterminate=n>0&&n<run}
+}
+function abortSelChats(){
+  const rows=[...clSel].map(i=>CHATLOGS[i]).filter(r=>r&&r.st==='running');
+  if(!rows.length)return toast('请先勾选执行中的会话');
+  const lines=rows.map(r=>{
+    const c=clStat(r);
+    return `· ${r.agent}（${r.sid}）已跑 ${c.turns===null?'—':c.turns} 轮 · 已消耗 ${clNum(c.in+c.out)} tokens`;
+  }).join('\n');
+  if(!confirm(`确认终止以下 ${rows.length} 个执行中的会话？\n\n${lines}\n\n终止后：本次执行记为「用户主动中止」，已消耗 tokens 照计费，未完成的输出不再产出。终止不可恢复。`))return;
+  rows.forEach(r=>{r.st='abort';if(r.a==='—')r.a='（已终止，未产出完整输出）'});
+  clSel=new Set();
+  renderChatLog();
+  toast(`已终止 ${rows.length} 个会话：记为「用户主动中止」，已消耗 tokens 照计费`);
+}
 function renderChatLog(){
   const list=clFiltered();
+  /* 筛选结果变化时丢掉已不在结果里、或已非执行中的选中项 */
+  const alive=new Set(list.filter(r=>r.st==='running').map(r=>CHATLOGS.indexOf(r)));
+  clSel=new Set([...clSel].filter(i=>alive.has(i)));
   /* 汇总：异常占比只算触达上限与异常终止，用户主动中止不计入异常 */
   const sIn=list.reduce((s,r)=>s+clStat(r).in,0), sOut=list.reduce((s,r)=>s+clStat(r).out,0);
   const amts=list.map(r=>clStat(r).amt);
@@ -4192,6 +4274,9 @@ function renderChatLog(){
     const c=clStat(r),s=CL_STATUS[r.st];
     const idx=CHATLOGS.indexOf(r);
     return `<tr class="border-b border-gray-50 hover:bg-violet-50/40 cursor-pointer align-top" onclick="openClDetail(${idx})">
+      <td class="pl-4 pr-1 py-3" onclick="event.stopPropagation()">${r.st==='running'
+        ? `<input type="checkbox" class="accent-violet-600 cl-ck" value="${idx}" ${clSel.has(idx)?'checked':''} onclick="clToggleOne(${idx},this.checked)">`
+        : '<span class="text-gray-200">—</span>'}</td>
       <td class="px-4 py-3 text-gray-600 whitespace-nowrap">${r.ch}</td>
       <td class="px-3 whitespace-nowrap">
         <div class="text-gray-700">${cut(r.agent,10)}${agentDelTag(r.agent)}</div>
@@ -4222,6 +4307,7 @@ function renderChatLog(){
       <td class="px-3 whitespace-nowrap"><span class="text-violet-600 font-semibold cursor-pointer hover:underline" title="查看该会话 ID 下的全部 trace" onclick="event.stopPropagation();openClSession(${idx})">${r.sid}</span>${sameSid[r.sid]>1?`<div class="text-[10px] text-gray-400 mt-0.5">${sameSid[r.sid]} 条 trace</div>`:''}</td>
     </tr>`;
   }).join('');
+  renderClAbortBar();
 }
 function openClDetail(i){
   const r=CHATLOGS[i],c=clStat(r),s=CL_STATUS[r.st];
@@ -9251,6 +9337,35 @@ const agentOpts=()=>agents.filter(a=>!a.del);
 function delAgentBtn(id,flow){
   return `<button class="text-gray-300 hover:text-red-500" title="删除智能体" onclick="delAgent('${id}',${!!flow})">${ICON_TRASH}</button>`;
 }
+const ICON_COPY='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.4"/><path d="M10.4 5.6V4a1.4 1.4 0 0 0-1.4-1.4H4a1.4 1.4 0 0 0-1.4 1.4v5a1.4 1.4 0 0 0 1.4 1.4h1.6"/></svg>';
+function copyAgentBtn(id,flow){
+  return `<button class="text-gray-300 hover:text-violet-600" title="复制智能体" onclick="copyAgent('${id}',${!!flow})">${ICON_COPY}</button>`;
+}
+/* 复制智能体：生成一份待发布副本，配置项整份带过去
+   关联 Key 与飞书机器人凭证不继承——Key 定了费用归集口径，一个 Key 只归一个智能体 */
+function copyAgent(id,flow){
+  const arr=flow?wfAgents:agents, a=arr.find(x=>x.id===id);if(!a)return;
+  const name=copyAgentName(arr,a.name);
+  if(!confirm(`确认复制智能体「${a.name}」？\n\n副本名称：${name}\n一并复制：基座模型、提示词、技能挂载（含版本选择）、数据表与知识资源挂载、SubAgent、执行轮数与超时上限\n不复制：关联 Key 与飞书机器人凭证（需在副本的「应用设置」里重新配置）\n\n副本状态为「待发布」，可继续编辑后再发布。`))return;
+  const c={...a,id:copyAgentId(flow),name:name,by:'罗紫函',time:copyAgentStamp(),
+           badge:['授权可用','待发布'],hot:false,del:false};
+  arr.splice(arr.indexOf(a)+1,0,c);
+  renderAgents();
+  toast(`已生成副本「${name}」（待发布）：关联 Key 与飞书凭证未复制，请到「配置 → 应用设置」补齐`);
+}
+/* 副本名称：同名则往后递增 */
+function copyAgentName(arr,base){
+  const root=base.replace(/-副本\d*$/,'');
+  let n=`${root}-副本`,i=2;
+  while(arr.some(x=>!x.del&&x.name===n))n=`${root}-副本${i++}`;
+  return n;
+}
+const copyAgentId=flow=>(flow?'wfbot_':'aibot_')+Math.floor(Math.random()*900+100)+'_'+Math.floor(Math.random()*9000+1000);
+/* 卡片上的创建时间是完整时间戳，跟任务时间线用的 nowStamp（MM-DD HH:MM）不同 */
+function copyAgentStamp(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
 function delAgent(id,flow){
   const a=(flow?wfAgents:agents).find(x=>x.id===id);if(!a)return;
   if(!flow&&a.hot){toast('平台内置智能体不可删除');return}
@@ -9295,6 +9410,7 @@ function renderWfAgentCards(){
     </div>
     <div class="flex gap-2 mt-3 justify-end items-center">
       <button class="text-gray-300 hover:text-violet-600 text-sm" title="运行记录" onclick="toast('运行记录（示意）')">◴</button>
+      ${copyAgentBtn(a.id,true)}
       ${delAgentBtn(a.id,true)}
       <span class="mr-auto"></span>
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="openWfConfig('${a.id}')">配置</button>
@@ -9325,6 +9441,7 @@ function renderAgents(){
     </div>
     <div class="flex gap-2 mt-3 justify-end items-center">
       <button class="text-gray-300 hover:text-violet-600 text-sm" title="运行记录" onclick="toast('运行记录（示意）')">◴</button>
+      ${copyAgentBtn(a.id,false)}
       ${a.hot?`<span class="text-gray-200 cursor-not-allowed" title="平台内置智能体，不可删除">${ICON_TRASH}</span>`:delAgentBtn(a.id,false)}
       <span class="mr-auto"></span>
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="openAgentConfig('${a.id}')">配置</button>
@@ -10377,7 +10494,7 @@ let fsRespCfg={}, fsFmtCfg={}, fsCfgTarget='';
 function getFsResp(g){return fsRespCfg[g]||fsRespCfg['__default__']||'at'}
 function getFsFmt(g){return fsFmtCfg[g]||fsFmtCfg['__default__']||'card'}
 const FS_FMT_TXT={card:'卡片消息',text:'普通消息'};
-function openAppSetting(){renderAsFeishuList();renderAsKeyForm();document.getElementById('modal-appsetting').classList.remove('hidden')}
+function openAppSetting(){renderAsKeyForm();renderAsChannel();document.getElementById('modal-appsetting').classList.remove('hidden')}
 function closeAppSetting(){document.getElementById('modal-appsetting').classList.add('hidden')}
 
 /* ================= 关联 Key 配置 =================
@@ -10451,7 +10568,9 @@ function saveAppSetting(){
   const c=asCfg();
   if(c.kid.trim()&&c.sec.trim()&&!asTeamHit(c))return toast('KeyID 或密钥有误，未查到归属项目，请核对后再保存');
   closeAppSetting();renderAcKeyHint();
-  toast(asKeyReady(asAgent.id)?'应用设置已保存（示意）：'+asKeyDesc(asAgent.id):'应用设置已保存（示意）：关联 Key 未配置，调试可用，发布前需补齐');
+  const fsOn=document.getElementById('as-use-feishu').checked;
+  const fsTip=fsOn&&!asFsReady(asAgent.id)?'；飞书机器人未配置，飞书渠道暂不应答':'';
+  toast((asKeyReady(asAgent.id)?'应用设置已保存（示意）：'+asKeyDesc(asAgent.id):'应用设置已保存（示意）：关联 Key 未配置，调试可用，发布前需补齐')+fsTip);
 }
 /* 发布（更新）前校验 Key；调试不校验 */
 function asGuardPublish(){
@@ -10460,15 +10579,83 @@ function asGuardPublish(){
   openAppSetting();
   return false;
 }
-function renderAsFeishuList(){
-  document.getElementById('as-feishu-cnt').textContent=joinedGroups.length;
-  document.getElementById('as-feishu-list').innerHTML=joinedGroups.map(g=>`
-  <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-gray-100 text-[12px]">
-    <span>💬</span><span class="flex-1 truncate">${g}</span>
-    <span class="tag ${getFsResp(g)==='new'?'bg-violet-100 text-violet-700':'bg-gray-100 text-gray-500'}">${getFsResp(g)==='new'?'新消息时回复':'被@时回复'}</span>
-    <span class="tag ${getFsFmt(g)==='card'?'bg-sky-50 text-sky-600':'bg-gray-100 text-gray-500'}">${FS_FMT_TXT[getFsFmt(g)]}</span>
-    <button class="btn-o !py-0.5 !px-2.5 text-[11px]" onclick="openFsGroupCfg('${g}')">设置</button>
-  </div>`).join('');
+/* ================= 飞书应用凭证 =================
+   机器人编号 + 密钥是飞书接入所需，两项都填完才算接入完成
+   「自动创建并应用」免去到飞书后台建自建应用：平台代建并把两项回填
+   不进发布校验——没配只是飞书渠道不通，不拦「更 新」 */
+let asFsCred={}, asFsSecShown=false;
+asFsCred['aibot_ka_master']={bot:'cli_a3f7c21e9b4d88',sec:'kQ7mZ2xP9vR4tLsB',auto:false};
+function asFs(){
+  if(!asFsCred[asAgent.id])asFsCred[asAgent.id]={bot:'',sec:'',auto:false};
+  return asFsCred[asAgent.id];
+}
+function asFsReady(id){const c=asFsCred[id];return !!c&&!!c.bot.trim()&&!!c.sec.trim()}
+function asSetFsField(f,v){asFs()[f]=v;asFs().auto=false;renderAsFsCred()}
+function toggleAsFsSec(){asFsSecShown=!asFsSecShown;renderAsFsCred()}
+/* 自动创建：平台代建飞书自建应用并开启机器人能力，编号与密钥直接回填 */
+function autoCreateFsApp(){
+  if(!document.getElementById('as-use-feishu').checked)return toast('飞书应用未勾选「应用」，勾选后才能创建飞书机器人');
+  const c=asFs();
+  if(c.bot.trim()||c.sec.trim()){
+    if(!confirm('已填写飞书机器人编号或密钥，自动创建会覆盖当前内容，是否继续？'))return;
+  }
+  const rnd=n=>Array.from({length:n},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+  c.bot='cli_'+rnd(14);
+  c.sec=rnd(8).toUpperCase()+rnd(8);
+  c.auto=true;
+  renderAsFsCred();
+  toast('已自动创建飞书机器人并应用（示意）：编号与密钥已回填，无需到飞书后台单独建应用');
+}
+function renderAsFsCred(){
+  const box=document.getElementById('as-fs-cred');if(!box)return;
+  const c=asFs(),on=document.getElementById('as-use-feishu').checked;
+  box.innerHTML=`<div class="grid grid-cols-2 gap-2.5">
+      <div class="flex items-center gap-1.5 text-[12px] text-gray-600">
+        <span class="shrink-0"><span class="text-red-500">*</span> 飞书机器人编号</span>
+        <input class="flex-1 min-w-0 border border-gray-200 rounded-lg px-2.5 py-1.5 text-[11.5px] font-mono focus:outline-violet-300 ${on?'':'bg-gray-50 text-gray-400'}"
+          placeholder="cli_xxxxxxxx" value="${c.bot}" ${on?'':'disabled'} oninput="asSetFsField('bot',this.value)">
+      </div>
+      <div class="flex items-center gap-1.5 text-[12px] text-gray-600">
+        <span class="shrink-0"><span class="text-red-500">*</span> 飞书机器人密钥</span>
+        <input type="${asFsSecShown?'text':'password'}" class="flex-1 min-w-0 border border-gray-200 rounded-lg px-2.5 py-1.5 text-[11.5px] font-mono focus:outline-violet-300 ${on?'':'bg-gray-50 text-gray-400'}"
+          placeholder="机器人密钥" value="${c.sec}" ${on?'':'disabled'} oninput="asSetFsField('sec',this.value)">
+        <button class="text-gray-400 hover:text-gray-600 px-0.5 shrink-0" onclick="toggleAsFsSec()" title="显示 / 隐藏">◉</button>
+      </div>
+    </div>
+    <div class="mt-2 text-[11px] ${asFsReady(asAgent.id)?'text-gray-500':'text-amber-600'}">${
+      !on?'未勾选「应用」，飞书渠道不生效'
+      :asFsReady(asAgent.id)
+        ?(c.auto?'<span class="tag bg-emerald-100 text-emerald-700 mr-1.5">自动创建 · 已应用</span>平台已代建飞书自建应用并开启机器人能力':'<span class="tag bg-emerald-100 text-emerald-700 mr-1.5">已应用</span>飞书群与单聊可应答')
+        :'未配置飞书机器人，飞书群与单聊不会应答；可点「自动创建并应用」由平台代建'
+    }</div>`;
+}
+/* 渠道勾选联动：未勾选飞书时，凭证与群配置一并置灰 */
+function renderAsChannel(){
+  const on=document.getElementById('as-use-feishu').checked;
+  document.getElementById('as-feishu').classList.toggle('opacity-50',!on);
+  const gc=document.getElementById('as-fs-groupcfg');
+  gc.disabled=!on;gc.classList.toggle('opacity-40',!on);gc.classList.toggle('pointer-events-none',!on);
+  const web=document.getElementById('as-use-web').checked;
+  document.getElementById('as-web-body').classList.toggle('opacity-40',!web);
+  renderAsFsCred();renderAsFsThink();
+}
+/* 是否输出思考过程：按智能体存，默认否
+   只对飞书单人会话生效——群里多人可见，思考过程会干扰正常沟通 */
+let asFsThink={};
+function getFsThink(id){return asFsThink[id]==='on'}
+function setFsThink(v){asFsThink[asAgent.id]=v;renderAsFsThink();
+  toast(v==='on'?'单人会话将输出思考过程（示意）：群会话仍不输出':'单人会话不再输出思考过程（示意）')}
+function renderAsFsThink(){
+  const box=document.getElementById('as-fs-think');if(!box)return;
+  const on=document.getElementById('as-use-feishu').checked,t=getFsThink(asAgent.id);
+  box.innerHTML=`<div class="flex items-center gap-3 text-[12.5px] ${on?'':'opacity-50'}">
+      <span class="text-gray-600 font-semibold shrink-0">是否输出思考过程</span>
+      <label class="flex items-center gap-1.5 ${on?'cursor-pointer':'cursor-not-allowed'}">
+        <input type="radio" name="as-fs-think" class="accent-violet-600" ${t?'checked':''} ${on?'':'disabled'} onchange="setFsThink('on')">是</label>
+      <label class="flex items-center gap-1.5 ${on?'cursor-pointer':'cursor-not-allowed'}">
+        <input type="radio" name="as-fs-think" class="accent-violet-600" ${t?'':'checked'} ${on?'':'disabled'} onchange="setFsThink('off')">否</label>
+      <span class="tag bg-gray-100 text-gray-500">仅单人会话生效</span>
+    </div>`;
 }
 function openFsGroupCfg(g){
   fsCfgTarget=g;
@@ -10485,7 +10672,6 @@ function saveFsGroupCfg(){
   const v=document.getElementById('fs-resp-new').checked?'new':'at';
   const f=document.getElementById('fs-fmt-text').checked?'text':'card';
   fsRespCfg[fsCfgTarget]=v;fsFmtCfg[fsCfgTarget]=f;closeFsGroupCfg();
-  if(!document.getElementById('modal-appsetting').classList.contains('hidden'))renderAsFeishuList();
   if(!document.getElementById('pg-projdetail').classList.contains('hidden'))renderPdGroups();
   const d=(v==='new'?'群内新增消息时回复':'被@时回复')+' · '+FS_FMT_TXT[f];
   toast(fsCfgTarget==='__default__'?'默认配置已更新：'+d:'「'+fsCfgTarget+'」已更新：'+d);
@@ -10782,7 +10968,7 @@ function saveAddUser(){
 }
 
 /* ================= AI 工作台 ================= */
-function renderWbAll(){renderWtabs();renderAppChips();renderQuickActions();renderCapSkills();renderWbDocs();renderMySpaceBoards();renderCapProjects();renderWbTasks()}
+function renderWbAll(){renderWtabs();renderAppChips();renderQuickActions();renderCapSkills();renderWbDocs();renderMySpaceBoards();renderCapProjects();renderWbTasks();renderHomeSel()}
 /* ============ 智能体档案：拟人昵称 + 内联 SVG 头像 ============ */
 /* 卡片第一行显示昵称、第二行显示智能体全名；头像按名字确定性生成，无外链、离线可用 */
 const AGENT_PROFILE={
@@ -12484,6 +12670,38 @@ function switchBoard(id){
   if(!b||id===curBoardId)return;
   curBoardId=id;renderBoard();
   toast(`已切换到「${b.name}」，对口智能体 ${agentNick(boardLink(b))}`);
+}
+
+/* ============ 主页面方案切换 ============ */
+/* 方案来源为已发布的经营看板，用户自选、不按角色分发；选默认工作台时原界面零改动 */
+let curHomeId='default';
+function renderHomeSel(){
+  const sel=document.getElementById('wb-home-sel');
+  if(!sel)return;
+  const bs=liveBizBoards();
+  if(!bs.find(b=>b.id===curHomeId))curHomeId='default';
+  sel.innerHTML=`<option value="default"${curHomeId==='default'?' selected':''}>🏠 默认工作台</option>`
+    +bs.map(b=>`<option value="${b.id}"${b.id===curHomeId?' selected':''}>📊 ${b.name}</option>`).join('');
+  renderHomeStage();
+}
+function renderHomeStage(){
+  const stage=document.getElementById('wb-home-stage'),body=document.getElementById('wb-default-body');
+  if(!stage||!body)return;
+  const b=curHomeId==='default'?null:liveBizBoards().find(x=>x.id===curHomeId);
+  stage.classList.toggle('hidden',!b);
+  stage.classList.toggle('flex',!!b);
+  body.classList.toggle('hidden',!!b);
+  document.getElementById('wb-home-hint').classList.toggle('hidden',!!b);
+  if(!b)return;
+  document.getElementById('wb-home-name').textContent=b.name;
+  document.getElementById('wb-home-meta').textContent=`由 ${agentNick(b.agent)} 生成 · 更新 ${boardFreq(b)}`;
+  document.getElementById('wb-home-frame').srcdoc=bizDashSrcdoc(b);
+}
+function switchHome(id){
+  if(id===curHomeId){renderHomeSel();return}
+  curHomeId=id;renderHomeSel();
+  if(id==='default')toast('已切回默认工作台');
+  else{const b=liveBizBoards().find(x=>x.id===id);if(b)toast(`主页面已切换到「${b.name}」`)}
 }
 /* 点维度 → 智能体执行的切到该维度执行智能体；数据表执行与 MCP 执行切到联动智能体取数作答；都以「查询输入」发问 */
 function wbBoardAsk(k){
