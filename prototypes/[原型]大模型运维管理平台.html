@@ -174,12 +174,11 @@
         <section id="tab-dept" class="pt-7 hidden fade-in">
           <div class="grid grid-cols-3 gap-5">
             <div class="card p-5">
-              <div class="text-[12.5px] text-gray-500">平台总额度（每月）</div>
+              <div class="text-[12.5px] text-gray-500">部门额度合计（所选周期）</div>
               <div class="text-[27px] font-bold mt-2 leading-none">¥ <span id="pfQuota">0</span></div>
-              <div class="text-[11.5px] text-gray-400 mt-2">已分配至一级部门 ¥ <span id="pfAlloc">0</span> · 未分配 ¥ <span id="pfLeft">0</span></div>
             </div>
             <div class="card p-5">
-              <div class="text-[12.5px] text-gray-500">平台额度消耗</div>
+              <div class="text-[12.5px] text-gray-500">部门额度消耗</div>
               <div class="text-[27px] font-bold mt-2 leading-none">¥ <span id="pfUsed">0</span></div>
               <div class="bar mt-3"><i id="pfBar" style="width:0%;background:#4f46e5"></i></div>
               <div class="text-[11.5px] text-gray-400 mt-2">整体消耗 <span id="pfPct">0</span>%</div>
@@ -198,7 +197,8 @@
             <select id="dTo" class="inp" onchange="applyDeptRange()"></select>
             <button class="btn-o" onclick="deptThisMonth()">本月</button>
             <span id="dRangeTip" class="text-[12px] text-gray-400"></span>
-            <button class="btn-p ml-auto" onclick="openPf()">◧ 设置平台总额度</button>
+            <button class="btn-o ml-auto" onclick="openGroups()">模型分组管理</button>
+            <button class="btn-o" onclick="openCreateDept()">新建部门</button>
           </div>
 
           <div class="card mt-5 overflow-hidden">
@@ -217,7 +217,7 @@
               <tbody id="deptRows" class="divide-y divide-gray-100"></tbody>
             </table>
           </div>
-          <p class="text-[11.5px] text-gray-400 mt-3">一级部门额度之和不超过平台总额度；二级部门额度之和不超过所属一级部门额度；成员额度由部门管理员在「成员额度」中分配。</p>
+          <p class="text-[11.5px] text-gray-400 mt-3">二级部门额度之和不超过所属一级部门额度；成员额度由部门管理员在「成员额度」中分配。</p>
         </section>
 
         <!-- ============ TAB 3：成员额度（部门管理员） ============ -->
@@ -263,6 +263,7 @@
             <button class="btn-o" onclick="thisMonth()">本月</button>
             <span id="rangeTip" class="text-[12px] text-gray-400"></span>
             <div class="ml-auto flex items-center gap-2">
+              <button class="btn-p" onclick="openAddMembers()">添加成员</button>
               <input id="kw" class="inp w-44" placeholder="搜索成员名称 / 岗位" oninput="renderTeam()">
             </div>
           </div>
@@ -275,8 +276,8 @@
                   <th class="text-left px-5 py-3.5">名称</th>
                   <th class="text-left px-5 py-3.5">岗位</th>
                   <th class="text-left px-5 py-3.5">可用模型</th>
-                  <th class="text-right px-5 py-3.5">额度</th>
-                  <th class="text-right px-5 py-3.5">消耗</th>
+                  <th id="teamQuotaHeader" aria-sort="none" class="text-right px-5 py-3.5"><button type="button" class="hover:text-indigo-600 whitespace-nowrap" onclick="sortTeam('quota')">额度 <span id="teamQuotaSort" aria-hidden="true">↕</span></button></th>
+                  <th id="teamUsedHeader" aria-sort="none" class="text-right px-5 py-3.5"><button type="button" class="hover:text-indigo-600 whitespace-nowrap" onclick="sortTeam('used')">消耗 <span id="teamUsedSort" aria-hidden="true">↕</span></button></th>
                   <th class="text-left px-5 py-3.5 w-[190px]">消耗百分比</th>
                   <th class="text-right px-5 py-3.5">操作</th>
                 </tr>
@@ -297,7 +298,7 @@
   <div class="bg-white rounded-2xl w-[560px] max-h-[86vh] flex flex-col shadow-2xl fade-in">
     <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
       <div>
-        <div class="text-[16px] font-bold">配置成员权限</div>
+        <div class="text-[16px] font-bold">配置成员额度</div>
         <div id="cfgWho" class="text-[12px] text-gray-500 mt-0.5"></div>
       </div>
       <button class="text-gray-400 hover:text-gray-600 text-lg" onclick="closeCfg()">✕</button>
@@ -308,10 +309,6 @@
         <div class="flex gap-5 text-[13px] mb-3"><label><input type="radio" name="quotaMode" value="default" onchange="changeQuotaMode()"> 跟随部门统一额度</label><label><input type="radio" name="quotaMode" value="custom" onchange="changeQuotaMode()"> 单独设置</label></div>
         <input id="cfgQuota" aria-label="员工每月额度" type="number" min="0" step="0.01" class="inp w-48" oninput="checkQuota()">
         <div id="cfgQuotaTip" class="text-[11.5px] mt-2 text-gray-400"></div>
-      </div>
-      <div>
-        <div class="text-[13.5px] font-semibold mb-2.5">可用模型</div>
-        <div id="cfgModels" class="space-y-2"></div>
       </div>
     </div>
     <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2.5">
@@ -326,7 +323,7 @@
   <div class="bg-white rounded-2xl w-[560px] max-h-[86vh] flex flex-col shadow-2xl fade-in">
     <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
       <div>
-        <div class="text-[16px] font-bold">配置部门额度与管理员</div>
+        <div id="depTitle" class="text-[16px] font-bold">配置部门额度与管理员</div>
         <div id="depWho" class="text-[12px] text-gray-500 mt-0.5"></div>
       </div>
       <button class="text-gray-400 hover:text-gray-600 text-lg" onclick="closeDep()">✕</button>
@@ -340,9 +337,9 @@
       </div>
       <div>
         <div class="text-[13.5px] font-semibold mb-1">部门管理员</div>
-        <p class="text-[11.5px] text-gray-400 mb-2.5">负责本部门额度分配；二级部门管理员可配置成员初始额度与可用模型。</p>
-        <select id="depAdmin" class="inp w-full"></select>
+        <div id="depAdmin" class="border rounded-lg px-3 max-h-48 overflow-y-auto" role="group" aria-label="部门管理员多选"></div>
       </div>
+      <div><div class="text-[13.5px] font-semibold mb-3">可用模型分组</div><div id="depGroups" class="space-y-2"></div></div>
     </div>
     <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2.5">
       <button class="btn-o" onclick="closeDep()">取消</button>
@@ -351,23 +348,19 @@
   </div>
 </div>
 
-<!-- ========== 平台总额度弹窗 ========== -->
-<div id="pfModal" class="hidden fixed inset-0 z-40 modal-bg flex items-center justify-center p-6">
-  <div class="bg-white rounded-2xl w-[480px] shadow-2xl fade-in">
-    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-      <div class="text-[16px] font-bold">设置平台总额度</div>
-      <button class="text-gray-400 hover:text-gray-600 text-lg" onclick="closePf()">✕</button>
+<!-- ========== 组织架构选人 ========== -->
+<div id="addMemberModal" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center p-6">
+  <div role="dialog" aria-modal="true" aria-labelledby="addMemberTitle" class="bg-white rounded-2xl w-[640px] shadow-2xl">
+    <div class="px-6 py-4 border-b flex justify-between"><h2 id="addMemberTitle" class="font-bold">添加成员</h2><button aria-label="关闭" onclick="closeAddMembers()">✕</button></div>
+    <div class="p-6">
+      <div id="addMemberDept" class="text-[13px] text-gray-500 mb-3"></div>
+      <div class="bg-gray-50 border border-gray-100 rounded-xl p-4">
+        <input id="orgSearch" aria-label="搜索组织成员" class="inp w-full" placeholder="搜索姓名、账号、二级部门" oninput="renderOrgTree()">
+        <div id="orgTree" role="tree" aria-label="组织架构" aria-multiselectable="true" class="mt-3 overflow-y-auto h-[360px] text-[13px]"></div>
+      </div>
+      <div id="addMemberError" role="alert" class="text-[12px] text-red-600 mt-3"></div>
     </div>
-    <div class="px-6 py-5">
-      <div class="text-[13.5px] font-semibold mb-1">平台总额度（每月，元）</div>
-      <p class="text-[11.5px] text-gray-400 mb-2.5">所有一级部门额度之和不得超过该值。</p>
-      <input id="pfInput" type="number" min="0" step="1000" class="inp w-56" oninput="checkPf()">
-      <div id="pfTip" class="text-[11.5px] mt-2 text-gray-400"></div>
-    </div>
-    <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2.5">
-      <button class="btn-o" onclick="closePf()">取消</button>
-      <button id="pfSave" class="btn-p" onclick="savePf()">保存</button>
-    </div>
+    <div class="px-6 py-4 border-t flex items-center gap-3"><span id="orgCount" class="text-[13px] text-gray-500 mr-auto"></span><button class="btn-o" onclick="closeAddMembers()">取消</button><button id="addMemberSave" class="btn-p" onclick="saveAddMembers()">添加</button></div>
   </div>
 </div>
 
@@ -378,8 +371,29 @@
     <div class="px-6 py-4 border-t flex justify-end gap-3"><button class="btn-o" onclick="closeDefault()">取消</button><button id="defaultSave" class="btn-p" onclick="saveDefault()">保存</button></div>
   </div>
 </div>
+<div id="createDeptModal" class="hidden fixed inset-0 z-40 modal-bg flex items-center justify-center p-6">
+  <div role="dialog" aria-modal="true" aria-labelledby="createDeptTitle" class="bg-white rounded-2xl w-[600px] max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div class="px-6 py-4 border-b flex justify-between"><h2 id="createDeptTitle" class="font-bold">新建部门</h2><button onclick="$('createDeptModal').classList.add('hidden')" aria-label="关闭">✕</button></div>
+    <div class="p-6 space-y-5">
+      <label class="block text-[13px]">部门名称<input id="newDeptName" maxlength="40" class="inp w-full mt-2"></label>
+      <label class="block text-[13px]">部门层级<select id="newDeptLevel" class="inp w-full mt-2" onchange="changeDeptLevel()"><option value="1">一级部门</option><option value="2">二级部门</option></select></label>
+      <label id="newParentWrap" class="block text-[13px] hidden">所属一级部门<select id="newDeptParent" class="inp w-full mt-2"></select></label>
+      <label class="block text-[13px]">部门额度（每月，元）<input id="newDeptQuota" type="number" min="0" step="0.01" class="inp w-full mt-2"></label>
+      <div class="text-[13px]">部门管理员<div id="newDeptAdmin" class="border rounded-lg px-3 mt-2 max-h-48 overflow-y-auto" role="group" aria-label="新部门管理员多选"></div></div>
+      <div><div class="text-[13px] mb-3">可用模型分组</div><div id="newDeptGroups" class="space-y-2"></div></div>
+      <div id="newDeptError" role="alert" class="text-[13px] text-red-600"></div>
+    </div>
+    <div class="px-6 py-4 border-t flex justify-end gap-3"><button class="btn-o" onclick="$('createDeptModal').classList.add('hidden')">取消</button><button class="btn-p" onclick="saveCreateDept()">创建</button></div>
+  </div>
+</div>
+<div id="groupsModal" class="hidden fixed inset-0 z-40 modal-bg flex items-center justify-center p-6">
+  <div role="dialog" aria-modal="true" aria-labelledby="groupsTitle" class="bg-white rounded-2xl w-[720px] max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div class="px-6 py-4 border-b flex justify-between"><h2 id="groupsTitle" class="font-bold">平台模型分组</h2><button onclick="$('groupsModal').classList.add('hidden')" aria-label="关闭">✕</button></div>
+    <div class="p-6"><div id="groupList" class="space-y-3"></div><div class="border-t mt-5 pt-5"><div class="flex justify-between items-center mb-3"><h3 id="groupEditorTitle" class="font-semibold">新建分组</h3><button class="btn-o" onclick="editGroup('')">新建分组</button></div><label class="text-[13px]">分组名称<input id="groupName" maxlength="40" class="inp w-full mt-2 mb-4"></label><div id="groupModels" class="grid grid-cols-2 gap-3"></div><div id="groupError" role="alert" class="text-red-600 text-[13px] mt-3"></div><div class="mt-4 text-right"><button class="btn-p" onclick="saveGroup()">保存分组</button></div></div></div>
+  </div>
+</div>
 <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 space-y-2"></div>
-<footer class="fixed bottom-0 right-0 p-2 text-[11px] text-gray-400 bg-white/70 rounded-tl-lg">v05 · 2026-11-03 · 费用清单按日汇总，支持同一天多模型费用与 Tokens 明细</footer>
+<footer class="fixed bottom-0 right-0 p-2 text-[11px] text-gray-400 bg-white/70 rounded-tl-lg">v10 · 2026-11-03 · 管理员支持组织树搜索多选，成员完整展示已授权模型，单成员配置仅调整额度</footer>
 
 <script>
 /* ============ 模拟数据 ============ */
@@ -390,15 +404,21 @@ const MODELS=[
   {name:'glm-5.2',desc:'暂无描述',id:'glm-5.2',in:'¥0.8 / 1M',out:'¥2.8 / 1M',tpm:'1,000,000',rpm:'1,000'},
   {name:'qwen3-max',desc:'暂无描述',id:'qwen3-max',in:'¥2.4 / 1M',out:'¥9.6 / 1M',tpm:'1,000,000',rpm:'600'}
 ];
-let PLATFORM_QUOTA=36000;                         // 平台每月总额度
+let MODEL_GROUPS=[
+  {id:'general',name:'通用 Coding',models:['g7e6-coder','deepseek-v4-pro','deepseek-v4-flash']},
+  {id:'advanced',name:'进阶 Coding',models:['glm-5.2','qwen3-max']}
+];
+const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const groupModelsFor=ids=>[...new Set(MODEL_GROUPS.filter(g=>ids.includes(g.id)).flatMap(g=>g.models))];
+let editingGroup='';
 /* 部门：parent 为空即一级部门 */
 let DEPTS=[
-  {id:'d1',  name:'技术中心',    parent:'',   quota:20000, admin:'韩澍'},
-  {id:'d1-1',name:'平台研发部',  parent:'d1', quota:9000,  admin:'陈嘉禾'},
-  {id:'d1-2',name:'智能应用部',  parent:'d1', quota:7500,  admin:'吴则明'},
-  {id:'d2',  name:'产品中心',    parent:'',   quota:11000, admin:'邵亦'},
-  {id:'d2-1',name:'产品设计部',  parent:'d2', quota:6000,  admin:'林书言'},
-  {id:'d2-2',name:'用户研究部',  parent:'d2', quota:3000,  admin:'沈芷'}
+  {id:'d1',  name:'技术中心',    parent:'',   quota:20000, adminIds:['org-hanshu']},
+  {id:'d1-1',name:'平台研发部',  parent:'d1', quota:9000,  adminIds:['person-1']},
+  {id:'d1-2',name:'智能应用部',  parent:'d1', quota:7500,  adminIds:['person-5']},
+  {id:'d2',  name:'产品中心',    parent:'',   quota:11000, adminIds:['person-12']},
+  {id:'d2-1',name:'产品设计部',  parent:'d2', quota:6000,  adminIds:['person-8']},
+  {id:'d2-2',name:'用户研究部',  parent:'d2', quota:3000,  adminIds:['person-11']}
 ];
 /* 成员归属到二级部门；base 为当月基准消耗 */
 let MEMBERS=[
@@ -415,20 +435,43 @@ let MEMBERS=[
   {name:'沈芷',  post:'用户研究员',dept:'d2-2',quota:1000,base:742.33, models:['g7e6-coder','deepseek-v4-pro']},
   {name:'邵亦',  post:'产品总监',  dept:'d2-2',quota:800, base:286.91, models:['g7e6-coder','glm-5.2']}
 ];
-/* 账号：super 看全平台，dept 只看本部门 */
+/* 演示账号只保存稳定身份；管理范围实时读取部门任命。 */
 const ACCOUNTS=[
-  {name:'罗紫函',role:'super',title:'超级管理员',dept:''},
-  {name:'陈嘉禾',role:'dept', title:'部门管理员 · 平台研发部',dept:'d1-1'},
-  {name:'林书言',role:'dept', title:'部门管理员 · 产品设计部',dept:'d2-1'},
-  {name:'周砚',  role:'user', title:'普通成员 · 平台研发部',dept:'d1-1'}
+  {personId:'person-9',super:true},
+  {personId:'person-1'},
+  {personId:'person-8'},
+  {personId:'person-2'},
+  {personId:'org-hanshu'}
 ];
+// 组织目录保存独立身份；AI Coding 成员只引用 personId。
+const ORG_PEOPLE=MEMBERS.map((m,i)=>({id:`person-${i+1}`,account:`staff${String(i+1).padStart(3,'0')}`,name:m.name,post:m.post,l1:DEPTS.find(d=>d.id===DEPTS.find(d=>d.id===m.dept).parent).name,l2:DEPTS.find(d=>d.id===m.dept).name}));
+ORG_PEOPLE.push(...['王永强','程前','熊忠何','刘麒麟','姜登洁','赵军','曹玉翎','王雯'].map((name,i)=>({id:`org-example-${i+1}`,account:['wangyongqiang','chengqian','xiongzhonghe','liuqilin','jiangdengjie','zhaojun','caoyuling','wangwen'][i],name,post:i<6?'产品研发':'产品设计',l1:'产品技术事业部',l2:i<6?'商业化产品中心':'产品设计中心'})));
+MEMBERS.forEach((m,i)=>{m.personId=ORG_PEOPLE[i].id;m.account=ORG_PEOPLE[i].account;m.removed=false;});
+ORG_PEOPLE.push({id:'org-hanshu',account:'hanshu',name:'韩澍',post:'技术负责人',l1:'技术中心',l2:'中心办公室'});
+function managedDepts(personId=acct.personId){return DEPTS.filter(d=>d.adminIds.includes(personId));}
+function managedParents(){return managedDepts().filter(d=>!d.parent);}
+function accountRole(a){return a.super?'super':managedDepts(a.personId).length?'dept':'user';}
+function accountTitle(a){return a.super?'超级管理员':managedDepts(a.personId).map(d=>`${d.parent?'二级':'一级'}管理员 · ${d.name}`).join('；')||'普通成员';}
+function adminNames(d){return d.adminIds.map(id=>ORG_PEOPLE.find(p=>p.id===id)?.name||id).join('、')||'暂未指定';}
+function canSeeDeptPage(){return acct.super||managedParents().length>0;}
+function canSetAdmins(id){const d=DEPTS.find(d=>d.id===id);return !!d&&(acct.super||!!d.parent&&managedParents().some(p=>p.id===d.parent));}
+function canCreateUnder(parent){return parent?DEPTS.some(d=>d.id===parent&&!d.parent)&&(acct.super||managedParents().some(d=>d.id===parent)):!!acct.super;}
+function canViewDept(id){const d=DEPTS.find(d=>d.id===id);return !!d&&(acct.super||d.adminIds.includes(acct.personId)||!!d.parent&&managedParents().some(p=>p.id===d.parent));}
+const adminSelections={};
+function adminChoices(target,selected){
+  adminSelections[target]=[...new Set(selected)];
+  $(target).innerHTML=`<div class="flex flex-wrap gap-2 py-3">${adminSelections[target].map(id=>`<span class="tag bg-indigo-50 text-indigo-600">${escapeHtml(ORG_PEOPLE.find(p=>p.id===id)?.name||id)}</span>`).join('')||'<span class="text-gray-400 text-[13px]">暂未指定</span>'}</div><button type="button" class="btn-o mb-3" onclick="openAdminPicker('${target}')">选择管理员</button>`;
+}
+function selectedAdmins(target){return [...(adminSelections[target]||[])];}
+function validAdmins(ids){return ids.every(id=>ORG_PEOPLE.some(p=>p.id===id));}
 const MONTHS=['2026-06','2026-07','2026-08','2026-09','2026-10','2026-11'];
 const RATE={'2026-06':.78,'2026-07':.86,'2026-08':.92,'2026-09':.95,'2026-10':1.06,'2026-11':1};
 const CUR='2026-11';
+DEPTS.forEach(d=>{d.groups=MODEL_GROUPS.map(g=>g.id);});
 DEPTS.filter(d=>d.parent).forEach(d=>{d.defaultQuota=memOfInit(d.id);});
 function memOfInit(id){return Math.min(...MEMBERS.filter(m=>m.dept===id).map(m=>m.quota));}
 MEMBERS.forEach(m=>{m.originalQuota=m.quota;m.customQuota=m.quota!==DEPTS.find(d=>d.id===m.dept).defaultQuota;});
-const quotaIn=(m,month)=>month===CUR?m.quota:m.originalQuota;
+const quotaIn=(m,month)=>month===CUR?(m.removed?0:m.quota):m.originalQuota;
 const BILLING=MEMBERS.flatMap((m,member)=>MONTHS.flatMap(month=>{
   const paid=m.models.filter(id=>id!=='g7e6-coder');
   const total=Math.round(m.base*RATE[month]*100);
@@ -439,8 +482,8 @@ const BILLING=MEMBERS.flatMap((m,member)=>MONTHS.flatMap(month=>{
     const model=MODELS.find(m=>m.id===slot.id);
     const inputTokens=Math.round(input/100/Number(model.in.match(/[\d.]+/)[0])*1e6);
     const outputTokens=Math.round((cents-input)/100/Number(model.out.match(/[\d.]+/)[0])*1e6);
-    return {member,month,date:`${month}-0${slot.day}`,model:slot.id,input,output:cents-input,cents,inputTokens,outputTokens};
-  }),{member,month,date:`${month}-01`,model:'g7e6-coder',input:0,output:0,cents:0,inputTokens:Math.round(180000*RATE[month]),outputTokens:Math.round(60000*RATE[month])}];
+    return {member,dept:m.dept,month,date:`${month}-0${slot.day}`,model:slot.id,input,output:cents-input,cents,inputTokens,outputTokens};
+  }),{member,dept:m.dept,month,date:`${month}-01`,model:'g7e6-coder',input:0,output:0,cents:0,inputTokens:Math.round(180000*RATE[month]),outputTokens:Math.round(60000*RATE[month])}];
 }));
 let costRecords=[];
 let range={from:CUR,to:CUR},dRange={from:CUR,to:CUR};
@@ -455,8 +498,10 @@ const dept=id=>DEPTS.find(d=>d.id===id)||{};
 const deptName=id=>dept(id).name||id;
 const kids=id=>DEPTS.filter(d=>d.parent===id);
 const l1=()=>DEPTS.filter(d=>!d.parent);
-const memOf=id=>MEMBERS.filter(m=>m.dept===id);
-const usedIn=(m,r)=>monthsIn(r.from,r.to).reduce((s,k)=>s+m.base*(RATE[k]||1),0);
+const memOf=id=>MEMBERS.filter(m=>m.dept===id&&!m.removed);
+// 历史账单独立于当前成员关系，移除或重新加入不改变归属及索引。
+const historicalUsed=(id,r)=>BILLING.filter(b=>b.dept===id&&b.month>=r.from&&b.month<=r.to).reduce((s,b)=>s+b.cents,0)/100;
+const usedIn=(m,r)=>BILLING.filter(b=>b.member===MEMBERS.indexOf(m)&&b.month>=r.from&&b.month<=r.to).reduce((s,b)=>s+b.cents,0)/100;
 const barColor=p=>p>=90?'#dc2626':p>=70?'#f59e0b':'#4f46e5';
 function toast(t){
   const d=document.createElement('div');
@@ -466,38 +511,43 @@ function toast(t){
 
 /* ============ Tab ============ */
 function switchTab(k){
+  if((k==='dept'&&!canSeeDeptPage())||(k==='team'&&!acct.super&&!managedDepts().length))return;
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===k));
   ['key','cost','dept','team'].forEach(x=>$('tab-'+x).classList.toggle('hidden',x!==k));
 }
 
 /* ============ 角色切换 ============ */
 function initRole(){
-  $('roleSel').innerHTML=ACCOUNTS.map((a,i)=>`<option value="${i}">${a.name}（${a.role==='super'?'超级管理员':a.role==='dept'?'部门管理员':'普通成员'}）</option>`).join('');
-  $('roleSel').value='0';
+  DEPTS.flatMap(d=>d.adminIds).forEach(personId=>{if(!ACCOUNTS.some(a=>a.personId===personId))ACCOUNTS.push({personId});});
+  ACCOUNTS.forEach(a=>{a.name=ORG_PEOPLE.find(p=>p.id===a.personId).name;a.role=accountRole(a);a.title=accountTitle(a);});
+  $('roleSel').innerHTML=ACCOUNTS.map((a,i)=>`<option value="${i}">${escapeHtml(a.name)} · ${escapeHtml(ORG_PEOPLE.find(p=>p.id===a.personId).account)}（${escapeHtml(a.title)}）</option>`).join('');
+  $('roleSel').value=String(ACCOUNTS.indexOf(acct));
 }
 function switchRole(){
   acct=ACCOUNTS[+$('roleSel').value];
   applyRole();
 }
 function applyRole(){
+  closeAddMembers(false);Object.keys(adminSelections).forEach(key=>delete adminSelections[key]);closeCfg();closeDefault();closeDep();
+  ['createDeptModal','groupsModal'].forEach(id=>$(id).classList.add('hidden'));
+  initRole();
   $('hdName').textContent=acct.name;
   $('hdRole').textContent=acct.title;
-  const isSuper=acct.role==='super',isDept=acct.role==='dept';
-  document.querySelector('.tab[data-tab="dept"]').classList.toggle('hidden',!isSuper);
+  const isSuper=!!acct.super,isDept=managedDepts().length>0;
+  document.querySelector('.tab[data-tab="dept"]').classList.toggle('hidden',!canSeeDeptPage());
   document.querySelector('.tab[data-tab="team"]').classList.toggle('hidden',!(isSuper||isDept));
+  document.querySelector('[onclick="openGroups()"]').classList.toggle('hidden',!isSuper);
   $('tabTip').textContent=isSuper?'超级管理员：配置部门额度与部门管理员'
-    :isDept?'部门管理员：设置统一额度与员工单独额度':'普通成员：查看自己的 Key、额度与费用';
-  curDept=isDept?acct.dept:(isSuper?curDept:acct.dept);
-  $('deptSel').disabled=!isSuper;
-  renderMyKey();renderDept();renderTeam();
+    :managedParents().length?'一级管理员：管理直属二级部门与管理员':isDept?'部门管理员：设置统一额度与员工单独额度':'普通成员：查看自己的 Key、额度与费用';
+  initDeptSel();renderMyKey();renderDept();renderTeam();
   switchTab('key');
 }
 
 /* ============ 我的 Key ============ */
-function myRecord(){return MEMBERS.find(m=>m.name===acct.name);}
+function myRecord(){return MEMBERS.find(m=>m.personId===acct.personId);}
 function renderMyKey(){
   const me=myRecord();
-  if(!me){$('myFrom').textContent='未分配额度';$('myQuota').textContent='0.00';$('myUsed').textContent='0.00';$('myPct').textContent='0';$('myBar').style.width='0%';renderModels();return;}
+  if(!me||me.removed){$('myFrom').textContent=me?'已移除，无有效模型权限与额度':'未分配额度';$('myQuota').textContent='0.00';$('myUsed').textContent='0.00';$('myPct').textContent='0';$('myBar').style.width='0%';renderModels();renderCost();return;}
   const used=me.base,pct=me.quota?used/me.quota*100:0;
   $('myFrom').textContent=`由「${deptName(me.dept)}」部门额度分配，按自然月发放。`;
   $('myQuota').textContent=money(me.quota);
@@ -509,7 +559,7 @@ function renderMyKey(){
 }
 function renderModels(){
   const me=myRecord();
-  const list=me?MODELS.filter(x=>me.models.includes(x.id)):MODELS;
+  const list=me&&!me.removed?MODELS.filter(x=>me.models.includes(x.id)):[];
   $('modelRows').innerHTML=list.map(m=>`
     <tr>
       <td class="px-6 py-4">
@@ -544,7 +594,7 @@ function renderCost(){
     const cents=costRecords.filter(r=>r.model===m.id).reduce((s,r)=>s+r.cents,0),pct=total?cents/total*100:0;
     const records=costRecords.filter(r=>r.model===m.id);
     const inputTokens=records.reduce((s,r)=>s+r.inputTokens,0),outputTokens=records.reduce((s,r)=>s+r.outputTokens,0);
-    return `<div class="text-[13px]"><div class="flex items-center gap-5"><span class="w-44 font-medium">${m.name}</span><div class="bar flex-1"><i style="width:${pct}%;background:#6366f1"></i></div><span class="w-28 text-right font-semibold">¥ ${money(cents/100)}</span><span class="w-16 text-right text-gray-500">${pct.toFixed(1)}%</span></div><div class="mt-2 text-[12px] text-gray-500">输入 ${inputTokens.toLocaleString('zh-CN')} Tokens <span class="mx-3 text-gray-300">|</span> 输出 ${outputTokens.toLocaleString('zh-CN')} Tokens</div></div>`;
+    return `<div class="text-[13px]"><div class="flex items-center gap-5"><span class="w-44 font-medium">${escapeHtml(m.name)}</span><div class="bar flex-1"><i style="width:${pct}%;background:#6366f1"></i></div><span class="w-28 text-right font-semibold">¥ ${money(cents/100)}</span><span class="w-16 text-right text-gray-500">${pct.toFixed(1)}%</span></div><div class="mt-2 text-[12px] text-gray-500">输入 ${inputTokens.toLocaleString('zh-CN')} Tokens <span class="mx-3 text-gray-300">|</span> 输出 ${outputTokens.toLocaleString('zh-CN')} Tokens</div></div>`;
   }).join('')||'<div class="text-gray-400 text-center text-[13px] py-5">暂无模型费用</div>';
   renderCostRows();
 }
@@ -565,7 +615,7 @@ function renderCostRows(){
   const total=sum(rows);
   $('costSubtotal').textContent=`共 ${days.length} 天 · 输入 ${total.inputTokens.toLocaleString('zh-CN')} Tokens · 输出 ${total.outputTokens.toLocaleString('zh-CN')} Tokens · ${$('costModel').value?'筛选合计':'合计'} ¥ ${money(total.cents/100)}`;
 }
-function canManage(id){return acct.role==='super'||(acct.role==='dept'&&acct.dept===id);}
+function canManage(id){const d=DEPTS.find(d=>d.id===id);return !!d?.parent&&(acct.super||d.adminIds.includes(acct.personId));}
 function openDefault(){
   if(!canManage(curDept))return;
   $('defaultWho').textContent=deptName(curDept);
@@ -629,7 +679,7 @@ function deptStat(d){
   let alloc,used;
   if(d.parent){
     alloc=memOf(d.id).reduce((s,m)=>s+monthsIn(dRange.from,dRange.to).reduce((sum,month)=>sum+quotaIn(m,month),0),0);
-    used=memOf(d.id).reduce((s,m)=>s+usedIn(m,dRange),0);
+    used=historicalUsed(d.id,dRange);
   }else{
     alloc=kids(d.id).reduce((s,c)=>s+c.quota,0)*n;
     used=kids(d.id).reduce((s,c)=>s+deptStat(c).used,0);
@@ -637,26 +687,25 @@ function deptStat(d){
   return {n,quota,alloc,used,pct:quota?used/quota*100:0};
 }
 function renderDept(){
-  if(acct.role!=='super')return;
+  $('deptRows').innerHTML='';
+  if(!canSeeDeptPage())return;
+  const parents=acct.super?l1():managedParents(),visible=parents.flatMap(d=>[d,...kids(d.id)]);
   const n=monthsIn(dRange.from,dRange.to).length;
   $('dRangeTip').textContent=`共 ${n} 个月`;
-  const total=PLATFORM_QUOTA*n;
-  const alloc=l1().reduce((s,d)=>s+d.quota,0)*n;
-  const used=l1().reduce((s,d)=>s+deptStat(d).used,0);
+  const total=parents.reduce((s,d)=>s+d.quota,0)*n;
+  const used=parents.reduce((s,d)=>s+deptStat(d).used,0);
   const pct=total?used/total*100:0;
   $('pfQuota').textContent=money(total);
-  $('pfAlloc').textContent=money(alloc);
-  $('pfLeft').textContent=money(total-alloc);
   $('pfUsed').textContent=money(used);
   $('pfPct').textContent=pct.toFixed(1);
   $('pfBar').style.width=Math.min(pct,100)+'%';
   $('pfBar').style.background=barColor(pct);
-  $('pfDept').textContent=DEPTS.length;
-  $('pfL1').textContent=l1().length;
-  $('pfL2').textContent=DEPTS.length-l1().length;
+  $('pfDept').textContent=visible.length;
+  $('pfL1').textContent=parents.length;
+  $('pfL2').textContent=visible.length-parents.length;
 
   let html='';
-  l1().forEach(d=>{
+  parents.forEach(d=>{
     html+=deptRow(d,true);
     kids(d.id).forEach(c=>html+=deptRow(c,false));
   });
@@ -666,16 +715,16 @@ function deptRow(d,isL1){
   const s=deptStat(d),color=barColor(s.pct);
   const txt=s.pct>=90?'text-red-600':s.pct>=70?'text-amber-600':'text-gray-700';
   const label=isL1
-    ? `<span class="tag bg-indigo-100 text-indigo-700 mr-2">一级</span><span class="font-bold text-[13.5px]">${d.name}</span>`
-    : `<span class="text-gray-300 mr-1.5">└</span><span class="tag bg-gray-100 text-gray-500 mr-2">二级</span><span class="font-medium">${d.name}</span>`;
+    ? `<span class="tag bg-indigo-100 text-indigo-700 mr-2">一级</span><span class="font-bold text-[13.5px]">${escapeHtml(d.name)}</span>`
+    : `<span class="text-gray-300 mr-1.5">└</span><span class="tag bg-gray-100 text-gray-500 mr-2">二级</span><span class="font-medium">${escapeHtml(d.name)}</span>`;
   const sub=isL1?`下设 ${kids(d.id).length} 个二级部门`:`${memOf(d.id).length} 名成员`;
-  const jump=isL1?'':`<button class="btn-o ml-1.5" onclick="gotoDept('${d.id}')">成员额度</button>`;
+  const jump=isL1?`<button class="btn-o ml-1.5" onclick="openCreateDept('${d.id}')">新建二级部门</button>`:`<button class="btn-o ml-1.5" onclick="gotoDept('${d.id}')">成员额度</button>`;
   return `<tr class="hover:bg-gray-50/70 ${isL1?'bg-gray-50/40':''}">
-    <td class="px-4 py-4 whitespace-nowrap"><div class="${isL1?'':'pl-4'}">${label}<div class="text-[11px] text-gray-400 mt-0.5">${sub}</div></div></td>
+    <td class="px-4 py-4 whitespace-nowrap"><div class="${isL1?'':'pl-4'}">${label}<div class="text-[11px] text-gray-400 mt-0.5">${sub}</div><div class="text-[11px] text-indigo-500 mt-1">${MODEL_GROUPS.filter(g=>d.groups.includes(g.id)).map(g=>escapeHtml(g.name)).join('、')}</div></div></td>
     <td class="px-4 py-4 whitespace-nowrap">
       <div class="flex items-center gap-2">
-        <div class="w-6 h-6 shrink-0 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-[11px] font-semibold">${d.admin[0]}</div>
-        <span class="text-gray-600">${d.admin}</span>
+        <div class="w-6 h-6 shrink-0 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-[11px] font-semibold">${escapeHtml(adminNames(d)[0])}</div>
+        <span class="text-gray-600">${escapeHtml(adminNames(d))}</span>
       </div></td>
     <td class="px-4 py-4 text-right font-semibold whitespace-nowrap">¥ ${money(s.quota)}</td>
     <td class="px-4 py-4 text-right text-gray-500 whitespace-nowrap">¥ ${money(s.alloc)}<div class="text-[11px] text-gray-400">余 ¥ ${money(s.quota-s.alloc)}</div></td>
@@ -685,35 +734,53 @@ function deptRow(d,isL1){
         <div class="bar flex-1"><i style="width:${Math.min(s.pct,100)}%;background:${color}"></i></div>
         <span class="text-[12px] font-semibold ${txt} w-11 text-right">${s.pct.toFixed(1)}%</span>
       </div></td>
-    <td class="px-4 py-4 text-right whitespace-nowrap"><button class="btn-o" onclick="openDep('${d.id}')">配置</button>${jump}</td>
+    <td class="px-4 py-4 text-right whitespace-nowrap">${canSetAdmins(d.id)?`<button class="btn-o" onclick="openDep('${d.id}')">${acct.super?'配置':'设置管理员'}</button>`:''}${jump}</td>
   </tr>`;
 }
-function gotoDept(id){curDept=id;$('deptSel').value=id;renderTeam();switchTab('team');}
+function gotoDept(id){if(!dept(id).parent||!canViewDept(id))return;curDept=id;$('deptSel').value=id;renderTeam();switchTab('team');}
 
 /* ============ 我的团队 ============ */
 function initDeptSel(){
-  $('deptSel').innerHTML=l1().map(d=>
-    `<optgroup label="${d.name}">`+kids(d.id).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')+`</optgroup>`
-  ).join('');
+  const visible=DEPTS.filter(d=>d.parent&&canViewDept(d.id));
+  if(!visible.some(d=>d.id===curDept))curDept=visible[0]?.id||'';
+  $('deptSel').innerHTML=l1().filter(d=>visible.some(c=>c.parent===d.id)).map(d=>
+    `<optgroup label="${escapeHtml(d.name)}">`+visible.filter(c=>c.parent===d.id).map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('')+`</optgroup>`
+  ).join('')||'<option value="">无二级部门</option>';
+  $('deptSel').disabled=!visible.length;
   $('deptSel').value=curDept;
 }
-function switchDept(){curDept=$('deptSel').value;renderTeam();}
+function switchDept(){if(!dept($('deptSel').value).parent||!canViewDept($('deptSel').value))return;curDept=$('deptSel').value;renderTeam();}
 function calc(m){
   const ms=monthsIn(range.from,range.to);
   const quota=ms.reduce((s,month)=>s+quotaIn(m,month),0);
   const used=usedIn(m,range);
   return {months:ms.length,quota,used,pct:quota?used/quota*100:0};
 }
+let teamSort={key:'',direction:'desc'};
+function sortTeam(key){
+  teamSort={key,direction:teamSort.key===key&&teamSort.direction==='desc'?'asc':'desc'};
+  renderTeam();
+}
 function renderTeam(){
-  if(acct.role==='user')return;
+  const visible=!!dept(curDept).parent&&canViewDept(curDept),writable=visible&&canManage(curDept);
+  document.querySelectorAll('#tab-team > :not(:first-child)').forEach(el=>el.classList.toggle('hidden',!visible));
+  document.querySelectorAll('[onclick="openDefault()"],[onclick="openAddMembers()"]').forEach(el=>el.classList.toggle('hidden',!writable));
+  if(!visible){$('deptWho').textContent='无二级部门';$('teamRows').innerHTML='';return;}
   const ms=monthsIn(range.from,range.to);
   $('rangeTip').textContent=`共 ${ms.length} 个月`;
   $('deptSel').value=curDept;
   const d=dept(curDept);
-  $('deptWho').textContent=`部门管理员：${d.admin} · 所属 ${deptName(d.parent)}`;
+  $('deptWho').textContent=`部门管理员：${adminNames(d)} · 所属 ${deptName(d.parent)}${writable?'':' · 只读'}`;
   const kw=$('kw').value.trim().toLowerCase();
   const mem=memOf(curDept);
   const list=mem.filter(m=>!kw||m.name.toLowerCase().includes(kw)||m.post.toLowerCase().includes(kw));
+  if(teamSort.key)list.sort((a,b)=>(calc(a)[teamSort.key]-calc(b)[teamSort.key])*(teamSort.direction==='asc'?1:-1));
+  for(const [key,label] of [['quota','Quota'],['used','Used']]){
+    const active=teamSort.key===key;
+    $('team'+label+'Header').setAttribute('aria-sort',active?(teamSort.direction==='asc'?'ascending':'descending'):'none');
+    $('team'+label+'Sort').textContent=active?(teamSort.direction==='asc'?'↑':'↓'):'↕';
+    $('team'+label+'Header').classList.toggle('text-indigo-600',active);
+  }
 
   /* 概览：部门额度按周期月数换算 */
   const totalQuota=d.quota*ms.length;
@@ -721,7 +788,7 @@ function renderTeam(){
   const following=mem.filter(m=>!m.customQuota).length;
   $('defaultQuota').textContent=money(d.defaultQuota);
   $('defaultSummary').textContent=`${following} 人跟随统一额度 · ${mem.length-following} 人单独设置 · 当前月配置，新员工默认跟随`;
-  const used=mem.reduce((s,m)=>s+calc(m).used,0);
+  const used=historicalUsed(curDept,range);
   const pct=totalQuota?used/totalQuota*100:0;
   $('sumQuota').textContent=money(totalQuota);
   $('sumAlloc').textContent=money(alloc);
@@ -738,16 +805,15 @@ function renderTeam(){
     const c=calc(m),i=MEMBERS.indexOf(m);
     const color=c.pct>=90?'#dc2626':c.pct>=70?'#f59e0b':'#4f46e5';
     const txt=c.pct>=90?'text-red-600':c.pct>=70?'text-amber-600':'text-gray-700';
-    const shown=m.models.slice(0,2).map(id=>`<span class="tag bg-indigo-50 text-indigo-600">${modelName(id)}</span>`).join(' ');
-    const more=m.models.length>2?`<span class="tag bg-gray-100 text-gray-500" title="${m.models.map(modelName).join('、')}">+${m.models.length-2}</span>`:'';
+    const shown=m.models.map(id=>`<span class="tag bg-indigo-50 text-indigo-600">${modelName(id)}</span>`).join(' ');
     return `<tr class="hover:bg-gray-50/70">
       <td class="px-5 py-4">
         <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-[11.5px] font-semibold">${m.name[0]}</div>
-          <span class="font-semibold">${m.name}</span>
+          <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-[11.5px] font-semibold">${escapeHtml(m.name[0])}</div>
+          <span class="font-semibold">${escapeHtml(m.name)}</span>
         </div></td>
-      <td class="px-5 py-4 text-gray-500">${m.post}</td>
-      <td class="px-5 py-4"><div class="flex flex-wrap gap-1.5">${shown}${more}</div></td>
+      <td class="px-5 py-4 text-gray-500">${escapeHtml(m.post)}</td>
+      <td class="px-5 py-4"><div class="flex flex-wrap gap-1.5">${shown}</div></td>
       <td class="px-5 py-4 text-right">¥ ${money(c.quota)}<div class="text-[11px] text-gray-400 mt-1">${range.to===CUR?(m.customQuota?'单独设置':'部门统一'):'历史额度'}</div></td>
       <td class="px-5 py-4 text-right">¥ ${money(c.used)}</td>
       <td class="px-5 py-4">
@@ -755,25 +821,126 @@ function renderTeam(){
           <div class="bar flex-1"><i style="width:${Math.min(c.pct,100)}%;background:${color}"></i></div>
           <span class="text-[12px] font-semibold ${txt} w-11 text-right">${c.pct.toFixed(1)}%</span>
         </div></td>
-      <td class="px-5 py-4 text-right"><button class="btn-o" onclick="openCfg(${i})">配置</button></td>
+      <td class="px-5 py-4 text-right">${writable?`<button class="btn-o" onclick="openCfg(${i})">配置</button><button class="btn-d ml-2" onclick="removeMember(${i})">移除</button>`:'—'}</td>
     </tr>`;}).join('');
+}
+
+/* ============ 组织成员添加与软移除 ============ */
+let addTarget='',orgMode='member',adminTarget='',orgReturnFocus=null,orgSelected=new Set(),orgExpanded=new Set();
+const orgRecord=p=>MEMBERS.find(m=>m.personId===p.id);
+function canPickAdmins(target){
+  if(target==='depAdmin')return !$('depModal').classList.contains('hidden')&&canSetAdmins(depId);
+  if(target==='newDeptAdmin')return !$('createDeptModal').classList.contains('hidden')&&canCreateUnder($('newDeptLevel').value==='2'?$('newDeptParent').value:'');
+  return false;
+}
+function openAdminPicker(target){
+  if(!canPickAdmins(target))return;
+  orgMode='admin';adminTarget=target;addTarget='';orgSelected=new Set(selectedAdmins(target));
+  showOrgPicker();
+}
+function showOrgPicker(){
+  orgReturnFocus=document.activeElement;orgExpanded.clear();
+  $('orgSearch').value='';$('addMemberError').textContent='';
+  $('addMemberTitle').textContent=orgMode==='admin'?'选择管理员':'添加成员';
+  $('addMemberSave').textContent=orgMode==='admin'?'确认':'添加';
+  $('addMemberDept').textContent=orgMode==='admin'?(adminTarget==='depAdmin'?`设置 ${deptName(depId)} 的管理员`:'设置新部门管理员'):`添加至 ${deptName(addTarget)}`;
+  renderOrgTree();$('addMemberModal').classList.remove('hidden');$('orgSearch').focus();
+}
+function orgDisabled(p){
+  if(orgMode==='admin')return '';
+  const m=orgRecord(p);
+  return m&&!m.removed?(m.dept===addTarget?'已是本部门成员':`已加入 ${deptName(m.dept)}`):'';
+}
+function openAddMembers(){
+  if(!canManage(curDept)||!dept(curDept).parent)return;
+  orgMode='member';adminTarget='';addTarget=curDept;orgSelected.clear();
+  showOrgPicker();
+}
+function closeAddMembers(restoreFocus=true){
+  const target=adminTarget,returnFocus=orgReturnFocus;
+  $('addMemberModal').classList.add('hidden');addTarget='';adminTarget='';orgMode='member';orgSelected.clear();orgExpanded.clear();orgReturnFocus=null;
+  $('orgSearch').value='';$('addMemberError').textContent='';
+  if(restoreFocus){
+    const focus=returnFocus?.isConnected?returnFocus:target?$(target).querySelector('button'):null;
+    if(focus&&focus.getClientRects().length)focus.focus();
+  }
+}
+function toggleOrg(key){orgExpanded.has(key)?orgExpanded.delete(key):orgExpanded.add(key);renderOrgTree();}
+function selectOrg(ids,checked){
+  ids.forEach(id=>{const p=ORG_PEOPLE.find(p=>p.id===id);if(p&&!orgDisabled(p)){if(checked)orgSelected.add(id);else orgSelected.delete(id);}});
+  $('addMemberError').textContent='';renderOrgTree();
+}
+function renderOrgTree(){
+  const query=$('orgSearch').value.trim().toLowerCase();
+  const matches=p=>!query||[p.name,p.account,p.l2].some(v=>v.toLowerCase().includes(query));
+  const checks=[];
+  const group=(label,key,people,content,depth)=>{
+    const visible=people.filter(matches);if(!visible.length)return '';
+    const eligible=visible.filter(p=>!orgDisabled(p)),count=eligible.filter(p=>orgSelected.has(p.id)).length;
+    const idx=checks.length;checks.push({ids:eligible.map(p=>p.id),partial:count>0&&count<eligible.length});
+    const expanded=query||orgExpanded.has(key);
+    return `<div role="treeitem" aria-expanded="${!!expanded}" style="margin-left:${depth*20}px"><div class="flex items-center gap-2 py-2"><button type="button" data-org-toggle="${key}" aria-label="${expanded?'收起':'展开'}${escapeHtml(label)}">${expanded?'▾':'▸'}</button><input type="checkbox" data-org-group="${idx}" aria-label="选择${escapeHtml(label)}" ${!eligible.length?'disabled':''} ${eligible.length&&count===eligible.length?'checked':''}><span>${escapeHtml(label)}</span></div>${expanded?`<div role="group">${content()}</div>`:''}</div>`;
+  };
+  $('orgTree').innerHTML=[...new Set(ORG_PEOPLE.map(p=>p.l1))].map((name,i)=>{
+    const people=ORG_PEOPLE.filter(p=>p.l1===name);
+    return group(name,`l1-${i}`,people,()=>[...new Set(people.map(p=>p.l2))].map((sub,j)=>{
+      const children=people.filter(p=>p.l2===sub);
+      return group(sub,`l2-${i}-${j}`,children,()=>children.filter(matches).map(p=>{
+        const reason=orgDisabled(p);
+        return `<label class="flex items-center gap-2 py-2 pl-10 ${reason?'text-gray-400':'cursor-pointer'}"><input type="checkbox" data-person="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}" ${reason?'disabled':''} ${orgSelected.has(p.id)?'checked':''}><span>${escapeHtml(p.name)}</span><span class="text-gray-400 text-[12px]">${escapeHtml(p.account)}</span>${reason?`<span class="ml-auto text-[11px]">${escapeHtml(reason)}</span>`:''}</label>`;
+      }).join(''),1);
+    }).join(''),0);
+  }).join('')||'<div class="text-center py-10 text-gray-400">没有匹配的组织成员</div>';
+  $('orgTree').querySelectorAll('[data-org-toggle]').forEach(el=>el.onclick=()=>toggleOrg(el.dataset.orgToggle));
+  $('orgTree').querySelectorAll('[data-org-group]').forEach(el=>{const g=checks[+el.dataset.orgGroup];el.indeterminate=g.partial;el.onchange=()=>selectOrg(g.ids,el.checked);});
+  $('orgTree').querySelectorAll('[data-person]').forEach(el=>el.onchange=()=>selectOrg([el.dataset.person],el.checked));
+  $('orgCount').textContent=`已选择 ${orgSelected.size} 人`;
+  $('addMemberSave').disabled=orgMode==='member'&&!orgSelected.size;
+  $('addMemberSave').style.opacity=$('addMemberSave').disabled?.45:1;
+}
+function saveAddMembers(){
+  if(orgMode==='admin'){
+    if(!canPickAdmins(adminTarget))return;
+    const ids=[...orgSelected];
+    if(!validAdmins(ids)){$('addMemberError').textContent='管理员身份无效';return;}
+    adminChoices(adminTarget,ids);closeAddMembers();return;
+  }
+  if(!addTarget||!canManage(addTarget)||curDept!==addTarget)return;
+  const people=ORG_PEOPLE.filter(p=>orgSelected.has(p.id)),d=dept(addTarget),models=groupModelsFor(d.groups),quota=d.defaultQuota;
+  let error='';
+  if(!people.length)error='请至少选择一位成员';
+  else if(people.some(orgDisabled))error='所选人员已加入 AI Coding 部门，请重新选择';
+  else if(!models.length)error='目标部门没有可用模型，请先配置模型分组';
+  else if(!Number.isFinite(quota)||quota<0)error='请先设置有效的部门统一额度';
+  else if(Math.round((memOf(d.id).reduce((s,m)=>s+m.quota,0)+quota*people.length)*100)>Math.round(d.quota*100))error='部门可分配余额不足，请调整统一额度或减少人数';
+  else if(people.some(p=>{const m=orgRecord(p);return m&&quota<usedIn(m,{from:CUR,to:CUR});}))error='统一额度低于重新加入成员本月已用费用，请先调整统一额度';
+  $('addMemberError').textContent=error;if(error)return;
+  people.forEach(p=>{
+    let m=orgRecord(p);
+    if(!m){m={personId:p.id,account:p.account,name:p.name,post:p.post,base:0,originalQuota:0};MEMBERS.push(m);}
+    Object.assign(m,{dept:d.id,quota,models:[...models],customQuota:false,removed:false});
+  });
+  closeAddMembers();renderTeam();renderDept();renderMyKey();toast(`已添加 ${people.length} 位成员`);
+}
+function removeMember(i){
+  const m=MEMBERS[i];if(!m||m.removed||!canManage(m.dept)||m.dept!==curDept)return;
+  if(m.personId===acct.personId||DEPTS.some(d=>d.adminIds.includes(m.personId))){
+    toast('管理员本人或现任部门管理员不能直接移除，请先调整管理员');return;
+  }
+  if(!confirm(`确认从「${deptName(m.dept)}」移除「${m.name}」？移除后停止模型与额度授权，历史费用保留。`))return;
+  m.removed=true;
+  renderTeam();renderDept();renderMyKey();toast('成员已移除，历史费用已保留');
 }
 
 /* ============ 配置弹窗 ============ */
 function openCfg(i){
   const m=MEMBERS[i];
-  if(!m||!canManage(m.dept)||m.dept!==curDept)return;
+  if(!m||m.removed||!canManage(m.dept)||m.dept!==curDept)return;
   cfgIdx=i;
   $('cfgWho').textContent=`${m.name} · ${m.post} · 当前月生效`;
   document.querySelector(`input[name="quotaMode"][value="${m.customQuota?'custom':'default'}"]`).checked=true;
   $('cfgQuota').value=m.quota;
   $('cfgQuota').disabled=!m.customQuota;
-  $('cfgModels').innerHTML=MODELS.map(x=>`
-    <label class="flex items-center gap-3 border border-gray-200 rounded-xl px-3.5 py-2.5 cursor-pointer hover:border-indigo-300">
-      <input type="checkbox" value="${x.id}" ${m.models.includes(x.id)?'checked':''} class="w-4 h-4 accent-indigo-600">
-      <span class="text-[13px] font-medium flex-1">${x.name}</span>
-      <span class="text-[11.5px] text-gray-400 mono">${x.id}</span>
-    </label>`).join('');
   checkQuota();
   $('cfgModal').classList.remove('hidden');
 }
@@ -792,16 +959,72 @@ function checkQuota(){
   return !bad;
 }
 function saveCfg(){
-  if(cfgIdx<0||!canManage(MEMBERS[cfgIdx].dept)||!checkQuota())return;
-  const models=[...$('cfgModels').querySelectorAll('input:checked')].map(c=>c.value);
-  if(!models.length){toast('请至少选择 1 个可用模型');return;}
+  if(cfgIdx<0||MEMBERS[cfgIdx].removed||!canManage(MEMBERS[cfgIdx].dept)||!checkQuota())return;
   MEMBERS[cfgIdx].customQuota=document.querySelector('input[name="quotaMode"]:checked').value==='custom';
   MEMBERS[cfgIdx].quota=parseFloat($('cfgQuota').value||0);
-  MEMBERS[cfgIdx].models=models;
   closeCfg();renderTeam();renderDept();renderMyKey();toast('配置已保存');
 }
 
 /* ============ 部门配置弹窗 ============ */
+function groupChoices(target,selected){
+  $(target).innerHTML=MODEL_GROUPS.map(g=>`<label class="block border rounded-xl p-3 cursor-pointer hover:border-indigo-300"><div class="flex items-center gap-2"><input type="checkbox" value="${g.id}" ${selected.includes(g.id)?'checked':''} class="accent-indigo-600"><span class="font-medium text-[13px]">${escapeHtml(g.name)}</span><span class="text-gray-400 text-[12px]">${g.models.length} 个模型</span></div><div class="text-[12px] text-gray-500 mt-2">${g.models.map(modelName).join('、')}</div></label>`).join('');
+}
+function selectedGroups(target){return [...$(target).querySelectorAll('input:checked')].map(c=>c.value);}
+function openGroups(){
+  if(!acct.super)return;
+  $('groupList').innerHTML=MODEL_GROUPS.map(g=>`<div class="border rounded-xl p-4"><div class="flex justify-between items-center"><span class="font-semibold">${escapeHtml(g.name)}</span><button class="btn-o" onclick="editGroup('${g.id}')">编辑</button></div><div class="mt-2 text-[13px] text-gray-500">${g.models.map(modelName).join('、')}</div></div>`).join('');
+  editGroup('');$('groupsModal').classList.remove('hidden');
+}
+function editGroup(id){
+  editingGroup=id;const g=MODEL_GROUPS.find(g=>g.id===id);
+  $('groupEditorTitle').textContent=g?'编辑分组':'新建分组';$('groupName').value=g?g.name:'';$('groupError').textContent='';
+  $('groupModels').innerHTML=MODELS.map(m=>`<label class="text-[13px] flex gap-2 items-center"><input type="checkbox" value="${m.id}" ${g&&g.models.includes(m.id)?'checked':''} class="accent-indigo-600">${m.name}</label>`).join('');
+}
+function saveGroup(){
+  if(!acct.super)return;
+  const name=$('groupName').value.trim(),models=selectedGroups('groupModels');
+  if(!name||!models.length){$('groupError').textContent='请填写分组名称并至少选择一个模型';return;}
+  if(MODEL_GROUPS.some(g=>g.id!==editingGroup&&g.name===name)){$('groupError').textContent='分组名称已存在';return;}
+  const existing=MODEL_GROUPS.find(g=>g.id===editingGroup);
+  if(existing){
+    const blocked=DEPTS.some(d=>d.groups.includes(existing.id)&&memOf(d.id).some(m=>m.models.some(id=>!models.includes(id)&&!groupModelsFor(d.groups.filter(g=>g!==existing.id)).includes(id))));
+    if(blocked){$('groupError').textContent='该模型仍被现有成员使用，暂不能移除';return;}
+    existing.name=name;existing.models=models;
+  }else MODEL_GROUPS.push({id:'group-'+crypto.randomUUID(),name,models});
+  openGroups();renderDept();toast('模型分组已保存');
+}
+function openCreateDept(parent=''){
+  if(!acct.super&&!parent)parent=managedParents()[0]?.id||'';
+  if(!canCreateUnder(parent))return;
+  const parents=acct.super?l1():managedParents();
+  $('newDeptName').value='';$('newDeptQuota').value=0;$('newDeptError').textContent='';
+  $('newDeptLevel').value=parent?'2':'1';$('newDeptLevel').disabled=!acct.super;
+  $('newDeptParent').innerHTML=parents.map(d=>`<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`).join('');
+  $('newDeptParent').disabled=!acct.super&&parents.length===1;
+  if(parent)$('newDeptParent').value=parent;
+  adminChoices('newDeptAdmin',[]);
+  groupChoices('newDeptGroups',[]);changeDeptLevel();$('createDeptModal').classList.remove('hidden');
+}
+function changeDeptLevel(){$('newParentWrap').classList.toggle('hidden',$('newDeptLevel').value==='1');}
+function saveCreateDept(){
+  const level=$('newDeptLevel').value;
+  const name=$('newDeptName').value.trim(),parent=level==='2'?$('newDeptParent').value:'',quota=$('newDeptQuota').valueAsNumber,groups=selectedGroups('newDeptGroups'),adminIds=selectedAdmins('newDeptAdmin');
+  let error='';
+  if(!['1','2'].includes(level)||level==='2'&&!DEPTS.some(d=>d.id===parent&&!d.parent))error='请选择所属一级部门';
+  else if(!canCreateUnder(parent))error='无权创建该层级或所属部门';
+  else if(!validAdmins(adminIds))error='管理员身份无效';
+  else if(!name)error='请输入部门名称';
+  else if(DEPTS.some(d=>d.parent===parent&&d.name===name))error='同级部门名称已存在';
+  else if(!Number.isFinite(quota)||!$('newDeptQuota').validity.valid)error='请输入有效的非负额度，最多两位小数';
+  else if(!groups.length||groups.some(id=>!MODEL_GROUPS.some(g=>g.id===id)))error='请至少选择一个有效的可用模型分组';
+  else {
+    const max=parent?dept(parent).quota-kids(parent).reduce((s,d)=>s+d.quota,0):null;
+    if(max!==null&&quota>max)error=`超出可分配额度，最多 ¥ ${money(max)}`;
+  }
+  $('newDeptError').textContent=error;if(error)return;
+  DEPTS.push({id:'dept-'+crypto.randomUUID(),name,parent,quota,adminIds,defaultQuota:0,groups});
+  $('createDeptModal').classList.add('hidden');initRole();initDeptSel();renderDept();renderTeam();toast('部门已创建');
+}
 function depBound(d){
   if(d.parent){
     const sib=kids(d.parent).reduce((s,c)=>c.id===d.id?s:s+c.quota,0);
@@ -809,61 +1032,60 @@ function depBound(d){
       maxTip:`不超过${deptName(d.parent)}额度 ¥ ${money(dept(d.parent).quota)} 减去同级部门已分配部分`,
       minTip:`不低于本部门成员已分配合计`};
   }
-  const sib=l1().reduce((s,c)=>c.id===d.id?s:s+c.quota,0);
-  return {max:PLATFORM_QUOTA-sib,min:kids(d.id).reduce((s,c)=>s+c.quota,0),
-    maxTip:`不超过平台总额度 ¥ ${money(PLATFORM_QUOTA)} 减去其他一级部门已分配部分`,
+  return {max:null,min:kids(d.id).reduce((s,c)=>s+c.quota,0),
+    maxTip:`一级部门无平台额度上限`,
     minTip:`不低于下设二级部门已分配合计`};
 }
 function openDep(id){
+  if(!canSetAdmins(id))return;
   depId=id;const d=dept(id);
+  $('depTitle').textContent=acct.super?'配置部门额度与管理员':'设置管理员';
+  $('depQuota').parentElement.classList.toggle('hidden',!acct.super);
+  $('depGroups').parentElement.classList.toggle('hidden',!acct.super);
+  groupChoices('depGroups',d.groups);
   $('depWho').textContent=d.parent?`${d.name} · 二级部门 · 所属${deptName(d.parent)}`:`${d.name} · 一级部门`;
   $('depQuota').value=d.quota;
   const b=depBound(d);
   $('depQuotaHint').textContent=`${b.maxTip}；${b.minTip} ¥ ${money(b.min)}。`;
-  const cand=d.parent?memOf(id).map(m=>m.name):[d.admin,...kids(id).map(c=>c.admin)];
-  const uniq=[...new Set([d.admin,...cand])];
-  $('depAdmin').innerHTML=uniq.map(n=>`<option value="${n}" ${n===d.admin?'selected':''}>${n}</option>`).join('');
+  adminChoices('depAdmin',d.adminIds);
   checkDep();
   $('depModal').classList.remove('hidden');
 }
 function closeDep(){$('depModal').classList.add('hidden');depId='';}
 function checkDep(){
+  if(!acct.super){$('depSave').disabled=!canSetAdmins(depId);$('depSave').style.opacity=1;$('depSave').style.cursor='pointer';return;}
   const d=dept(depId),b=depBound(d);
-  const v=parseFloat($('depQuota').value||0);
-  const bad=v>b.max||v<b.min;
-  $('depQuotaTip').innerHTML=v>b.max
+  const v=$('depQuota').valueAsNumber;
+  const invalid=!Number.isFinite(v)||v<0;
+  const bad=invalid||(b.max!==null&&v>b.max)||v<b.min;
+  $('depQuotaTip').innerHTML=invalid?'请输入有效的非负金额':b.max!==null&&v>b.max
     ? `<span class="text-red-600 font-medium">超出可分配上限 ¥ ${money(b.max)}</span>`
     : v<b.min
     ? `<span class="text-red-600 font-medium">低于下级已分配合计 ¥ ${money(b.min)}，请先下调下级额度</span>`
-    : `可设置区间 ¥ ${money(b.min)} ~ ¥ ${money(b.max)}`;
+    : b.max===null?`最低 ¥ ${money(b.min)}，无平台额度上限`:`可设置区间 ¥ ${money(b.min)} ~ ¥ ${money(b.max)}`;
   $('depSave').disabled=bad;
   $('depSave').style.opacity=bad?.45:1;
   $('depSave').style.cursor=bad?'not-allowed':'pointer';
 }
 function saveDep(){
+  if(!canSetAdmins(depId))return;
+  const adminIds=selectedAdmins('depAdmin');
+  if(!validAdmins(adminIds)){toast('管理员身份无效');return;}
   const d=dept(depId);
-  d.quota=parseFloat($('depQuota').value||0);
-  d.admin=$('depAdmin').value;
-  closeDep();renderDept();renderTeam();toast('部门配置已保存');
+  if(!acct.super){d.adminIds=adminIds;refreshAfterAdmins();return;}
+  const groups=selectedGroups('depGroups'),allowed=groupModelsFor(groups),b=depBound(d);
+  const quota=$('depQuota').valueAsNumber;
+  if(!Number.isFinite(quota)||quota<b.min||(b.max!==null&&quota>b.max)){toast('请输入可设置区间内的额度');return;}
+  if(!groups.length){toast('请至少选择一个可用模型分组');return;}
+  if(memOf(d.id).some(m=>m.models.some(id=>!allowed.includes(id)))){toast('所选分组将移除现有成员正在使用的模型，暂不能保存');return;}
+  d.groups=groups;
+  d.quota=quota;
+  d.adminIds=adminIds;
+  refreshAfterAdmins();
 }
-
-/* ============ 平台总额度 ============ */
-function openPf(){$('pfInput').value=PLATFORM_QUOTA;checkPf();$('pfModal').classList.remove('hidden');}
-function closePf(){$('pfModal').classList.add('hidden');}
-function checkPf(){
-  const min=l1().reduce((s,d)=>s+d.quota,0);
-  const v=parseFloat($('pfInput').value||0);
-  const bad=v<min;
-  $('pfTip').innerHTML=bad
-    ? `<span class="text-red-600 font-medium">低于一级部门已分配合计 ¥ ${money(min)}，请先下调部门额度</span>`
-    : `一级部门已分配合计 ¥ ${money(min)}，设置后未分配 ¥ ${money(v-min)}`;
-  $('pfSave').disabled=bad;
-  $('pfSave').style.opacity=bad?.45:1;
-  $('pfSave').style.cursor=bad?'not-allowed':'pointer';
-}
-function savePf(){
-  PLATFORM_QUOTA=parseFloat($('pfInput').value||0);
-  closePf();renderDept();toast('平台总额度已更新');
+function refreshAfterAdmins(){
+  const tab=document.querySelector('.tab.active')?.dataset.tab||'key';
+  applyRole();switchTab(tab);toast('部门配置已保存');
 }
 
 /* init */
