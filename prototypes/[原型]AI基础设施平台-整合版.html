@@ -148,6 +148,12 @@
   .wf-port:hover{transform:scale(1.45);border-color:#7033ff;background:#f0ebff}
   .wf-port-in{left:-5px}
   .wf-port-out{right:-5px}
+  /* 问题分类（代码处理）的兜底分支：独立输出端口，与分类分支同级 */
+  .wf-fb{position:relative;margin-top:6px;background:#fff5f5;border:1px dashed #fca5a5;border-radius:8px;padding:5px 8px;display:flex;align-items:center;gap:5px;font-size:11px;color:#dc2626}
+  .wf-port-fb{right:-17px;border-color:#fca5a5}
+  .wf-port-fb:hover{border-color:#ef4444;background:#fee2e2}
+  .wf-edge-fb{stroke:#fca5a5;stroke-dasharray:5 3}
+  .wf-edge-g:hover .wf-edge-fb{stroke:#ef4444}
   .wf-edges{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;z-index:1}
   .wf-edge{fill:none;stroke:#c7c7d4;stroke-width:1.6}
   .wf-edge-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
@@ -178,6 +184,27 @@
   /* 直接回复的回复方式单选 */
   .wf-radio{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12.5px;cursor:pointer}
   .wf-radio input{accent-color:#7033ff;width:14px;height:14px;flex-shrink:0}
+
+  #tc-list{width:clamp(236px,24vw,380px)}
+  #tc-chat{width:clamp(284px,25vw,380px);min-height:0;overflow-wrap:anywhere}
+  #tc-chat-input,#tc-chat-agents{min-width:0}
+  #tc-chat-agents select{width:100%}
+  #tc-list,#tc-detail,#tc-chat-body{overscroll-behavior:contain}
+  #tc-detail{container-type:inline-size;padding:0 clamp(16px,1.7vw,28px) 24px;overflow-wrap:anywhere}
+  .tc-heading{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:12px;background:white;padding:18px 0 12px;margin-bottom:8px;border-bottom:1px solid #f3f4f6}
+  .tc-heading h2{min-width:0;line-height:28px}
+  .tc-actions{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto;white-space:nowrap}
+  .tc-actions button{font-size:12px;padding:5px 12px;line-height:18px}
+  @container (max-width:580px){#tc-detail > .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @container (max-width:390px){.tc-actions button{padding-inline:8px}.tc-heading{gap:6px}}
+  @media (max-width:920px){
+    #task-center > :first-child > div{flex-wrap:wrap}
+    #task-center > :last-child{overflow-x:auto}
+    #tc-detail{min-width:320px;padding-inline:12px}
+    #tc-list{width:clamp(200px,25vw,236px);padding:10px}
+    #tc-chat{width:clamp(248px,31vw,284px)}
+    #tc-chat-agents{flex:1}
+  }
 
   /* 窄屏 ~640px：侧栏隐藏、栅格单列、弹窗紧凑 */
   @media (max-width:640px){
@@ -1895,15 +1922,28 @@
 
 <!-- ===== 任务添加弹窗（智能体任务执行 · 定时触发 / 事件触发） ===== -->
 <div id="modal-ratask" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center" onclick="if(event.target===this)closeRaTask()">
-  <div class="bg-white rounded-2xl w-[560px] p-6 fade-in max-h-[88vh] overflow-y-auto">
-    <div class="flex items-center justify-between mb-1"><h3 class="font-bold">任务添加</h3><button class="text-gray-400 hover:text-gray-600" onclick="closeRaTask()">✕</button></div>
-    <p class="text-[11.5px] text-gray-400 mb-4">定时触发按时间点执行；事件触发分为任务事件 / 飞书事件 / AI 工作台事件三类，在所选事件发生时执行，由事件携带的上下文驱动智能体</p>
+  <div class="bg-white rounded-2xl w-[560px] fade-in max-h-[90vh] flex flex-col">
+    <div class="px-6 pt-6 pb-3 border-b border-gray-100">
+      <div class="flex items-center justify-between"><h3 class="font-bold">任务添加</h3><button class="text-gray-400 hover:text-gray-600" onclick="closeRaTask()">✕</button></div>
+      <p class="text-[11.5px] text-gray-400 mt-1">定时触发按时间点执行；事件触发在所选事件发生时执行，由事件携带的上下文驱动智能体</p>
+    </div>
+    <div class="px-6 py-4 overflow-y-auto grow">
 
+    <div class="text-[11px] font-semibold text-violet-500 tracking-wide mb-2">基础信息</div>
     <div class="mb-3">
       <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">任务名称 <span class="text-red-400">*</span></label>
       <input id="rt-name" maxlength="100" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300" placeholder="请输入任务名称">
     </div>
+    <div class="mb-1">
+      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">状态 <span class="text-red-400">*</span></label>
+      <div class="flex gap-5 text-[12.5px] text-gray-700">
+        <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rt-status" value="已启用" checked class="accent-violet-600"> 已启用</label>
+        <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rt-status" value="未启用" class="accent-violet-600"> 未启用</label>
+      </div>
+    </div>
 
+    <div class="border-t border-gray-100 mt-5 pt-4">
+    <div class="text-[11px] font-semibold text-violet-500 tracking-wide mb-2">触发配置</div>
     <div class="mb-3">
       <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">触发方式 <span class="text-red-400">*</span></label>
       <select id="rt-trig" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300" onchange="rtTrigChange()">
@@ -1938,11 +1978,6 @@
       </div>
     </div>
 
-    <div class="mb-3">
-      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">执行智能体 <span class="text-red-400">*</span></label>
-      <select id="rt-agent" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300"></select>
-    </div>
-
     <!-- 事件触发：事件分类 → 事件明细 + 输出方式 + 有效期 -->
     <div id="rt-event-box" class="hidden">
       <div class="mb-3">
@@ -1958,7 +1993,7 @@
       <div id="rt-task-box">
         <div class="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">任务分类 <span class="text-red-400">*</span></label>
+            <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">所属一级类型 <span class="text-red-400">*</span></label>
             <select id="rt-tt-l1" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300" onchange="rtTtL1Change()"></select>
           </div>
           <div>
@@ -1973,6 +2008,19 @@
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rt-tstate" value="删除" class="accent-violet-600" onchange="rtEventChange()"> 删除</label>
           </div>
         </div>
+        <div class="mb-3">
+          <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">触发范围 <span class="text-red-400">*</span></label>
+          <div class="flex gap-5 text-[12.5px] text-gray-700">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rt-tscope" value="main" checked class="accent-violet-600" onchange="rtEventChange()"> 仅主任务</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rt-tscope" value="sub" class="accent-violet-600" onchange="rtEventChange()"> 仅子任务</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rt-tscope" value="both" class="accent-violet-600" onchange="rtEventChange()"> 均触发</label>
+          </div>
+          <p id="rt-tscope-warn" class="text-[11px] text-amber-600 mt-1.5 hidden">⚠ 子任务全部完成会自动办结主任务，智能体会被先后触发两次</p>
+        </div>
+        <div id="rt-tcond-box" class="mb-3 hidden">
+          <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">分类取值条件 <span class="text-gray-400 font-normal">（选填，取自该类型的关闭必填项；可多选，任一命中即触发）</span></label>
+          <div id="rt-tcond" class="border border-gray-200 rounded-lg p-3 space-y-2.5"></div>
+        </div>
       </div>
 
       <!-- 飞书事件 / AI 工作台事件：事件明细多选 -->
@@ -1980,8 +2028,6 @@
         <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">触发事件 <span class="text-red-400">*</span> <span class="text-gray-400 font-normal">（可多选，任一事件发生即触发）</span></label>
         <div id="rt-ev-list" class="border border-gray-200 rounded-lg p-3 flex flex-col gap-2.5"></div>
       </div>
-
-      <p id="rt-event-desc" class="text-[10.5px] text-gray-400 -mt-1 mb-3"></p>
 
       <div class="mb-3">
         <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">有效期 <span class="text-red-400">*</span></label>
@@ -1991,14 +2037,16 @@
         </div>
         <input id="rt-deadline" type="datetime-local" class="hidden w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300">
       </div>
+    </div>
 
-      <div class="mb-3">
-        <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">输出方式 <span class="text-gray-400 font-normal">（选填，执行结果输出到哪个看板，可多选）</span></label>
-        <div class="flex gap-5 text-[12.5px] text-gray-700">
-          <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="rt-out accent-violet-600" value="工作看板"> 工作看板</label>
-          <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="rt-out accent-violet-600" value="经营看板"> 经营看板</label>
-        </div>
-      </div>
+    <div id="rt-event-preview" class="hidden rounded-lg bg-violet-50/60 border border-violet-100 px-3 py-2 text-[11px] text-gray-500 leading-relaxed"></div>
+    </div>
+
+    <div class="border-t border-gray-100 mt-5 pt-4">
+    <div class="text-[11px] font-semibold text-violet-500 tracking-wide mb-2">执行配置</div>
+    <div class="mb-3">
+      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">执行智能体 <span class="text-red-400">*</span></label>
+      <select id="rt-agent" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300"></select>
     </div>
 
     <div class="mb-3">
@@ -2006,11 +2054,11 @@
       <textarea id="rt-prompt" rows="4" maxlength="500" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300 resize-none" placeholder="请输入提示词"></textarea>
     </div>
 
-    <div class="mb-3">
-      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">状态 <span class="text-red-400">*</span></label>
+    <div id="rt-out-box" class="hidden mb-3">
+      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">输出方式 <span class="text-gray-400 font-normal">（选填，执行结果输出到哪个看板，可多选）</span></label>
       <div class="flex gap-5 text-[12.5px] text-gray-700">
-        <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rt-status" value="已启用" checked class="accent-violet-600"> 已启用</label>
-        <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rt-status" value="未启用" class="accent-violet-600"> 未启用</label>
+        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="rt-out accent-violet-600" value="工作看板"> 工作看板</label>
+        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="rt-out accent-violet-600" value="经营看板"> 经营看板</label>
       </div>
     </div>
 
@@ -2029,8 +2077,10 @@
         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="rt-chan accent-violet-600" value="企业微信通知"> 企业微信通知 <span class="text-[11px] text-violet-500 hover:underline" onclick="event.preventDefault();toast('企业微信通知模板（示意）')">查看模板</span></label>
       </div>
     </div>
+    </div>
 
-    <div class="flex justify-end gap-2 mt-5 pt-4 border-t border-gray-100">
+    </div>
+    <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2">
       <button class="btn-o" onclick="closeRaTask()">取 消</button>
       <button class="btn-p" onclick="confirmRaTask()">提 交</button>
     </div>
@@ -2039,17 +2089,25 @@
 
 <!-- ===== 任务处理弹窗（按类型提交记录或办结） ===== -->
 <div id="modal-taskhandle" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center" onclick="if(event.target===this)closeTaskHandle()">
-  <div class="bg-white rounded-2xl w-[520px] p-6 fade-in">
-    <div class="flex items-center justify-between mb-1"><h3 class="font-bold">任务处理</h3><button class="text-gray-400 hover:text-gray-600" onclick="closeTaskHandle()">✕</button></div>
-    <p class="text-[11.5px] text-gray-400 mb-4" id="th-taskname"></p>
-    <div class="mb-1">
-      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">处理说明 <span class="text-red-400">*</span> <span class="text-gray-400 font-normal" id="th-note-hint">（办结后写入任务时间线）</span></label>
-      <textarea id="th-note" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] h-24 focus:outline-violet-300" placeholder="填写处理结论，如：已联系客户完成固件回滚，设备恢复在线"></textarea>
+  <div class="bg-white rounded-2xl w-[560px] fade-in max-h-[90vh] flex flex-col">
+    <div class="px-6 pt-6 pb-3 border-b border-gray-100">
+      <div class="flex items-center justify-between"><h3 class="font-bold">任务处理</h3><button class="text-gray-400 hover:text-gray-600" onclick="closeTaskHandle()">✕</button></div>
+      <p class="text-[11.5px] text-gray-400 mt-1" id="th-taskname"></p>
     </div>
-    <div id="th-options" class="flex flex-wrap gap-2 mt-2"></div>
-    <p id="th-policy" class="text-[11px] text-gray-400 mt-2"></p>
-    <div class="flex gap-2 mt-4">
-      <button class="btn-p flex-1" onclick="confirmTaskHandle()">确认处理</button>
+    <div class="px-6 py-4 overflow-y-auto grow">
+      <div id="th-closereq" class="mb-4"></div>
+      <div>
+        <div class="flex items-center gap-2 mb-1.5">
+          <label for="th-note" class="shrink-0 text-[12px] font-semibold text-gray-600">处理说明 <span id="th-note-req" class="text-red-400">*</span> <span class="text-gray-400 font-normal" id="th-note-hint" aria-live="polite"></span></label>
+          <span id="th-options" class="flex flex-wrap gap-1.5 ml-auto"></span>
+        </div>
+        <textarea id="th-note" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] h-24 focus:outline-violet-300" placeholder="填写处理结论，如：已联系客户完成固件回滚，设备恢复在线"></textarea>
+      </div>
+      <p id="th-policy" class="text-[11px] text-gray-400 mt-2"></p>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-100 flex gap-2 items-center">
+      <span class="text-[11px] text-red-500" id="th-err"></span>
+      <button class="btn-p ml-auto !px-6" onclick="confirmTaskHandle()">确认处理</button>
       <button class="btn-o" onclick="closeTaskHandle()">取消</button>
     </div>
   </div>
@@ -2231,46 +2289,68 @@
 
 <!-- ===== 任务类型配置弹窗（新增/编辑二级类型 + 类型编码 + 必须参数） ===== -->
 <div id="modal-typecfg" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center" onclick="if(event.target===this)closeTypeCfg()">
-  <div class="bg-white rounded-2xl w-[480px] p-6 fade-in max-h-[90vh] overflow-y-auto">
-    <div class="flex items-center justify-between mb-1"><h3 class="font-bold" id="tc-title">编辑任务类型</h3><button class="text-gray-400 hover:text-gray-600" onclick="closeTypeCfg()">✕</button></div>
-    <p class="text-[11.5px] text-gray-400 mb-4" id="tc-subtitle"></p>
-    <div class="mb-3">
-      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">所属一级类型 <span class="text-red-400">*</span></label>
-      <div class="flex gap-2">
-        <select id="tc-l1" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300" onchange="tcL1Change()"></select>
-        <button id="tc-l1-add" class="btn-o !py-1 !px-3 text-[11px] shrink-0" onclick="tcL1NewToggle()">+ 新增一级类型</button>
+  <div class="bg-white rounded-2xl w-[720px] fade-in max-h-[90vh] flex flex-col">
+    <div class="px-6 pt-6 pb-3 border-b border-gray-100">
+      <div class="flex items-center gap-2">
+        <h3 class="font-bold" id="tc-title">编辑任务类型</h3>
+        <span id="tc-code" class="tag bg-gray-100 text-gray-500 font-mono !text-[10.5px]"></span>
+        <button class="text-gray-400 hover:text-gray-600 ml-auto" onclick="closeTypeCfg()">✕</button>
+      </div>
+      <p class="text-[11.5px] text-gray-400 mt-1" id="tc-subtitle"></p>
+    </div>
+    <div class="px-6 py-4 overflow-y-auto grow" id="tc-body">
+      <div class="text-[11px] font-semibold text-violet-500 tracking-wide mb-2">基础信息</div>
+      <div class="flex gap-3">
+        <div class="w-[260px] shrink-0">
+          <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">所属一级类型 <span class="text-red-400">*</span></label>
+          <div class="flex gap-2">
+            <select id="tc-l1" class="flex-1 min-w-0 border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300" onchange="tcL1Change()"></select>
+            <button id="tc-l1-add" class="btn-o !py-1 !px-2 text-[11px] shrink-0" onclick="tcL1NewToggle()">+ 新增</button>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">类型名称 <span class="text-red-400">*</span></label>
+          <input id="tc-name" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300" placeholder="如 故障处理（设备问题）">
+        </div>
       </div>
       <input id="tc-l1new" class="hidden mt-2 w-full border border-violet-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300 bg-violet-50/40" placeholder="输入新的一级类型名称，编码前缀自动生成">
-    </div>
-    <div class="mb-3">
-      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">类型编码 <span class="text-gray-400 font-normal">（系统自动生成，全局唯一）</span></label>
-      <input id="tc-code" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-500 bg-gray-50 font-mono" readonly>
-    </div>
-    <div class="mb-3">
-      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">类型名称 <span class="text-red-400">*</span></label>
-      <input id="tc-name" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] text-gray-700 focus:outline-violet-300" placeholder="如 故障处理（设备问题）">
-    </div>
-    <div class="mb-1">
-      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">必须参数 <span class="text-gray-400 font-normal">（选填，可添加多项；填写后创建任务时校验）</span></label>
-      <div class="border border-gray-200 rounded-lg overflow-hidden">
-        <div class="flex gap-2 px-3 py-1.5 bg-gray-50 text-[11px] text-gray-400 border-b border-gray-100">
-          <span class="w-[132px] shrink-0">参数名称</span><span class="flex-1">参数描述</span><span class="w-[20px] shrink-0"></span>
+
+      <div class="border-t border-gray-100 mt-5 pt-4">
+        <div class="text-[11px] font-semibold text-violet-500 tracking-wide mb-2">创建时校验 · 必须参数</div>
+        <div class="border border-gray-200 rounded-lg overflow-hidden">
+          <div class="flex gap-2 px-3 py-1.5 bg-gray-50 text-[11px] text-gray-400 border-b border-gray-100">
+            <span class="w-[160px] shrink-0">参数名称</span><span class="flex-1">参数描述</span><span class="w-[20px] shrink-0"></span>
+          </div>
+          <div id="tc-params" class="divide-y divide-gray-50"></div>
+          <button type="button" class="w-full px-3 py-2 text-[11.5px] text-violet-600 hover:bg-violet-50/60 border-t border-gray-100 text-left" onclick="tcParamAdd()">+ 添加参数</button>
         </div>
-        <div id="tc-params" class="max-h-[160px] overflow-y-auto divide-y divide-gray-50"></div>
-        <button type="button" class="w-full px-3 py-2 text-[11.5px] text-violet-600 hover:bg-violet-50/60 border-t border-gray-100 text-left" onclick="tcParamAdd()">+ 添加参数</button>
+        <p class="text-[11px] text-gray-400 mt-1.5">参数描述随任务类型清单一并返回给业务系统，用于说明该字段填什么；派单不在此配置，处理人由建任务的一方指定</p>
       </div>
-      <p class="text-[11px] text-gray-400 mt-1.5">参数描述随任务类型清单一并返回给业务系统，用于说明该字段填什么；派单不在此配置，处理人由建任务的一方指定</p>
+
+      <div class="border-t border-gray-100 mt-5 pt-4" id="tc-closereq-box">
+        <div class="text-[11px] font-semibold text-violet-500 tracking-wide mb-2">关闭时校验 · 关闭必填项</div>
+        <label class="flex items-center gap-2 text-[12px] text-gray-600 mb-2"><input id="tc-manual-close" type="checkbox" checked class="accent-violet-600" onchange="tcManualCloseChange()">允许手动关闭</label>
+        <p class="text-[11px] text-gray-400 mb-2.5" id="tc-closereq-hint"></p>
+        <div id="tc-closereq-wrap">
+          <div id="tc-closereq" class="space-y-2"></div>
+          <div class="flex gap-2 mt-2">
+            <button type="button" class="btn-o !py-1 !px-3 text-[11.5px]" onclick="tcCrAdd('select')">+ 分类项</button>
+            <button type="button" class="btn-o !py-1 !px-3 text-[11.5px]" onclick="tcCrAdd('file')">+ 附件项</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-100 mt-5 pt-4">
+        <div class="text-[11px] font-semibold text-violet-500 tracking-wide mb-2">处理与可见</div>
+        <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">默认处理选项（每行一项）</label>
+        <textarea id="tc-handle-options" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12px] h-16 focus:outline-violet-300" placeholder="已联系客户，等待反馈&#10;已完成处理，申请复核"></textarea>
+        <label class="flex items-center gap-2 text-[12px] text-gray-600 mt-2.5"><input id="tc-org-view" type="checkbox" checked class="accent-violet-600">支持按照组织架构查看</label>
+        <p class="text-[11px] text-gray-400 mt-1">开启后该类型的任务可被处理人的上级在「我团队的任务」视角查看。</p>
+      </div>
     </div>
-    <div class="mt-3">
-      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5">默认处理选项（每行一项）</label>
-      <textarea id="tc-handle-options" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12px] h-20 focus:outline-violet-300" placeholder="已联系客户，等待反馈&#10;已完成处理，申请复核"></textarea>
-      <label class="flex items-center gap-2 text-[12px] text-gray-600 mt-2"><input id="tc-manual-close" type="checkbox" checked class="accent-violet-600">允许手动关闭</label>
-      <p class="text-[11px] text-gray-400 mt-1">关闭后由 Agent 判断闭环，子任务继承主任务类型。</p>
-      <label class="flex items-center gap-2 text-[12px] text-gray-600 mt-2.5"><input id="tc-org-view" type="checkbox" checked class="accent-violet-600">支持按照组织架构查看</label>
-      <p class="text-[11px] text-gray-400 mt-1">开启后该类型的任务可被处理人的上级在「我团队的任务」视角查看。</p>
-    </div>
-    <div class="flex gap-2 mt-4">
-      <button class="btn-p flex-1" onclick="saveTypeCfg()">保存</button>
+    <div class="px-6 py-4 border-t border-gray-100 flex gap-2 items-center">
+      <span class="text-[11px] text-red-500" id="tc-err"></span>
+      <button class="btn-p ml-auto !px-6" onclick="saveTypeCfg()">保存</button>
       <button class="btn-o" onclick="closeTypeCfg()">取消</button>
     </div>
   </div>
@@ -2344,7 +2424,7 @@
   </div>
 </div>
 
-<!-- ===== 任务中心（全屏覆盖于 AI 工作台之上，左右结构） ===== -->
+<!-- ===== 任务中心（嵌入 AI 工作台，任务列表 / 详情 / 智能体伙伴三栏） ===== -->
 <div id="task-center" class="hidden fixed inset-0 z-40 bg-white fade-in flex flex-col">
   <div class="px-6 py-3 border-b border-gray-100 shrink-0 space-y-2.5">
     <div class="flex items-center gap-3">
@@ -2373,9 +2453,9 @@
   </div>
   <div class="flex flex-1 overflow-hidden relative">
     <div class="w-[380px] shrink-0 border-r border-gray-100 overflow-y-auto p-4 space-y-2.5 bg-gray-50/40" id="tc-list"></div>
-    <div class="flex-1 overflow-y-auto p-6" id="tc-detail"></div>
-    <!-- 右：智能体伙伴浮窗（悬浮覆盖于详情区之上，不挤压布局；基于左侧选中任务，可切换智能体） -->
-    <div id="tc-chat" class="absolute right-0 top-0 bottom-0 z-20 w-[380px] border-l border-gray-100 flex flex-col bg-gray-50/95 shadow-2xl">
+    <div id="tc-detail" class="flex-1 min-w-0 overflow-y-auto p-6"></div>
+    <!-- 右：智能体伙伴嵌入任务中心，不覆盖任务详情 -->
+    <div id="tc-chat" class="relative shrink-0 w-[380px] border-l border-gray-100 flex flex-col bg-gray-50/95">
       <div class="px-3.5 pt-3 pb-2 shrink-0 border-b border-gray-100 bg-white">
         <div class="flex items-center gap-2">
           <span class="text-[13px] font-bold text-gray-700">🤝 智能体伙伴</span>
@@ -2392,8 +2472,8 @@
         </div>
       </div>
     </div>
-    <!-- 收起后的重新唤起入口 -->
-    <button id="tc-chat-open" class="hidden absolute right-4 top-4 z-10 px-3 py-2 rounded-xl bg-violet-600 text-white text-[12px] font-semibold shadow-lg hover:bg-violet-700" title="展开智能体伙伴" onclick="toggleTcChat()">« 智能体伙伴</button>
+    <!-- 收起后的窄栏入口，不覆盖任务详情 -->
+    <button id="tc-chat-open" class="hidden w-[46px] shrink-0 border-l border-gray-100 bg-gray-50 text-violet-600 text-[12px] font-semibold hover:bg-violet-50" title="展开智能体伙伴" aria-label="展开智能体伙伴" aria-controls="tc-chat" onclick="toggleTcChat()"><span class="inline-flex flex-col items-center gap-2"><span>«</span><span style="writing-mode:vertical-rl;letter-spacing:2px">智能体伙伴</span></span></button>
   </div>
 </div>
 
@@ -2790,6 +2870,40 @@
   </div>
 </div>
 
+<!-- ===== 会话分享弹窗（工作台智能体气泡 ⤴ 拉起） ===== -->
+<div id="modal-chatshare" class="hidden fixed inset-0 z-[60] modal-bg flex items-center justify-center" onclick="if(event.target===this)closeChatShare()">
+  <div class="bg-white rounded-2xl w-[640px] fade-in max-h-[90vh] flex flex-col">
+    <div class="px-6 pt-6 pb-3 border-b border-gray-100 flex items-center justify-between">
+      <h3 class="font-bold">分享会话</h3>
+      <button class="text-gray-400 hover:text-gray-600" onclick="closeChatShare()">✕</button>
+    </div>
+    <div class="px-6 py-4 overflow-y-auto grow">
+      <div class="flex items-center gap-2 mb-1.5">
+        <label class="text-[12px] font-semibold text-gray-600"><span class="text-red-400">*</span> 选择分享的会话</label>
+        <span class="text-[10.5px] text-gray-400" id="cs-pick-cnt"></span>
+        <span class="ml-auto flex gap-2 text-[11px]">
+          <button class="text-violet-600 font-semibold hover:underline" onclick="csPickAll(true)">全选</button>
+          <button class="text-gray-400 hover:text-violet-600" onclick="csPickAll(false)">清空</button>
+        </span>
+      </div>
+      <div id="cs-msgs" class="border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-[240px] overflow-y-auto"></div>
+
+      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5 mt-4"><span class="text-red-400">*</span> 选择接收人
+        <span class="text-[11px] text-gray-400 font-normal ml-1">来自飞书组织架构 · 勾选二级部门即发给该部门全员</span></label>
+      <input id="cs-kw" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] focus:outline-violet-300" placeholder="搜索部门或人员" oninput="renderCsUsers()">
+      <div id="cs-users" class="border border-gray-200 border-t-0 rounded-b-lg max-h-[200px] overflow-y-auto -mt-0.5"></div>
+
+      <label class="text-[12px] font-semibold text-gray-600 block mb-1.5 mt-4">附言</label>
+      <input id="cs-note" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[12.5px] focus:outline-violet-300" placeholder="选填，随分享一起发出">
+    </div>
+    <div class="px-6 py-4 border-t border-gray-100 flex gap-2 items-center">
+      <span class="text-[11px] text-red-500" id="cs-err"></span>
+      <button class="btn-o ml-auto" onclick="closeChatShare()">取 消</button>
+      <button class="btn-p !px-6" onclick="sendChatShare()">发 送</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 经营看板配置弹窗 ===== -->
 <div id="modal-bzboard" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center" onclick="if(event.target===this)closeBzBoard()">
   <div class="bg-white rounded-2xl w-[880px] p-6 fade-in max-h-[90vh] overflow-y-auto">
@@ -3054,6 +3168,25 @@
       </div>
     </aside>
     <main class="flex-1 bg-gray-50"><iframe id="dash-frame" class="w-full h-full border-0" title="经营看板"></iframe></main>
+  </div>
+</div>
+
+<!-- ===== 智能体使用数据全屏页（智能体卡片 📊 拉起） ===== -->
+<div id="view-agentstat" class="hidden fixed inset-0 z-[55] bg-white flex flex-col fade-in">
+  <header class="flex items-center gap-3 px-5 py-3 border-b border-gray-100 shrink-0">
+    <button class="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:border-violet-300 hover:text-violet-600" onclick="closeAgentStat()">← 返 回</button>
+    <span class="font-bold text-[15px]" id="as-title"></span>
+  </header>
+  <div class="flex-1 overflow-y-auto px-6 py-5 bg-gray-50">
+    <div class="max-w-[1080px] mx-auto">
+      <div class="flex items-center gap-2 mb-4 text-[12.5px]">
+        <input type="date" id="as-from" class="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-violet-300" onchange="asRange()">
+        <span class="text-gray-400">至</span>
+        <input type="date" id="as-to" class="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white focus:outline-violet-300" onchange="asRange()">
+        <span class="text-[11px] text-red-500" id="as-err"></span>
+      </div>
+      <div id="as-body"></div>
+    </div>
   </div>
 </div>
 
@@ -3523,7 +3656,7 @@ let curProject=null, resTab='custom', addedAppSel=new Set(), currentAgent='路�
 const LATEST_VER = '工作版';
 const SELF_FILE = decodeURIComponent(location.pathname.split('/').pop());
 const VERSIONS = [
-  {v:'工作版', date:'2026-12-03', title:'AI 工作台主页面方案可切换', desc:'工作台页头新增主页面下拉：默认工作台为原有界面，另可整页切到已发布的经营看板方案，由用户自选、不绑角色，选择在会话内保持。', file:'SELF'},
+  {v:'工作版', date:'2026-12-16', title:'智能体使用数据与会话分享、任务关闭条件与事件触发', desc:'新增智能体使用数据页和会话分享。任务中心右侧嵌入智能体伙伴，操作移至详情右上角。任务关闭可按分类选项要求填写说明或上传附件，事件触发支持限定范围和分类取值。', file:'SELF'},
   {v:'Agent平台261130版本', date:'2026-11-30', release:true, title:'任务与智能体伙伴联动：选中即带入上下文', desc:'Agent 平台 261130 正式版（已冻结）。工作台任务卡片点击改为选中，不再跳详情：输入框上方常驻当前任务条，智能体发开场消息，后续提问按该任务作答，换智能体不丢上下文。任务中心右侧智能体伙伴浮窗悬浮可收起，下拉切换智能体，基于选中任务问进展或派执行。用户管理任务类型管理权限由四选一改为可组合授权，组织权限 / 业务域 / 单个类型范围取并集。', file:'versions/[原型]AI基础设施平台-整合版-Agent平台261130版本-2026-11-30.html'},
   {v:'线上版本 2026-11-04', date:'2026-11-04', release:true, title:'线上版本 2026-11-04', desc:'优化任务处理策略前的线上冻结快照。', file:'versions/[原型]AI基础设施平台-整合版-线上版本-2026-11-04.html'},
   {v:'Agent平台261021版本', date:'2026-10-21', release:true, title:'数据表能力成型：新增两选与上传解析、编辑收到详情页、分享到人', desc:'Agent 平台 261021 正式版（已冻结）。数据表新增先选上传文件 / 自定义，上传后表名描述自动解析填充；编辑入口收到详情页，可改应用权限；字段表收为业务语义六列，分享改分享到人；看板更新时间收到看板级；任务执行的执行方式在事件触发下转为选填。', file:'versions/[原型]AI基础设施平台-整合版-Agent平台261021版本-2026-10-21.html'},
@@ -3582,8 +3715,8 @@ const PAGE_SPECS={
   logic:'从卡片进入，页头返回我的智能体；技能与知识资源只能选择已授权对象；保存即生效，无需审核。SubAgent 按场景拆出的子能力各自配模型、思考档位、提示词与可用数据表，主智能体按能力描述决定何时分派；校验顺序为名称 → 能力描述 → 提示词。SubAgent 的思考配置按所选模型的能力渲染，换模型时回到该模型的默认档位。数据表只能从技能库里授权可用的表中挂载，待授权的表不进清单；主智能体挂载的表与各 SubAgent 挂载的表相互独立，互不继承。两处数据表选择器都可按表名模糊筛选，已勾中但被筛掉的表不丢选中状态，每次打开清空关键词；每张表后面给档位下拉，可选档位按该表设定的智能体应用权限上限封顶，勾选时默认只读、需要写入再手动调高，表后标出该表的上限。已挂载的标签显示本智能体用的档位，表级上限比它高时另挂一个「上限 X」；表级上限被调低时，超过上限的挂载自动降到上限。skills 每条显示当前应用的版本号与版本时间，可选「跟随技能更新」或锁定到某个版本；可选清单只给已发布与历史版本，待发布版本不进清单。选跟随技能更新的挂载恒等于技能库已发布版，技能库发新版后自动更新并生效，不出更新提示、无需点「更 新」；锁定到某一版本的挂载不随技能库变动，技能库发新版时只出更新提示并通知本智能体的管理员，由有发布权限的管理员手动切版本，切版本只落草稿、点页头「更 新」才生效；从锁定改回跟随技能更新即时生效，不进草稿。页头「应用设置」配接入渠道：四个渠道各自用「应用」勾选框控制是否生效。飞书应用需配飞书机器人编号与密钥，两项都填完飞书群与单聊才应答；点「自动创建并应用」由平台代建飞书自建应用并开启机器人能力，编号与密钥直接回填并标「自动创建 · 已应用」，已填过则先确认是否覆盖，手工改过任一项即不再算自动创建；这两项不进发布校验，未配只是飞书渠道不通、不拦「更 新」。「是否输出思考过程」按智能体设置、默认否，只对飞书单人会话生效，群会话不输出（群内多人可见，思考过程会干扰沟通）。未勾选「应用」时凭证输入、思考过程选项与「飞书群会话配置」一并置灰。飞书应用下不再列已加入的飞书群，响应方式与响应数据格式仍按群设置，只对飞书群会话生效，未单独设置的群走默认配置（被@时回复 + 卡片消息），项目空间的关联群列表与这里共用同一份配置。关联 Key 配置排在应用设置首位且为必填，每个智能体只能配一个 Key，调用量与费用按该 Key 归集：填模型平台的 KeyID + 密钥，两项都填完后反查该 Key 归属的项目与产品并显示，查不到则提示核对、不算配置完成。密钥默认打码，可切换显示。调试不校验 Key，未配 Key 时调试预览区出提示；点页头「更 新」发布前必须配好 Key，未配或未查到归属项目则拦住并跳到应用设置，「保 存」只落草稿不校验。'},
 'wfconfig':{name:'智能体平台 · 工作流配置',
   desc:'工作流Agent 的节点编排画布：节点可增删、拖拽与连线，选中节点在右侧配置输入、能力参数与输出。',
-  fields:'页头：智能体名称、正式版本时间、当前版本时间、状态标签。画布：节点（开始 / Agent / 大模型节点 / 问题分类 / 知识库检索 / 直接回复 / 工具 / MCP 等）、连线、缩放比例。大模型 / Agent 节点配置：描述、输入参数、基座模型与提示词（大模型节点）、输出格式（文本 / JSON解析）、输出参数名。问题分类节点配置：描述、输入参数、分类方式（模型判断 / 代码处理）、分类清单、上下文配置、执行节点提示。直接回复节点配置：描述、回复方式（上一个节点直接输出 / 结束不做任何处理 / 输出固定内容）、固定内容与引用参数。',
-  logic:'节点从底部「＋ 节点」按分组添加，拖拽移动、从输出端口拉到输入端口连线；选中节点右侧出配置面板。大模型节点与 Agent 节点的输出格式二选：文本输出单个 text 参数；JSON解析下自行添加输出参数名（只配名称不配类型，参数名不可重复，重复的行标红并提示），按参数名解析模型返回的 JSON。问题分类节点不自定义输出，两种分类方式都固定输出 question_category_output（值为命中的分类名）；分类方式二选：模型判断由大模型按分类的主题描述判定走向，需配上下文轮数与执行节点提示；代码处理按关键词规则由代码判定，不调模型，因此隐藏上下文配置与执行节点提示。直接回复节点的回复方式三选：上一个节点直接输出、结束不做任何处理、输出固定内容；选固定内容时编辑文本（上限 1000 字，为空时标红提示），可通过「添加引用参数」把上游输出按 {{上游节点.参数名}} 插入光标处。各节点的输出都会出现在下游节点的输入参数可选清单里，下游节点按「上游节点.参数名」引用；切换输出格式或删除输出参数会使下游已有引用失效并提示重选。配置不完整的节点在卡片右上角显示红色 ⓘ。页头「应用设置」与智能体配置页共用，关联 Key 为发布前置条件：点「更 新」时未配 Key 则拦住并跳到应用设置，「保存临时版本」与画布调试不校验。'},
+  fields:'页头：智能体名称、正式版本时间、当前版本时间、状态标签。画布：节点（开始 / Agent / 大模型节点 / 问题分类 / 知识库检索 / 直接回复 / 工具 / MCP 等）、连线、缩放比例。大模型 / Agent 节点配置：描述、输入参数、基座模型与提示词（大模型节点）、输出格式（文本 / JSON解析）、输出参数名。问题分类节点配置：描述、输入参数、分类方式（模型判断 / 代码处理）、分类清单、解析失败兜底（分支名称、处理策略）、上下文配置、执行节点提示。直接回复节点配置：描述、回复方式（上一个节点直接输出 / 结束不做任何处理 / 输出固定内容）、固定内容与引用参数。',
+  logic:'节点从底部「＋ 节点」按分组添加，拖拽移动、从输出端口拉到输入端口连线；选中节点右侧出配置面板。大模型节点与 Agent 节点的输出格式二选：文本输出单个 text 参数；JSON解析下自行添加输出参数名（只配名称不配类型，参数名不可重复，重复的行标红并提示），按参数名解析模型返回的 JSON。问题分类节点不自定义输出，两种分类方式都固定输出 question_category_output（值为命中的分类名）；分类方式二选：模型判断由大模型按分类的主题描述判定走向，需配上下文轮数与执行节点提示；代码处理按关键词规则由代码判定，不调模型，因此隐藏上下文配置与执行节点提示。代码处理下必须配解析失败兜底：节点卡片在分类清单末尾固定给一条兜底分支，带独立输出端口可单独连到下游节点，分支名可改（20 字内）但不可删除；处理策略固定为走兜底分支到下游节点，关键词全部未命中时走该分支，question_category_output 输出 __unmatched__ 供下游判断。兜底分支名为空或未连下游时节点报红 ⓘ，不影响已配好的分类分支。切回模型判断时兜底分支与它的连线一并移除。直接回复节点的回复方式三选：上一个节点直接输出、结束不做任何处理、输出固定内容；选固定内容时编辑文本（上限 1000 字，为空时标红提示），可通过「添加引用参数」把上游输出按 {{上游节点.参数名}} 插入光标处。各节点的输出都会出现在下游节点的输入参数可选清单里，下游节点按「上游节点.参数名」引用；切换输出格式或删除输出参数会使下游已有引用失效并提示重选。配置不完整的节点在卡片右上角显示红色 ⓘ。页头「应用设置」与智能体配置页共用，关联 Key 为发布前置条件：点「更 新」时未配 Key 则拦住并跳到应用设置，「保存临时版本」与画布调试不校验。'},
 'res-kb':{name:'智能体平台 · 资源库 · 知识库',
   desc:'自定义 / 公司 / 客户三类知识库的统一维护，内容供智能体引用。',
   fields:'名称、问答数量、文档数、引用信息源、关联智能体、创建人、更新时间、应用授权、状态、操作。',
@@ -3663,7 +3796,7 @@ const PAGE_SPECS={
   logic:'页头只留返回按钮；节点、路由与 SLA 的调整权限归流程负责人；流程级执行说明可被节点智能体继承。'},
 'platform':{name:'智能体平台 · 平台配置',
   desc:'基座模型与任务体系的平台级管理，含模型配置、任务配置、统计与记录权责三个页签。',
-  fields:'模型配置：模型名称、提供方、接入方式、默认场景、调用限额、状态；任务配置：任务类型、业务对接、派单方式、订阅智能体。任务类型配置项：所属一级类型、类型编码、类型名称、必须参数、默认处理选项、允许手动关闭、支持按照组织架构查看。',
+  fields:'模型配置：模型名称、提供方、接入方式、默认场景、调用限额、状态；任务配置：任务类型、业务对接、派单方式、订阅智能体。任务类型配置项：所属一级类型、类型编码、类型名称、必须参数、关闭必填项（名称、类型分类/附件、选项、作用范围主/子/均、是否必填、各分类选项的处理说明必填设置、附件项的必填条件）、默认处理选项、允许手动关闭、支持按照组织架构查看。',
   logic:'任务类型是权限控制点与流转核心载体；配置去掉备案审核，改为保存即生效 + 测试模式 + 连通性校验；派单规则由业务系统定义，订阅智能体可选填；模型限速与熔断由企业网关统一治理。「支持按照组织架构查看」默认开启，开启后该类型的任务可被处理人的上级在任务执行页「我团队的任务」视角查看，关闭的类型在类型树上标出「不按组织架构查看」。'},
 'users':{name:'智能体平台 · 用户管理',
   desc:'平台用户与两组授权的维护：功能权限控制可见页面与可操作功能，数据管理权限控制可维护的对象范围。',
@@ -3679,8 +3812,8 @@ const PAGE_SPECS={
   logic:'从列表的会话 ID 进入，页头返回会话记录。该会话下的 trace 在「交互记录」里按时间正序纵向排列，每条一张卡片，卡头给「traceN · traceID · 执行链路ID · 时间 · 耗时与消耗 · 自循环轮数 · 执行状态」——trace 与执行链路是两个维度，两个 ID 并列展示，点击任一即复制到剪贴板；会话概要里的会话ID 同样可点击复制；从列表点进来的那条标「从列表进入」并描边高亮。trace 内过程按步展开：思考直接平铺，工具调用可展开看入参与返回原文（失败的调用标红），子智能体会话折叠时只给一行摘要（智能体、子会话 ID、耗时、消耗），展开后是一个与主会话同构的完整会话体——主智能体下发的输入、它自己的执行过程、返回给主智能体的输出；子会话内再调用子智能体时继续同样展开，层数不限，含下级会话的节点在摘要上标注。右上角「全部展开」一次性铺开所有 trace 的所有层级。未留存逐步原文的历史 trace 按自循环分轮记录还原，并在过程区标注。'},
 'wb-chat':{name:'AI 工作台 · 智能体伙伴与会话',
   desc:'用户侧工作入口：最左为智能体伙伴纵向栏，每个智能体一个独立会话，会话区顶部常驻「我的工作看板」，任务中心是其中一个分区。',
-  fields:'智能体伙伴列表、会话消息、工作看板指标、任务中心待办 / 跟进 / 关注计数、快捷动作。当前任务上下文条：任务编号、名称、处理人与状态、详情入口、取消关联。任务中心筛选：视角（全部视角 / 我的任务 / 团队任务）、状态页签、日期区间、处理人（多选）、名称编号搜索。任务中心右侧智能体会话浮窗：智能体切换条、当前任务摘要、消息流、快捷动作（查进展 / 要建议 / 去处理 / 交给我执行 / 催办）、去工作台。任务详情附件区：附件数与上限（N/8）、图片缩略图、文档行（文件名 + 大小 + 上传人与时间 + 来源）、飞书同步标签、上传与删除入口。',
-  logic:'切换智能体只切换显示，会话节点常驻以免延时回调丢失；看板可切换与收起，任务中心展开后可直接处理子任务或一键转智能体会话；项目上下文横幅出现时会话默认使用 KA 主理智能体并挂载该项目空间。右侧「任务执行」的任务卡片点击即选中为当前会话任务（不跳详情，详情走卡上「详情 ›」）：卡片高亮、输入框上方常驻任务上下文条，当前智能体发一条开场消息并给出处理 / 转交 / 指派智能体执行入口，之后发送的消息都带该任务并按它作答。任务上下文跟人走，换智能体不清除、在新会话里补一条带入提示，同一任务在同一会话只发一次开场消息；进出项目上下文会一并清除。任务中心右侧智能体会话浮窗基于左侧选中任务，可切换智能体（每个智能体 × 每条任务一条独立消息流），可直接派该智能体执行，「去工作台」把这条任务带回工作台会话继续；浮窗可收起，收起后留重新唤起入口。任务中心视角与平台任务执行页同源但各记各的：团队任务取直属下级处理的、且任务类型开启「支持按照组织架构查看」的任务，全部视角为两者并集；视角跨刷新记忆；处理人候选只取当前视角可见的条目，切视角时自动剔除已失效的选项；状态页签计数跟随视角与筛选；团队视角下非本人的子任务只读。任务详情的附件区与平台任务执行页同一套口径。'},
+  fields:'智能体伙伴列表、会话消息、工作看板指标、任务中心待办 / 跟进 / 关注计数、快捷动作。当前任务上下文条：任务编号、名称、处理人与状态、详情入口、取消关联。任务中心筛选：视角（全部视角 / 我的任务 / 团队任务）、状态页签、日期区间、处理人（多选）、名称编号搜索。任务中心右侧智能体会话栏：智能体切换条、当前任务摘要、消息流、快捷动作（查进展 / 要建议 / 去处理 / 交给我执行 / 催办）、去工作台。任务详情附件区：附件数与上限（N/8）、图片缩略图、文档行（文件名 + 大小 + 上传人与时间 + 来源）、飞书同步标签、上传与删除入口。',
+  logic:'切换智能体只切换显示，会话节点常驻以免延时回调丢失；看板可切换与收起，任务中心展开后可直接处理子任务或一键转智能体会话；项目上下文横幅出现时会话默认使用 KA 主理智能体并挂载该项目空间。右侧「任务执行」的任务卡片点击即选中为当前会话任务（不跳详情，详情走卡上「详情 ›」）：卡片高亮、输入框上方常驻任务上下文条，当前智能体发一条开场消息并给出处理 / 转交 / 指派智能体执行入口，之后发送的消息都带该任务并按它作答。任务上下文跟人走，换智能体不清除、在新会话里补一条带入提示，同一任务在同一会话只发一次开场消息；进出项目上下文会一并清除。任务中心右侧智能体会话栏基于左侧选中任务，可切换智能体（每个智能体 × 每条任务一条独立消息流），可直接派该智能体执行，「去工作台」把这条任务带回工作台会话继续；会话栏可收起，收起后任务详情自动加宽，处理操作位于详情右上角。任务中心视角与平台任务执行页同源但各记各的：团队任务取直属下级处理的、且任务类型开启「支持按照组织架构查看」的任务，全部视角为两者并集；视角跨刷新记忆；处理人候选只取当前视角可见的条目，切视角时自动剔除已失效的选项；状态页签计数跟随视角与筛选；团队视角下非本人的子任务只读。任务详情的附件区与平台任务执行页同一套口径。'},
 'dash':{name:'AI 工作台 · 经营看板',
   desc:'工作台的全屏看板视图，按分组查看看板项，支持收藏置顶。',
   fields:'看板分组、看板项名称、看板内容渲染区。',
@@ -3748,6 +3881,7 @@ function toggleSpec(){
 /* ===== 当前页面 key：由 DOM 可见性推导，不用逐处传参，少一处漏改的风险 ===== */
 function vis(id){const el=document.getElementById(id);return !!el&&!el.classList.contains('hidden')}
 function pageKey(){
+  if(vis('view-agentstat'))return 'agentstat';
   if(vis('view-dash'))return 'dash';
   if(vis('view-workbench'))return 'wb-chat';
   if(vis('view-plaza'))return pzTab!=='mcp'?'plaza-other':(vis('pz-mcp-new')?'plaza-mcpnew':(vis('pz-mcp-detail')?'plaza-mcpdetail':'plaza-mcp'));
@@ -7425,7 +7559,7 @@ function afToggle(i){
   }
   renderTaskFilePick();
 }
-function closeTaskFile(){document.getElementById('modal-taskfile').classList.add('hidden')}
+function closeTaskFile(){document.getElementById('modal-taskfile').classList.add('hidden');thBackFromFile()}
 function confirmTaskFile(){
   if(!afPick.length){toast('请选择要上传的文件');return}
   const t=wbTasks.find(x=>x.id===afTaskId);if(!t)return;
@@ -7834,32 +7968,137 @@ function openTaskHandle(id,subPath){
     ?`子任务 <b class="text-gray-600">#${subKeyOf(t,subPath)}「${s.n}」</b> · 上级任务：${subParentTitle(t,subPath)}${s.note?` · 处理说明：${taskEsc(s.note)}`:''}${openSubs?` <span class="text-amber-600">· 它自己还有 ${openSubs} 个子任务未完成</span>`:''}`
     :`任务：<b class="text-gray-600">${t.title}</b>${t.remark?` · 备注：${t.remark}`:''}`;
   document.getElementById('th-note').value='';
-  document.getElementById('th-note-hint').textContent=taskAuto(t,s)?'（提交记录，待Agent判断）':'（提交后办结）';
   document.getElementById('th-policy').textContent=taskAuto(t,s)?'自动闭环：由人处理，Agent 查询关联业务数据，确认完成后自动关闭。':'提交后办结，办结不可撤销';
   const opts=taskTypeOf(t,s)?.handleOptions||[];
-  document.getElementById('th-options').innerHTML=opts.map((o,i)=>`<button class="btn-o !py-1 text-[11px]" onclick="taskPickHandle(${i})">${taskEsc(o)}</button>`).join('');
+  document.getElementById('th-options').innerHTML=opts.map((o,i)=>`<button class="btn-o !py-0.5 !px-2 text-[11px]" title="填入处理说明" onclick="taskPickHandle(${i})">${taskEsc(o)}</button>`).join('');
+  thCloseVals={...((s||t).closeVals||{})};
+  thErrs={};thResume=false;
+  document.getElementById('th-err').textContent='';
+  renderThCloseReq();
   document.getElementById('modal-taskhandle').classList.remove('hidden');
 }
-function taskPickHandle(i){const t=wbTasks.find(x=>x.id===thTaskId),s=thSubIdx==null?null:subAt(t,thSubIdx);document.getElementById('th-note').value=taskTypeOf(t,s)?.handleOptions?.[i]||''}
+/* 已写过内容时追加一行，不静默覆盖 */
+function taskPickHandle(i){
+  const t=wbTasks.find(x=>x.id===thTaskId),s=thSubIdx==null?null:subAt(t,thSubIdx);
+  const txt=taskTypeOf(t,s)?.handleOptions?.[i]||'',el=document.getElementById('th-note'),cur=el.value.trim();
+  if(cur===txt)return;
+  el.value=cur?`${cur}\n${txt}`:txt;
+  el.focus();el.setSelectionRange(el.value.length,el.value.length);
+}
+/* 关闭必填项：弹窗内暂存取值，确认处理时才写入任务 */
+let thCloseVals={};
+let thErrs={};
+function renderThCloseReq(){
+  const box=document.getElementById('th-closereq');if(!box)return;
+  const t=wbTasks.find(x=>x.id===thTaskId);if(!t){box.innerHTML='';return}
+  const s=thSubIdx==null?null:subAt(t,thSubIdx),n=s||t;
+  const reqs=taskCloseReq(t,s);
+  const noteRequired=crNoteRequired(reqs,thCloseVals);
+  document.getElementById('th-note').required=noteRequired;
+  document.getElementById('th-note-req').classList.toggle('hidden',!noteRequired);
+  document.getElementById('th-note-hint').textContent=noteRequired?'':'选填';
+  if(!reqs.length){box.innerHTML='';return}
+  const jsName=r=>attrEsc(r.n).replace(/'/g,"\\'");
+  box.innerHTML=`<div class="border border-violet-100 bg-violet-50/40 rounded-xl px-3.5 py-3">
+    <div class="text-[12px] font-semibold text-gray-600 mb-2.5">关闭必填项 <span class="text-[10.5px] text-gray-400 font-normal">（按任务类型配置，${s?'子任务':'主任务'}口径）</span></div>
+    <div class="space-y-3">${reqs.map(r=>{
+      const need=crRequired(r,thCloseVals),cond=crCondText(r);
+      const head=`<div class="flex items-center gap-2 mb-1.5">
+        <span class="text-[12px] text-gray-600">${taskEsc(r.n)} ${need?'<span class="text-red-400">*</span>':'<span class="text-gray-400 font-normal text-[11px]">选填</span>'}</span>
+        ${cond?`<span class="text-[10.5px] ${need?'text-teal-600':'text-gray-400'}">${taskEsc(cond)}</span>`:''}
+      </div>`;
+      if(!need)delete thErrs[r.n];
+      const err=thErrs[r.n]?`<div class="text-[11px] text-red-500 mt-1">${taskEsc(thErrs[r.n])}</div>`:'';
+      if(r.kind==='file'){
+        const up=(n.files||[]).length;
+        return `<div id="thcr-${attrEsc(r.n)}">${head}
+          <div class="flex items-center gap-2">
+            <span class="text-[11.5px] ${up?'text-emerald-600':need?'text-amber-600':'text-gray-400'}">已上传 ${up} 个附件</span>
+            <button type="button" class="btn-o !py-1 !px-2.5 text-[11px]" onclick="thUpload()">上传附件</button>
+          </div>${err}
+        </div>`;
+      }
+      return `<div id="thcr-${attrEsc(r.n)}">${head}
+        <div class="flex flex-wrap gap-1.5">${r.opts.map(o=>{
+          const on=thCloseVals[r.n]===o;
+          return `<button type="button" class="px-2.5 py-1 rounded-full text-[11.5px] border transition ${on?'bg-violet-600 border-violet-600 text-white':'bg-white border-gray-200 text-gray-600 hover:border-violet-300'}" onclick="thCrPick('${jsName(r)}','${attrEsc(o).replace(/'/g,"\\'")}')">${taskEsc(o)}</button>`;
+        }).join('')}</div>${err}
+      </div>`;
+    }).join('')}</div>
+  </div>`;
+}
+/* 附件必填项就地唤起上传弹窗，传完回到处理弹窗并刷新已上传数 */
+function thUpload(){
+  const t=wbTasks.find(x=>x.id===thTaskId);if(!t)return;
+  thResume=true;
+  document.getElementById('modal-taskhandle').classList.add('hidden');
+  openTaskFile(thTaskId,thSubIdx==null?null:thSubIdx);
+  if(document.getElementById('modal-taskfile').classList.contains('hidden')){thResume=false;document.getElementById('modal-taskhandle').classList.remove('hidden')}
+}
+let thResume=false;
+function thBackFromFile(){
+  if(!thResume)return;
+  thResume=false;
+  const t=wbTasks.find(x=>x.id===thTaskId),s=thSubIdx==null?null:subAt(t,thSubIdx);
+  taskCloseReq(t,s).filter(r=>r.kind==='file').forEach(r=>delete thErrs[r.n]);
+  document.getElementById('modal-taskhandle').classList.remove('hidden');
+  renderThCloseReq();thSyncErr();
+}
+const thSyncErr=()=>{
+  const n=Object.keys(thErrs).length;
+  document.getElementById('th-err').textContent=n?`还有 ${n} 项待完成`:'';
+};
+/* 标签点一次选中、再点取消；挂在该分类上的附件项必填与否即时跟着变 */
+function thCrPick(name,val){
+  if(thCloseVals[name]===val)delete thCloseVals[name];
+  else thCloseVals[name]=val;
+  delete thErrs[name];
+  renderThCloseReq();thSyncErr();
+}
 function closeTaskHandle(){document.getElementById('modal-taskhandle').classList.add('hidden')}
 function confirmTaskHandle(){
   const t=wbTasks.find(x=>x.id===thTaskId);
   const note=document.getElementById('th-note').value.trim();
-  if(!note){toast('请填写处理说明');return}
   const p=thSubIdx,s=p==null?null:subAt(t,p);
   if(!t||t.done||(p!=null&&!s)||s?.done)return;
   if(s?!subIsMine(s):!isMainOwner(t)){toast('无处理权限');return}
-  if(taskAuto(t,s)){taskWaitAgent(t,s,note);closeTaskHandle();return}
+  const n=s||t,reqs=taskCloseReq(t,s);
+  if(!note&&crNoteRequired(reqs,thCloseVals)){
+    document.getElementById('th-note').focus();
+    toast('请填写处理说明');return;
+  }
+  if(taskAuto(t,s)){
+    taskWaitAgent(t,s,note);closeTaskHandle();return;
+  }
+  /* 分类项取弹窗暂存值，附件项看该层级已有附件；条件附件项按弹窗内当前取值判断 */
+  const miss=reqs.filter(r=>crRequired(r,thCloseVals)&&(r.kind==='file'?!(n.files||[]).length:!thCloseVals[r.n]));
+  thErrs={};
+  if(miss.length){
+    miss.forEach(r=>thErrs[r.n]=r.kind==='file'?'请上传附件':'请选择一个取值');
+    renderThCloseReq();thSyncErr();
+    document.getElementById('thcr-'+miss[0].n)?.scrollIntoView({block:'center',behavior:'smooth'});
+    toast(`请先完成关闭必填项：${miss.map(r=>r.n).join('、')}`);return;
+  }
+  thSyncErr();
+  const vals=taskCloseVals(n);
+  reqs.filter(r=>r.kind==='select').forEach(r=>{
+    if(thCloseVals[r.n])vals[r.n]=thCloseVals[r.n];
+    else delete vals[r.n];
+  });
+  n.handleNote=note;
+  n.pendingCloseReq=false;
+  const valTxt=taskCloseValText(n);
+  const noteTxt=[note?`处理说明：${note}`:'',valTxt].filter(Boolean).join('；');
   if(p!=null){
-    const s=subAt(t,p),sn=subKeyOf(t,p);
+    const sn=subKeyOf(t,p);
     s.note=note;
-    t.timeline.push([nowStamp(),`${ME} 处理完成子任务 #${sn}「${s.n}」（处理说明：${note}）`]);
+    t.timeline.push([nowStamp(),`${ME} 处理完成子任务 #${sn}「${s.n}」${noteTxt?`（${noteTxt}）`:''}`]);
     closeTaskHandle();
     wbFinishSub(t,p,`${ME} 处理`);
     return;
   }
   t.done=true;t.doneAt=nowStamp();
-  t.timeline.push([t.doneAt,`${ME} 处理完成（处理说明：${note}）`]);
+  t.timeline.push([t.doneAt,`${ME} 处理完成${noteTxt?`（${noteTxt}）`:''}`]);
   renderWbTasks();closeTaskHandle();tdRefresh();
   toast('已完成，状态已同步工作台与飞书待办');
 }
@@ -8001,7 +8240,7 @@ function openTaskDetail(id){
     <div class="flex items-start justify-between gap-3 mb-1">
       <div class="text-[14px] font-bold">${t.title}</div>
       <div class="flex gap-1.5 shrink-0">
-        ${t.done?'<span class="tag bg-emerald-100 text-emerald-700 !py-1 !px-2.5" title="已办结为终态，不提供重新打开">已办结</span>':''}
+        ${t.done?'<span class="tag bg-emerald-100 text-emerald-700 !py-1 !px-2.5" title="已办结为终态，不提供重新打开">已办结</span>':taskPendingTag(t,null)}
         ${delGrant(t)?`<button class="btn-o !py-1 !px-3 text-[11px] !text-red-500 !border-red-200 hover:!bg-red-50" title="可删除依据：${delGrant(t)}" onclick="delTask(${t.id})">删除任务</button>`:''}
       </div>
     </div>
@@ -8021,8 +8260,8 @@ function openTaskDetail(id){
       <tbody>${subs.map((s,si)=>{const path=String(si+1);return `<tr class="border-b border-gray-50">
         <td class="py-2.5 pr-3 font-medium ${s.done?'text-gray-400 line-through':''}"><span class="text-[10px] text-gray-300 mr-1">#${subKeyOf(t,path)}</span>${s.n}</td>
         <td class="text-gray-500 pr-3">${s.h}${s.agent?`<span class="tag bg-violet-100 text-violet-600 !text-[9.5px] ml-1" title="智能体为执行方，问责人仍为 ${s.h}">⚙️ ${s.agent}</span>`:''}</td>
-        <td class="text-gray-500 pr-3">${s.note?taskEsc(s.note):'<span class="text-gray-300">—</span>'}</td>
-        <td class="pr-3"><span class="tag ${s.done?'bg-emerald-100 text-emerald-700':'bg-gray-100 text-gray-500'}">${s.done?'已完成':'进行中'}</span>${(s.subs||[]).length?`<span class="text-[10px] text-gray-400 ml-1">子 ${(s.subs||[]).filter(x=>x.done).length}/${s.subs.length}</span>`:''}</td>
+        <td class="text-gray-500 pr-3">${s.note?taskEsc(s.note):'<span class="text-gray-300">—</span>'}${taskCloseValText(s)?`<div class="text-[10.5px] text-teal-600 mt-0.5">${taskEsc(taskCloseValText(s))}</div>`:''}</td>
+        <td class="pr-3"><span class="tag ${s.done?'bg-emerald-100 text-emerald-700':'bg-gray-100 text-gray-500'}">${s.done?'已完成':'进行中'}</span>${taskPendingTag(t,s)}${(s.subs||[]).length?`<span class="text-[10px] text-gray-400 ml-1">子 ${(s.subs||[]).filter(x=>x.done).length}/${s.subs.length}</span>`:''}</td>
         <td class="pr-3 text-gray-500 whitespace-nowrap">${s.done?(s.doneAt||'—'):'<span class="text-gray-300">—</span>'}</td>
         <td class="whitespace-nowrap">${subIsMine(s)?(s.done
           ?`<button class="text-[11px] text-gray-400 hover:text-violet-600" onclick="tcOpenTask(${t.id},'${path}')">详情 ›</button>`
@@ -8196,16 +8435,60 @@ function saveModelCfg(){
 const taskTypeTree=[
   {l1:'服务一条链',prefix:'SRV',note:'售后 K3 + 客成运营，主入口=天润客服',children:[
     {code:'SRV-FAULT',manualClose:false,handleOptions:['已联系客户，等待反馈','已完成故障处理，申请复核'],l2:'故障处理（设备问题）',params:[{n:'工单号',d:'天润客服侧的工单编号，用于双向回写状态'},{n:'客户ID',d:'客户主数据 ID，用于关联客户档案与等级'},{n:'问题描述',d:'客户原话描述的故障现象'},{n:'联系方式',d:'现场联系人电话，供上门或回访'}],enabled:true,n7:126,wip:18},
-    {code:'SRV-COMPLAINT',orgView:false,l2:'异常投诉',params:[{n:'工单号',d:'投诉来源工单编号'},{n:'客户ID',d:'客户主数据 ID'},{n:'投诉内容',d:'投诉事由原文，不做归纳'},{n:'客户诉求',d:'客户明确提出的处理要求'}],enabled:true,n7:34,wip:6},
-    {code:'SRV-PROACTIVE',l2:'主动运营（续费 / 不及预期 / 设备异常信号）',params:[{n:'客户ID',d:'客户主数据 ID'},{n:'触达事由',d:'触发本次主动运营的信号，如续费临期 / 设备异常'},{n:'建议动作',d:'系统建议的跟进动作，供处理人参考'}],enabled:true,n7:58,wip:11},
+    {code:'SRV-COMPLAINT',orgView:false,l2:'异常投诉',params:[{n:'工单号',d:'投诉来源工单编号'},{n:'客户ID',d:'客户主数据 ID'},{n:'投诉内容',d:'投诉事由原文，不做归纳'},{n:'客户诉求',d:'客户明确提出的处理要求'}],closeReq:[{n:'投诉处理结果',kind:'select',opts:['客户已认可','客户不认可，需升级','重复投诉，转专项'],scope:'both',req:true},{n:'客户确认凭证',kind:'file',opts:[],scope:'both',req:true,cond:{on:'投诉处理结果',vals:['客户不认可，需升级']}}],enabled:true,n7:34,wip:6},
+    {code:'SRV-PROACTIVE',l2:'主动运营（续费 / 不及预期 / 设备异常信号）',params:[{n:'客户ID',d:'客户主数据 ID'},{n:'触达事由',d:'触发本次主动运营的信号，如续费临期 / 设备异常'},{n:'建议动作',d:'系统建议的跟进动作，供处理人参考'}],closeReq:[{n:'触达结果',kind:'select',opts:['已确认续费','意向待跟进','明确流失'],scope:'both',req:true}],enabled:true,n7:58,wip:11},
     {code:'SRV-RETURN',l2:'退换货处理（能力已并入故障处理）',params:[{n:'工单号',d:'退换货单据编号'},{n:'客户ID',d:'客户主数据 ID'}],enabled:false,n7:0,wip:0}]},
   {l1:'项目空间',prefix:'PRJ',note:'项目关联任务创建及跟进',children:[
-    {code:'PRJ-ACTION',l2:'项目行动项',params:[{n:'项目ID',d:'平台项目空间 ID，决定任务归属的项目'},{n:'任务描述',d:'行动项要做的事，会写入任务描述'},{n:'截止时间',d:'行动项要求完成的时间'},{n:'处理人',d:'由项目侧指定的责任人，平台不二次分派'}],enabled:true,n7:47,wip:14}]},
+    {code:'PRJ-ACTION',l2:'项目行动项',params:[{n:'项目ID',d:'平台项目空间 ID，决定任务归属的项目'},{n:'任务描述',d:'行动项要做的事，会写入任务描述'},{n:'截止时间',d:'行动项要求完成的时间'},{n:'处理人',d:'由项目侧指定的责任人，平台不二次分派'}],closeReq:[{n:'交付验收',kind:'select',opts:['验收通过','验收驳回','暂缓验收'],noteRequiredOpts:['验收驳回','暂缓验收'],scope:'both',req:true},{n:'交付物',kind:'file',opts:[],scope:'sub',req:true,cond:{on:'交付验收',vals:['验收通过']}}],enabled:true,n7:47,wip:14}]},
   {l1:'营销管理',prefix:'MKT',note:'管理日报驱动派单',children:[
-    {code:'MKT-DISPATCH',l2:'管理派单（日报驱动）',params:[{n:'商机ID',d:'CRM 商机编号，用于回写跟进记录'},{n:'派单对象',d:'管理者指定的销售，作为任务处理人'},{n:'跟进要求',d:'管理者对本次跟进的具体要求'},{n:'截止时间',d:'要求完成跟进的时间'}],enabled:true,n7:83,wip:22}]}
+    {code:'MKT-DISPATCH',l2:'管理派单（日报驱动）',params:[{n:'商机ID',d:'CRM 商机编号，用于回写跟进记录'},{n:'派单对象',d:'管理者指定的销售，作为任务处理人'},{n:'跟进要求',d:'管理者对本次跟进的具体要求'},{n:'截止时间',d:'要求完成跟进的时间'}],closeReq:[{n:'跟进结论',kind:'select',opts:['商机推进','维持原状','判定无效'],scope:'main',req:true}],enabled:true,n7:83,wip:22}]}
 ];
-/* orgView：该类型的任务是否允许上级按组织架构查看，默认开 */
-taskTypeTree.forEach(g=>g.children.forEach(c=>{if(c.manualClose==null)c.manualClose=true;if(c.orgView==null)c.orgView=true;if(!c.handleOptions)c.handleOptions=['已完成处理','已沟通确认，无需继续跟进']}));
+/* orgView：该类型的任务是否允许上级按组织架构查看，默认开
+   closeReq：关闭必填项，与 params（创建时校验）各管一轴，互不复用 */
+taskTypeTree.forEach(g=>g.children.forEach(c=>{if(c.manualClose==null)c.manualClose=true;if(c.orgView==null)c.orgView=true;if(!c.handleOptions)c.handleOptions=['已完成处理','已沟通确认，无需继续跟进'];if(!c.closeReq)c.closeReq=[]}));
+const TC_SCOPES=[['main','仅主任务'],['sub','仅子任务'],['both','均适用']];
+const tcScopeText=v=>(TC_SCOPES.find(x=>x[0]===v)||TC_SCOPES[2])[1];
+/* 自动闭环类型不走人工关闭，配置侧已互斥，这里兜底返回空 */
+function taskCloseReq(t,s){
+  if(taskAuto(t,s))return [];
+  const c=taskTypeOf(t,s);if(!c)return [];
+  const want=s?'sub':'main';
+  return (c.closeReq||[]).filter(r=>r.scope==='both'||r.scope===want);
+}
+/* 分类项取值存在节点的 closeVals 上，主任务与子任务各存各的 */
+function taskCloseVals(n){if(!n.closeVals)n.closeVals={};return n.closeVals}
+function crNoteRequired(reqs,vals){
+  return !reqs.length||reqs.some(r=>r.kind==='select'&&r.noteRequiredOpts?.includes(vals[r.n]));
+}
+/* 附件项可挂条件：所依赖的分类项取到指定值时才必传，未命中按选填处理 */
+function crRequired(r,vals){
+  if(!r.req)return false;
+  if(r.kind!=='file'||!r.cond||!r.cond.on)return true;
+  return (r.cond.vals||[]).includes((vals||{})[r.cond.on]);
+}
+function crCondText(r){
+  return r.kind==='file'&&r.cond&&r.cond.on?`当 ${r.cond.on} = ${(r.cond.vals||[]).join(' / ')} 时必传`:'';
+}
+/* 返回未满足的必填项名称；附件项看该层级自己的附件数 */
+function taskCloseMissing(t,s){
+  const n=s||t,vals=taskCloseVals(n);
+  const reqs=taskCloseReq(t,s);
+  const missing=reqs.filter(r=>{
+    if(!crRequired(r,vals))return false;
+    return r.kind==='file'?!(n.files||[]).length:!vals[r.n];
+  }).map(r=>r.n);
+  if(reqs.length&&crNoteRequired(reqs,vals)&&!n.handleNote?.trim())missing.push('处理说明');
+  return missing;
+}
+function taskCloseValText(n){
+  const vals=n.closeVals||{},ks=Object.keys(vals).filter(k=>vals[k]);
+  return ks.map(k=>`${k}=${vals[k]}`).join('；');
+}
+/* 挂起态：子任务已全完成但自己的关闭必填项未填，不自动办结 */
+function taskPendingTag(t,s){
+  const n=s||t;
+  return n.done||!n.pendingCloseReq?'':'<span class="tag bg-amber-100 text-amber-700">待补填关闭必填项</span>';
+}
 /* 类型编码优先；历史三级名称使用明确别名，不按子串猜测。 */
 function taskTypeOf(t,s){
   const n=s&&(s.typeCode||s.type)?s:t;
@@ -8288,14 +8571,18 @@ function openTypeCfg(gi,ci){
   sel.disabled=!isNew;
   document.getElementById('tc-l1-add').classList.toggle('hidden',!isNew);
   const l1n=document.getElementById('tc-l1new');l1n.value='';l1n.classList.add('hidden');
-  const codeEl=document.getElementById('tc-code');
-  codeEl.value=t?t.code:tcNextCode(gi);codeEl.readOnly=true;codeEl.classList.add('bg-gray-50');
+  document.getElementById('tc-code').textContent=t?t.code:tcNextCode(gi);
+  document.getElementById('tc-err').textContent='';
   document.getElementById('tc-name').value=t?t.l2:'';
   document.getElementById('tc-handle-options').value=(t?.handleOptions||[]).join('\n');
   document.getElementById('tc-manual-close').checked=t?.manualClose!==false;
   document.getElementById('tc-org-view').checked=t?.orgView!==false;
   tcParams=t?t.params.map(p=>({n:p.n,d:p.d||''})):[];
   renderTcParams();
+  tcCr=t?(t.closeReq||[]).map(r=>({n:r.n,kind:r.kind||'select',opts:[...(r.opts||[])],noteRequiredOpts:[...(r.noteRequiredOpts||[])],scope:r.scope||'both',req:r.req!==false,...(r.cond?.on?{cond:{on:r.cond.on,vals:[...(r.cond.vals||[])]}}:{})})):[];
+  tcErrs={};
+  renderTcCr();tcCrToggle();
+  document.getElementById('tc-body').scrollTop=0;
   document.getElementById('modal-typecfg').classList.remove('hidden');
 }
 /* 必须参数行：名称 + 描述，可增可删；空行在保存时丢弃 */
@@ -8303,7 +8590,7 @@ let tcParams=[];
 function renderTcParams(){
   const box=document.getElementById('tc-params');if(!box)return;
   box.innerHTML=tcParams.map((p,i)=>`<div class="flex gap-2 items-center px-3 py-1.5">
-    <input class="w-[132px] shrink-0 border border-gray-200 rounded px-2 py-1 text-[12px] focus:outline-violet-300" placeholder="如 工单号" value="${(p.n||'').replace(/"/g,'&quot;')}" oninput="tcParams[${i}].n=this.value">
+    <input class="w-[160px] shrink-0 border border-gray-200 rounded px-2 py-1 text-[12px] focus:outline-violet-300" placeholder="如 工单号" value="${(p.n||'').replace(/"/g,'&quot;')}" oninput="tcParams[${i}].n=this.value">
     <input class="flex-1 border border-gray-200 rounded px-2 py-1 text-[12px] focus:outline-violet-300" placeholder="说明该字段填什么" value="${(p.d||'').replace(/"/g,'&quot;')}" oninput="tcParams[${i}].d=this.value">
     <button type="button" class="w-[20px] shrink-0 text-gray-300 hover:text-red-500 text-[13px]" title="删除该参数" onclick="tcParamDel(${i})">✕</button>
   </div>`).join('')||'<div class="px-3 py-3 text-[11.5px] text-gray-300">未配置必须参数，创建任务时不做参数校验</div>';
@@ -8313,10 +8600,181 @@ function tcParamAdd(){tcParams.push({n:'',d:''});renderTcParams();
   const rows=box.querySelectorAll('input');if(rows.length)rows[rows.length-2].focus();
 }
 function tcParamDel(i){tcParams.splice(i,1);renderTcParams()}
+/* ---- 关闭必填项行：名称 + 类型（分类/附件）+ 选项 + 作用范围 + 必填 ---- */
+let tcCr=[];
+let tcErrs={};
+const tcErrLine=k=>tcErrs[k]?`<div class="text-[11px] text-red-500 mt-1">${taskEsc(tcErrs[k])}</div>`:'';
+/* 重绘会让聚焦的输入框失焦，blur 回调可能又要求重绘；用标记挡住这层递归 */
+let tcCrRendering=false;
+function renderTcCr(){
+  const box=document.getElementById('tc-closereq');if(!box||tcCrRendering)return;
+  tcCrRendering=true;
+  tcCrFlushOpt();
+  tcCr.forEach(r=>r._old=(r.n||'').trim());
+  const keep=document.getElementById('tc-body')?.scrollTop||0;
+  box.innerHTML=tcCr.map((r,i)=>{
+    const isF=r.kind==='file';
+    return `<div class="border ${tcErrs['r'+i]||tcErrs['o'+i]||tcErrs['c'+i]?'border-red-200 bg-red-50/30':'border-gray-200'} rounded-lg px-3 py-2.5" id="tc-cr-${i}">
+    <div class="flex gap-2 items-center">
+      <span class="tag shrink-0 ${isF?'bg-amber-50 text-amber-600':'bg-teal-50 text-teal-700'}">${isF?'附件':'分类'}</span>
+      <input class="flex-1 min-w-0 border border-gray-200 rounded px-2 py-1 text-[12px] focus:outline-violet-300" placeholder="${isF?'附件项名称，如 交付物':'分类项名称，如 处理结果'}" value="${attrEsc(r.n)}" oninput="tcCrSet(${i},'n',this.value)" onchange="tcCrName(${i},this.value)">
+      <select class="w-[86px] shrink-0 border border-gray-200 rounded px-1 py-1 text-[11.5px] text-gray-600 focus:outline-violet-300" onchange="tcCrSet(${i},'scope',this.value)" title="作用范围">
+        ${TC_SCOPES.map(([v,n])=>`<option value="${v}" ${r.scope===v?'selected':''}>${n}</option>`).join('')}
+      </select>
+      <label class="flex items-center gap-1 shrink-0 text-[11.5px] text-gray-600 cursor-pointer" title="取消后该项展示但不阻断关闭"><input type="checkbox" class="accent-violet-600" ${r.req?'checked':''} onchange="tcCrReq(${i},this.checked)">必填</label>
+      <span class="flex gap-0.5 shrink-0 text-gray-300">
+        <button type="button" class="px-1 ${i?'hover:text-violet-600':'opacity-30 cursor-not-allowed'}" title="上移" onclick="tcCrMove(${i},-1)">∧</button>
+        <button type="button" class="px-1 ${i<tcCr.length-1?'hover:text-violet-600':'opacity-30 cursor-not-allowed'}" title="下移" onclick="tcCrMove(${i},1)">∨</button>
+        <button type="button" class="px-1 hover:text-red-500" title="删除该必填项" onclick="tcCrDel(${i})">✕</button>
+      </span>
+    </div>
+    ${tcErrLine('r'+i)}
+    ${isF?tcCrFileCond(r,i):tcCrOptBox(r,i)}
+  </div>`;}).join('')||'<div class="border border-dashed border-gray-200 rounded-lg px-3 py-4 text-[11.5px] text-gray-300 text-center">未配置关闭必填项，填写处理说明即可关闭任务</div>';
+  if(keep)document.getElementById('tc-body').scrollTop=keep;
+  tcCrRendering=false;
+}
+function tcCrOptBox(r,i){
+  const opts=r.opts||[];
+  return `<div class="mt-2">
+    ${opts.length?`<table class="w-full table-fixed text-left text-[11.5px] text-gray-600">
+      <thead class="bg-gray-50 text-gray-500"><tr><th class="font-medium px-2 py-1">分类选项</th><th class="font-medium text-center w-[110px]">处理说明必填</th><th class="w-12"></th></tr></thead>
+      <tbody>${opts.map((o,k)=>`<tr class="border-b border-gray-100 hover:bg-violet-50/40">
+        <td class="px-2 py-1 break-all"><label for="tc-note-${i}-${k}">${taskEsc(o)}</label></td>
+        <td class="text-center"><input type="checkbox" id="tc-note-${i}-${k}" class="align-middle cursor-pointer accent-violet-600" aria-label="${taskEsc(o)}：处理说明必填" ${r.noteRequiredOpts?.includes(o)?'checked':''} onchange="tcCrNoteChange(${i},${k},this.checked)"></td>
+        <td class="text-center"><button type="button" class="text-gray-400 hover:text-red-500" onclick="tcCrOptDel(${i},${k})">删除</button></td>
+      </tr>`).join('')}</tbody>
+    </table>`:''}
+    <input id="tc-opt-${i}" class="w-full mt-1.5 border border-gray-200 rounded px-2 py-1 text-[12px] focus:outline-violet-300" placeholder="${opts.length?'继续输入选项，回车添加':'输入选项后回车，至少两个，如 通过'}" onkeydown="tcCrOptKey(event,${i})" onblur="tcCrOptKey(event,${i},1)">
+    ${tcErrLine('o'+i)}
+  </div>`;
+}
+function tcCrNoteChange(i,k,checked){
+  const r=tcCr[i];
+  r.noteRequiredOpts=r.opts.filter((o,j)=>j===k?checked:r.noteRequiredOpts?.includes(o));
+}
+/* 附件项的必填条件：挂在同类型内某个分类项的取值上，写成一句话 */
+function tcCrFileCond(r,i){
+  const sels=tcCr.filter(x=>x.kind==='select'&&(x.n||'').trim());
+  if(!sels.length)return `<div data-cond class="mt-2"><div class="text-[11px] text-gray-400">无条件必填。需要先添加一个分类项，才能把这个附件配成「选到某个取值时才必传」。</div>${tcErrLine('c'+i)}</div>`;
+  const on=r.cond?.on||'',host=sels.find(x=>x.n.trim()===on);
+  const picked=r.cond?.vals||[],rest=(host?.opts||[]).filter(o=>!picked.includes(o));
+  const overlap=!host||r.scope==='both'||host.scope==='both'||r.scope===host.scope;
+  return `<div data-cond class="mt-2 text-[11.5px] text-gray-600">
+    <div class="flex flex-wrap gap-1.5 items-center">
+      <span>必填条件</span>
+      <select class="border border-gray-200 rounded px-1 py-1 text-[11.5px] focus:outline-violet-300" onchange="tcCrCondOn(${i},this.value)">
+        <option value="">无条件必填</option>
+        ${sels.map(x=>`<option value="${attrEsc(x.n.trim())}" ${on===x.n.trim()?'selected':''}>当「${taskEsc(x.n.trim())}」为…</option>`).join('')}
+      </select>
+      ${on?(host?.opts||[]).length?`${picked.map(o=>`<span class="tag bg-teal-50 text-teal-700">${taskEsc(o)}<button type="button" class="ml-1 text-teal-400 hover:text-red-500" onclick="tcCrCondVal(${i},'${attrEsc(o).replace(/'/g,"\\'")}',false)">✕</button></span>`).join('')}
+      ${rest.length?`<select class="border border-gray-200 rounded px-1 py-1 text-[11.5px] text-violet-600 focus:outline-violet-300" onchange="tcCrCondVal(${i},this.value,true);this.selectedIndex=0">
+        <option value="">+ 取值</option>${rest.map(o=>`<option value="${attrEsc(o)}">${taskEsc(o)}</option>`).join('')}
+      </select>`:''}
+      <span class="text-gray-500">时必传</span>`
+      :'<span class="text-amber-600">所依赖的分类项还没配选项</span>'
+      :'<span class="text-[11px] text-gray-400">关闭时校验该层级已上传至少 1 个附件</span>'}
+    </div>
+    ${on&&!overlap?`<div class="text-[11px] text-amber-600 mt-1">作用范围与「${taskEsc(on)}」不重叠（本项${tcScopeText(r.scope)}，分类项${tcScopeText(host.scope)}），条件永远命中不了</div>`:''}
+    ${tcErrLine('c'+i)}
+  </div>`;
+}
+function tcCrAdd(kind){
+  tcCr.push({n:'',kind,opts:[],scope:'both',req:true});
+  tcErrs={};renderTcCr();
+  const el=document.getElementById('tc-cr-'+(tcCr.length-1));
+  if(el){el.scrollIntoView({block:'nearest'});el.querySelector('input')?.focus()}
+}
+function tcCrDel(i){tcCr.splice(i,1);tcErrs={};renderTcCr()}
+function tcCrMove(i,d){
+  const j=i+d;if(j<0||j>=tcCr.length)return;
+  [tcCr[i],tcCr[j]]=[tcCr[j],tcCr[i]];tcErrs={};renderTcCr();
+}
+/* 名称、作用范围这类改动只写数据不重绘，避免输入时丢焦点 */
+function tcCrSet(i,k,v){
+  tcCr[i][k]=v;
+  if(k==='scope')tcCrConds();
+}
+function tcCrReq(i,v){tcCr[i].req=v}
+/* 重绘前把选项输入框里还没成标签的残留文本先收走，避免被重绘丢掉 */
+function tcCrFlushOpt(){
+  tcCr.forEach((r,i)=>{
+    if(r.kind!=='select')return;
+    const el=document.getElementById('tc-opt-'+i),raw=(el?.value||'').trim();
+    if(!raw)return;
+    el.value='';
+    r.opts=[...new Set([...(r.opts||[]),...raw.split(/[,，]/).map(x=>x.trim()).filter(Boolean)])];
+  });
+}
+/* 选项标签：回车或逗号成标签，失焦时把残留文本也收进去 */
+function tcCrOptKey(e,i,blur){
+  const el=e.target,raw=el.value;
+  if(!blur&&e.key!=='Enter'&&e.key!==','&&e.key!=='，'){
+    if(e.key==='Backspace'&&!raw&&(tcCr[i].opts||[]).length){e.preventDefault();tcCrOptDel(i,tcCr[i].opts.length-1)}
+    return;
+  }
+  if(!blur)e.preventDefault();
+  const add=raw.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+  if(!add.length){if(blur)el.value='';return}
+  tcCr[i].opts=[...new Set([...(tcCr[i].opts||[]),...add])];
+  el.value='';tcCrSyncOpts(i);delete tcErrs['o'+i];renderTcCr();
+  if(!blur)document.getElementById('tc-opt-'+i)?.focus();
+}
+function tcCrOptDel(i,k){
+  tcCr[i].opts.splice(k,1);tcCrSyncOpts(i);renderTcCr();
+}
+/* 选项被删时，挂在该分类项上的条件取值同步剔除 */
+function tcCrSyncOpts(i){
+  const r=tcCr[i];
+  r.noteRequiredOpts=(r.noteRequiredOpts||[]).filter(v=>r.opts.includes(v));
+  const name=(r.n||'').trim();if(!name)return;
+  tcCr.forEach(x=>{if(x.cond?.on===name)x.cond.vals=(x.cond.vals||[]).filter(v=>tcCr[i].opts.includes(v))});
+}
+/* 分类项改名时同步挂在它上面的附件项条件，避免条件指向一个已不存在的名称 */
+function tcCrName(i,v){
+  const r=tcCr[i],old=r._old,now=(v||'').trim();
+  r.n=v;r._old=now;
+  if(r.kind==='select'&&old&&old!==now)tcCr.forEach(x=>{if(x.cond?.on===old)x.cond.on=now});
+  tcCrConds();
+}
+/* 只重绘附件项的条件区：改名、调作用范围时条件可选项会变，但不该牵动正在输入的选项框 */
+function tcCrConds(){
+  tcCr.forEach((r,i)=>{
+    if(r.kind!=='file')return;
+    const row=document.getElementById('tc-cr-'+i),box=row?.querySelector('[data-cond]');
+    if(box)box.outerHTML=tcCrFileCond(r,i);
+  });
+}
+function tcCrCondOn(i,v){if(v)tcCr[i].cond={on:v,vals:[]};else delete tcCr[i].cond;delete tcErrs['c'+i];renderTcCr()}
+function tcCrCondVal(i,o,on){
+  const c=tcCr[i].cond;if(!c||!o)return;
+  c.vals=on?[...new Set([...(c.vals||[]),o])]:(c.vals||[]).filter(x=>x!==o);
+  delete tcErrs['c'+i];renderTcCr();
+}
+/* 自动闭环与关闭必填项互斥：已配必填项时不允许改为自动闭环 */
+function tcManualCloseChange(){
+  const cb=document.getElementById('tc-manual-close');
+  if(!cb.checked&&tcCr.length){
+    cb.checked=true;tcCrToggle(`已配置 ${tcCr.length} 项关闭必填项，自动闭环没有人工关闭环节；要改为自动闭环，请先删除下面的必填项。`);
+    return;
+  }
+  tcCrToggle();
+}
+function tcCrToggle(warn){
+  const on=document.getElementById('tc-manual-close').checked;
+  const wrap=document.getElementById('tc-closereq-wrap');
+  wrap.classList.toggle('opacity-40',!on);
+  wrap.classList.toggle('pointer-events-none',!on);
+  const hint=document.getElementById('tc-closereq-hint');
+  hint.className=warn?'text-[11px] text-amber-600 mb-2.5':'text-[11px] text-gray-400 mb-2.5';
+  hint.textContent=warn||(on
+    ?'分类项的取值可在智能体事件触发中作为条件；配置变更对存量未办结任务立即生效'
+    :'自动闭环类型由智能体查业务数据判断关闭，无人工关闭环节，不支持关闭必填项');
+}
 function tcL1Change(){
   document.getElementById('tc-l1new').value='';
   document.getElementById('tc-l1new').classList.add('hidden');
-  document.getElementById('tc-code').value=tcNextCode(+document.getElementById('tc-l1').value);
+  document.getElementById('tc-code').textContent=tcNextCode(+document.getElementById('tc-l1').value);
 }
 function tcL1NewToggle(){
   document.getElementById('tc-l1new').classList.toggle('hidden');
@@ -8335,6 +8793,42 @@ function saveTypeCfg(){
   if(dup){toast(`必须参数「${dup}」重复，请合并`);return}
   const noDesc=params.find(p=>!p.d);
   if(noDesc&&!confirm(`参数「${noDesc.n}」未填写描述。\n\n描述会随任务类型清单返回给业务系统，缺失时对接方不知道该字段填什么。是否仍然保存？`))return;
+  /* 关闭必填项的错误就地标在对应控件下，不逐条弹 toast */
+  tcErrs={};
+  const clean=tcCr.map(r=>{
+    const opts=r.kind==='select'?[...new Set((r.opts||[]).filter(Boolean))]:[];
+    const item={n:(r.n||'').trim(),kind:r.kind,opts,scope:r.scope||'both',req:r.req!==false};
+    if(r.kind==='select')item.noteRequiredOpts=opts.filter(o=>r.noteRequiredOpts?.includes(o));
+    if(r.kind==='file'&&r.cond?.on)item.cond={on:r.cond.on,vals:[...new Set(r.cond.vals||[])]};
+    return item;
+  });
+  if(manualClose){
+    const seen={};
+    clean.forEach((r,i)=>{
+      if(!r.n)tcErrs['r'+i]='请填写名称';
+      else if(seen[r.n]!=null)tcErrs['r'+i]=`与第 ${seen[r.n]+1} 项同名，请合并或改名`;
+      else seen[r.n]=i;
+      if(r.kind==='select'&&r.opts.length<2)tcErrs['o'+i]='至少要两个不重复的选项';
+      if(!r.cond)return;
+      const hi=clean.findIndex(x=>x.n===r.cond.on&&x.kind==='select');
+      if(hi<0){tcErrs['c'+i]='所依赖的分类项不存在，请重新选择';return}
+      const host=clean[hi];
+      if(!r.cond.vals.length){tcErrs['c'+i]='请选择触发必填的取值';return}
+      const bad=r.cond.vals.filter(v=>!host.opts.includes(v));
+      if(bad.length){tcErrs['c'+i]=`取值「${bad.join('、')}」已不在「${host.n}」的选项中`;return}
+      if(!(r.scope==='both'||host.scope==='both'||r.scope===host.scope))tcErrs['c'+i]='与所依赖的分类项作用范围不重叠，条件永远命中不了';
+    });
+  }
+  const errN=Object.keys(tcErrs).length;
+  if(errN){
+    renderTcCr();
+    document.getElementById('tc-err').textContent=`有 ${errN} 处配置待修正`;
+    const first=Object.keys(tcErrs)[0].slice(1);
+    document.getElementById('tc-cr-'+first)?.scrollIntoView({block:'center',behavior:'smooth'});
+    toast(`有 ${errN} 处配置待修正，已在对应位置标出`);return;
+  }
+  document.getElementById('tc-err').textContent='';
+  const closeReq=manualClose?clean:[];
   if(tcEdit.ci<0){
     const newL1=document.getElementById('tc-l1new').value.trim();
     let gi=+document.getElementById('tc-l1').value;
@@ -8343,13 +8837,15 @@ function saveTypeCfg(){
       taskTypeTree.push({l1:newL1,prefix:'TYP'+String(taskTypeTree.length+1).padStart(2,'0'),note:'',children:[]});
       gi=taskTypeTree.length-1;
     }
-    taskTypeTree[gi].children.push({code:tcNextCode(gi),l2:name,params,handleOptions,manualClose,orgView,enabled:true,n7:0,wip:0});
+    taskTypeTree[gi].children.push({code:tcNextCode(gi),l2:name,params,closeReq,handleOptions,manualClose,orgView,enabled:true,n7:0,wip:0});
   }else{
     const t=taskTypeTree[tcEdit.gi].children[tcEdit.ci];
-    t.l2=name;t.params=params;t.handleOptions=handleOptions;t.manualClose=manualClose;t.orgView=orgView;
+    t.l2=name;t.params=params;t.closeReq=closeReq;t.handleOptions=handleOptions;t.manualClose=manualClose;t.orgView=orgView;
   }
   closeTypeCfg();renderPlatform();renderWbTasks();tdRefresh();
-  toast(tcEdit.ci<0?'已新增并生效，可在业务对接配置中授权给业务系统':'已保存，必须参数即时生效并同步给已获权的业务系统，变更已留痕');
+  toast(tcEdit.ci<0?'已新增并生效，可在业务对接配置中授权给业务系统'
+    :closeReq.length?'已保存，关闭必填项对存量未办结任务立即生效，变更已留痕'
+    :'已保存，必须参数即时生效并同步给已获权的业务系统，变更已留痕');
 }
 function toggleTypeEnabled(gi,ci){
   const t=taskTypeTree[gi].children[ci];
@@ -8411,12 +8907,13 @@ function renderPlatform(){
       </div>
       <table class="w-full text-[12px] mb-1">
         <thead><tr class="text-left text-gray-400 border-b border-gray-50 text-[11px]">
-          <th class="px-4 py-2 font-medium">二级任务类型</th><th class="font-medium">类型编码</th><th class="font-medium">必须参数（创建时校验，悬浮看描述）</th><th class="font-medium">状态</th><th class="font-medium">操作</th>
+          <th class="px-4 py-2 font-medium">二级任务类型</th><th class="font-medium">类型编码</th><th class="font-medium">必须参数（创建时校验，悬浮看描述）</th><th class="font-medium">关闭必填项（关闭时校验）</th><th class="font-medium">状态</th><th class="font-medium">操作</th>
         </tr></thead>
         <tbody>${g.children.map((t,ci)=>`<tr class="border-b border-gray-50 hover:bg-violet-50/40 ${t.enabled?'':'opacity-60'}">
           <td class="px-4 py-2.5 font-medium">${taskEsc(t.l2)} ${t.manualClose===false?'<span class="tag bg-violet-50 text-violet-600">自动闭环</span>':''}${t.orgView===false?'<span class="tag bg-gray-100 text-gray-500">不按组织架构查看</span>':''}</td>
           <td><span class="tag bg-gray-100 text-gray-600 font-mono !text-[10.5px]">${t.code}</span></td>
           <td><div class="flex flex-wrap gap-1 max-w-[320px]">${t.params.length?t.params.map(p=>`<span class="tag bg-blue-50 text-blue-600 cursor-help" title="${p.d?p.d.replace(/"/g,'&quot;'):'未填写参数描述'}">${p.n}${p.d?'':' <span class="text-amber-500">!</span>'}</span>`).join(''):'<span class="text-gray-300 text-[11px]">无（创建时不校验）</span>'}</div></td>
+          <td><div class="flex flex-wrap gap-1 max-w-[240px]">${(t.closeReq||[]).length?t.closeReq.map(r=>`<span class="tag ${r.kind==='file'?'bg-amber-50 text-amber-600':'bg-teal-50 text-teal-700'} cursor-help" title="${attrEsc(`${r.kind==='file'?'附件项':'分类项'} · ${tcScopeText(r.scope)} · ${r.req?'必填':'选填'}${r.kind==='select'?' · 选项：'+r.opts.join('、'):''}${crCondText(r)?'\n'+crCondText(r):''}`)}">${taskEsc(r.n)}${r.req?crCondText(r)?'<span class="text-teal-500">(条件)</span>':'':'<span class="text-gray-400">(选填)</span>'}</span>`).join(''):t.manualClose===false?'<span class="text-gray-300 text-[11px]">自动闭环，不适用</span>':'<span class="text-gray-300 text-[11px]">无（关闭时不校验）</span>'}</div></td>
           <td><span class="tag ${t.enabled?'bg-emerald-100 text-emerald-700':'bg-gray-100 text-gray-500'}">${t.enabled?'启用中':'已停用'}</span></td>
           <td><div class="flex gap-1.5">
             <button class="btn-o !py-1 !px-2.5 text-[11px]" onclick="openTypeCfg(${gi},${ci})">编 辑</button>
@@ -8745,6 +9242,49 @@ function rtTtL1Change(){
     .map(c=>`<option value="${c.code}">${c.l2}</option>`).join('')||'<option value="">该分类下暂无启用的任务类型</option>';
   rtEventChange();
 }
+/* 取值条件：由所选类型的分类类关闭必填项派生；按触发范围过滤作用域 */
+let rtCond={};
+function rtCondReqs(){
+  const code=document.getElementById('rt-tt-l2').value;
+  if(!code)return [];
+  const c=taskTypeTree.flatMap(g=>g.children).find(x=>x.code===code);
+  if(!c||c.manualClose===false)return [];
+  const sc=document.querySelector('input[name="rt-tscope"]:checked').value;
+  return (c.closeReq||[]).filter(r=>r.kind==='select'&&(sc==='both'||r.scope==='both'||r.scope===sc));
+}
+function rtFillCond(){
+  const box=document.getElementById('rt-tcond'),wrap=document.getElementById('rt-tcond-box');
+  const st=document.querySelector('input[name="rt-tstate"]:checked').value;
+  const reqs=st==='完成'?rtCondReqs():[];
+  wrap.classList.toggle('hidden',!reqs.length);
+  if(!reqs.length){rtCond={};return}
+  Object.keys(rtCond).forEach(k=>{if(!reqs.some(r=>r.n===k))delete rtCond[k]});
+  box.innerHTML=reqs.map(r=>{
+    const jn=attrEsc(r.n).replace(/'/g,"\\'"),picked=rtCond[r.n]||[];
+    return `<div class="text-[12px] text-gray-700">
+      <div class="flex items-center gap-2 mb-1.5">
+        <span class="text-gray-500 truncate" title="${attrEsc(r.n)}">${taskEsc(r.n)}</span>
+        <span class="text-[10.5px] ${picked.length?'text-violet-500':'text-gray-400'}">${picked.length?`已选 ${picked.length} 项，任一命中即触发`:'不限'}</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">${r.opts.map(o=>{
+        const on=picked.includes(o);
+        return `<button type="button" class="px-2.5 py-1 rounded-full text-[11.5px] border transition ${on?'bg-violet-600 border-violet-600 text-white':'bg-white border-gray-200 text-gray-600 hover:border-violet-300'}" onclick="rtCondSet('${jn}','${attrEsc(o).replace(/'/g,"\\'")}')">${taskEsc(o)}</button>`;
+      }).join('')}</div>
+    </div>`;
+  }).join('');
+}
+/* 取值条件可多选，任一命中即触发；全不选即不限 */
+function rtCondSet(n,v){
+  const cur=rtCond[n]||[];
+  const next=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];
+  if(next.length)rtCond[n]=next;else delete rtCond[n];
+  rtFillCond();rtEventDescOnly();
+}
+function rtCondText(){
+  return Object.keys(rtCond).filter(k=>rtCond[k]?.length)
+    .map(k=>`${k}=${rtCond[k].join('/')}`).join('、');
+}
+const RT_SCOPE_TEXT={main:'仅主任务',sub:'仅子任务',both:'主子任务均触发'};
 function rtFillEvDetail(){
   const cat=document.getElementById('rt-evcat').value;
   const its=raEventDetails[cat]||[];
@@ -8760,10 +9300,10 @@ function rtEvCatChange(){
   const task=document.getElementById('rt-evcat').value==='任务事件';
   document.getElementById('rt-task-box').classList.toggle('hidden',!task);
   document.getElementById('rt-ev-detail-box').classList.toggle('hidden',task);
-  if(!task)rtFillEvDetail();
+  if(!task){rtFillEvDetail();document.getElementById('rt-tcond-box').classList.add('hidden')}
   rtEventChange();
 }
-/* 当前选中的事件：任务事件拼「任务类型 + 状态」（单个），其余为勾选的事件明细（可多个） */
+/* 当前选中的事件：任务事件拼「任务类型 + 状态 + 取值条件 + 触发范围」（单个），其余为勾选的事件明细（可多个） */
 function rtCurEvent(){
   if(document.getElementById('rt-evcat').value!=='任务事件'){
     return {names:[...document.querySelectorAll('.rt-ev:checked')].map(c=>c.value),desc:''};
@@ -8773,12 +9313,30 @@ function rtCurEvent(){
   if(!code)return {names:[],desc:''};
   const g=taskTypeTree[gi],c=g.children.find(x=>x.code===code);
   const st=document.querySelector('input[name="rt-tstate"]:checked').value;
-  return {names:[`${c.l2} ${st}`],
-    desc:st==='完成'?`${g.l1} · ${c.code} 的任务被办结时触发，事件携带任务参数与处理结论`
-                    :`${g.l1} · ${c.code} 的任务被删除时触发，事件携带任务参数与删除原因`};
+  const sc=document.querySelector('input[name="rt-tscope"]:checked').value;
+  const cond=st==='完成'?rtCondText():'';
+  const scTxt=RT_SCOPE_TEXT[sc];
+  return {names:[`${c.l2} ${st}${cond?` · ${cond}`:''} · ${scTxt}`],
+    desc:st==='完成'?`${g.l1} · ${c.code} 的${scTxt==='主子任务均触发'?'主任务或子任务':scTxt.replace('仅','')}被办结时触发${cond?`，且满足 ${cond}`:''}，事件携带任务参数、处理结论与关闭必填项取值`
+                    :`${g.l1} · ${c.code} 的${scTxt==='主子任务均触发'?'主任务或子任务':scTxt.replace('仅','')}被删除时触发，事件携带任务参数与删除原因`};
+}
+/* 触发配置组底部的预览条：一句话说清什么时候触发、带什么上下文 */
+function rtEventDescOnly(){
+  const box=document.getElementById('rt-event-preview');if(!box)return;
+  const ev=rtCurEvent(),on=document.getElementById('rt-trig').value==='事件触发';
+  const cat=document.getElementById('rt-evcat').value;
+  const txt=ev.desc||(ev.names.length?`勾选的事件发生时触发：${ev.names.join('、')}`:'');
+  box.classList.toggle('hidden',!on||!txt);
+  if(!on||!txt)return;
+  box.innerHTML=`<span class="text-violet-500 font-semibold">触发预览</span>　${taskEsc(cat)} · ${taskEsc(txt)}`;
 }
 function rtEventChange(){
-  document.getElementById('rt-event-desc').textContent=rtCurEvent().desc;
+  if(document.getElementById('rt-evcat').value==='任务事件'){
+    const sc=document.querySelector('input[name="rt-tscope"]:checked').value;
+    document.getElementById('rt-tscope-warn').classList.toggle('hidden',sc!=='both');
+    rtFillCond();
+  }
+  rtEventDescOnly();
 }
 function rtTrigChange(){
   const ev=document.getElementById('rt-trig').value==='事件触发';
@@ -8787,6 +9345,8 @@ function rtTrigChange(){
   /* 事件触发的结果可以只落看板，执行方式转选填 */
   document.getElementById('rt-mode-req').classList.toggle('hidden',ev);
   document.getElementById('rt-mode-opt').classList.toggle('hidden',!ev);
+  document.getElementById('rt-out-box').classList.toggle('hidden',!ev);
+  rtEventDescOnly();
 }
 function rtSpanChange(){
   const end=document.querySelector('input[name="rt-span"]:checked').value==='截止';
@@ -8877,10 +9437,13 @@ function openRaTask(){
   document.querySelectorAll('.rt-chan').forEach(c=>c.checked=false);
   document.getElementById('rt-evcat').value='任务事件';
   document.querySelector('input[name="rt-tstate"][value="完成"]').checked=true;
+  document.querySelector('input[name="rt-tscope"][value="main"]').checked=true;
+  rtCond={};
   document.querySelectorAll('.rt-out').forEach(c=>c.checked=false);
   document.getElementById('rt-agent').innerHTML='<option value="">选择可管理的智能体</option>'+agentOpts().map(a=>`<option>${a.name}</option>`).join('');
   rtFillEvents();rtEvCatChange();rtTrigChange();rtSpanChange();rtModeChange();rtKindChange();
   document.getElementById('modal-ratask').classList.remove('hidden');
+  document.querySelector('#modal-ratask .overflow-y-auto').scrollTop=0;
 }
 function closeRaTask(){document.getElementById('modal-ratask').classList.add('hidden')}
 function confirmRaTask(){
@@ -9409,6 +9972,7 @@ function renderWfAgentCards(){
       <label class="flex items-center gap-1.5"><input type="checkbox" class="accent-violet-600" ${a.doc?'checked':''} ${a.off?'disabled':''} onclick="toast('文档生成（示意）')">文档生成</label>
     </div>
     <div class="flex gap-2 mt-3 justify-end items-center">
+      <button class="text-gray-300 hover:text-violet-600 text-sm" title="使用数据" onclick="openAgentStat('${a.id}')">📊</button>
       <button class="text-gray-300 hover:text-violet-600 text-sm" title="运行记录" onclick="toast('运行记录（示意）')">◴</button>
       ${copyAgentBtn(a.id,true)}
       ${delAgentBtn(a.id,true)}
@@ -9440,6 +10004,7 @@ function renderAgents(){
       <div>知识库: <span class="text-violet-500">${a.kb}</span></div>
     </div>
     <div class="flex gap-2 mt-3 justify-end items-center">
+      <button class="text-gray-300 hover:text-violet-600 text-sm" title="使用数据" onclick="openAgentStat('${a.id}')">📊</button>
       <button class="text-gray-300 hover:text-violet-600 text-sm" title="运行记录" onclick="toast('运行记录（示意）')">◴</button>
       ${copyAgentBtn(a.id,false)}
       ${a.hot?`<span class="text-gray-200 cursor-not-allowed" title="平台内置智能体，不可删除">${ICON_TRASH}</span>`:delAgentBtn(a.id,false)}
@@ -9449,6 +10014,89 @@ function renderAgents(){
       <button class="btn-o !py-1 !px-3 text-[11px]" onclick="toast('分享（示意）')">分享</button>
     </div>
   </div>`).join('');
+}
+
+/* ================= 智能体使用数据 =================
+   平台未留存逐日明细，按智能体 ID 生成稳定日序列；有 trace 记录的用其真实单会话消耗做 tokens 基线。 */
+let asAid=null;
+const asFmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function asSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function asRnd(seed){let x=seed||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function asAgentName(aid){
+  return (agents.find(a=>a.id===aid)||wfAgents.find(a=>a.id===aid)||{}).name||aid;
+}
+function asBase(aid){
+  const rows=CHATLOGS.filter(r=>r.aid===aid);
+  if(rows.length){
+    const sids=new Set(rows.map(r=>r.sid)).size;
+    const t=rows.reduce((a,r)=>{const s=clStat(r);return{i:a.i+s.in,o:a.o+s.out}},{i:0,o:0});
+    return {in:Math.round(t.i/sids),out:Math.round(t.o/sids)};
+  }
+  const r=asRnd(asSeed(aid));
+  return {in:4000+Math.round(r()*18000),out:600+Math.round(r()*2200)};
+}
+function asSeries(aid,from,to){
+  const d0=new Date(from+'T00:00:00'),d1=new Date(to+'T00:00:00');
+  const days=Math.min(400,Math.round((d1-d0)/864e5)+1);
+  const base=asBase(aid),rnd=asRnd(asSeed(aid)),pool=1+Math.round(rnd()*5),out=[];
+  for(let k=0;k<days;k++){
+    const d=new Date(d0.getTime()+k*864e5),wk=d.getDay();
+    if(wk===0||wk===6?rnd()<0.75:rnd()<0.25){out.push({d:asFmt(d),sess:0,msg:0,user:0,users:[],in:0,out:0});continue}
+    const sess=1+Math.round(rnd()*2),msg=sess+Math.round(rnd()*sess*2);
+    const cnt=Math.min(pool,Math.max(1,Math.round(sess*(0.4+rnd()*0.8)))),us=[];
+    while(us.length<cnt){const p=Math.floor(rnd()*pool);if(!us.includes(p))us.push(p)}
+    const f=0.7+rnd()*0.6;
+    out.push({d:asFmt(d),sess,msg,user:us.length,users:us,in:Math.round(base.in*sess*f),out:Math.round(base.out*sess*f)});
+  }
+  return out;
+}
+/* 趋势折线：等距取点，纵轴按区间峰值归一，悬停圆点看当日数值 */
+function asChart(rows,key,color){
+  const W=1000,H=180,PL=48,PR=16,PT=14,PB=26,n=rows.length;
+  const max=Math.max(1,...rows.map(r=>r[key]));
+  const x=i=>PL+(n<2?0:i*(W-PL-PR)/(n-1)),y=v=>PT+(1-v/max)*(H-PT-PB);
+  const pts=rows.map((r,i)=>`${x(i).toFixed(1)},${y(r[key]).toFixed(1)}`).join(' ');
+  const grid=[0,0.5,1].map(f=>{const yy=(PT+f*(H-PT-PB)).toFixed(1);
+    return `<line x1="${PL}" y1="${yy}" x2="${W-PR}" y2="${yy}" stroke="#eef0f4"/><text x="${PL-8}" y="${(+yy+3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#9ca3af">${clNum(Math.round(max*(1-f)))}</text>`}).join('');
+  const step=Math.max(1,Math.ceil(n/9));
+  const xlab=rows.map((r,i)=>i%step?'':`<text x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="9.5" fill="#9ca3af">${r.d.slice(5)}</text>`).join('');
+  const dots=rows.map((r,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(r[key]).toFixed(1)}" r="2.6" fill="#fff" stroke="${color}" stroke-width="1.6"><title>${r.d}　${clNum(r[key])}</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="w-full" style="height:180px">${grid}<polygon points="${PL},${y(0).toFixed(1)} ${pts} ${x(n-1).toFixed(1)},${y(0).toFixed(1)}" fill="${color}" opacity=".08"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/>${dots}${xlab}</svg>`;
+}
+function openAgentStat(aid){
+  asAid=aid;
+  $c('as-title').textContent=asAgentName(aid)+'使用数据';
+  $c('as-from').value='2026-11-16';$c('as-to').value='2026-12-16';
+  $c('view-agentstat').classList.remove('hidden');
+  renderAgentStat();emitPage();
+}
+function closeAgentStat(){asAid=null;$c('view-agentstat').classList.add('hidden');emitPage()}
+function asRange(){renderAgentStat()}
+function renderAgentStat(){
+  if(!asAid)return;
+  const box=$c('as-body'),from=$c('as-from').value,to=$c('as-to').value;
+  if(!from||!to||from>to){$c('as-err').textContent='开始日期需早于结束日期';box.innerHTML='';return}
+  $c('as-err').textContent='';
+  const s=asSeries(asAid,from,to);
+  const sess=s.reduce((n,x)=>n+x.sess,0),msg=s.reduce((n,x)=>n+x.msg,0);
+  const users=new Set();s.forEach(x=>x.users.forEach(u=>users.add(u)));
+  const tin=s.reduce((n,x)=>n+x.in,0),tout=s.reduce((n,x)=>n+x.out,0);
+  const card=(t,v,sub)=>`<div class="card p-3.5"><div class="text-[11px] text-gray-400">${t}</div><div class="text-[20px] font-bold mt-1 leading-none">${v}</div><div class="text-[10.5px] text-gray-400 mt-1.5">${sub}</div></div>`;
+  const avg=v=>sess?clNum(Math.round(v/sess)):'--';
+  const avgAmt=sess?'¥ '+clYuan(clAmt(tin,tout)/sess):'--';
+  box.innerHTML=`
+    <div class="grid grid-cols-3 gap-3 mb-3">
+      ${card('使用用户数',clNum(users.size),'区间内有过调用的去重用户')}
+      ${card('消息数（一问一答）',clNum(msg),'含定时与事件触发产生的消息')}
+      ${card('会话数',clNum(sess),'同一会话 ID 下的多轮计 1 次')}
+    </div>
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      ${card('平均每次会话输入 tokens',avg(tin),`合计输入 ${clNum(tin)}`)}
+      ${card('平均每次会话输出 tokens',avg(tout),`合计输出 ${clNum(tout)}`)}
+      ${card('平均每次会话消耗费用',avgAmt,`合计 ¥ ${clYuan(clAmt(tin,tout))} · 输入 ${CL_PRICE.in} / 输出 ${CL_PRICE.out} 元每百万 tokens`)}
+    </div>
+    <div class="card p-4 mb-3"><div class="text-[12.5px] font-semibold mb-2">消息趋势图</div>${asChart(s,'msg','#7033ff')}</div>
+    <div class="card p-4"><div class="text-[12.5px] font-semibold mb-2">使用用户趋势图</div>${asChart(s,'user','#0ea5a4')}</div>`;
 }
 
 /* ================= 工作流配置画布 =================
@@ -9477,6 +10125,7 @@ const WF_MENU=[
 ];
 /* 节点实例：in=输入参数[参数名,类型,引用来源]，out=输出参数[参数名,类型]
    cats=问题分类的分类清单，mode=分类方式（llm 模型判断 / code 代码处理）
+   代码处理下的解析失败兜底：fbName=兜底分支名，从兜底端口出的连线记为 [上游id,下游id,'fb']
    大模型 / Agent 节点：fmt=输出格式（text 文本 / json JSON解析），jout=JSON解析下自定义的输出参数名清单
    直接回复节点：rmode=回复方式（prev 上一个节点直接输出 / none 结束不做任何处理 / fixed 输出固定内容），rtext=固定内容 */
 let wfNodes=[], wfEdges=[], wfSel=null, wfZoom=.81, wfSeq=0;
@@ -9493,9 +10142,9 @@ function wfDefault(){
      in:[['user_content','text','开始.user_content'],['date_output','text','工具.date_output']],
      out:[['agent_output','text']],
      jout:['customer_name','intent','budget','is_ka']},
-    {id:'n_cls',t:'cls',x:470,y:420,w:190,mode:'llm',
+    {id:'n_cls',t:'cls',x:470,y:420,w:190,mode:'code',
      in:[['user_content','text','开始.user_content'],['user_images','array','开始.user_images'],['user_videos','array','开始.user_videos'],['user_files','array','开始.user_files']],
-     cats:[{name:'分类1',desc:'',kw:''}],ctx:true,rounds:3,hint:''},
+     cats:[{name:'分类1',desc:'',kw:''},{name:'分类2',desc:'',kw:''}],ctx:true,rounds:3,hint:'',fbName:'未匹配成功'},
     {id:'n_rep1',t:'reply',x:870,y:290,w:170,rmode:'prev',rtext:''},
     {id:'n_rep2',t:'reply',x:730,y:440,w:170,rmode:'fixed',rtext:'已收到，正在为你处理。'}
   ];
@@ -9563,6 +10212,10 @@ function wfSyncCard(n){
 /* 节点校验：返回错误文案，无错返回空。节点头部据此显示红色 ⓘ */
 function wfNodeErr(n){
   if(n.t==='reply'&&(n.rmode||'prev')==='fixed'&&!(n.rtext||'').trim())return '请输入固定回复内容';
+  if(n.t==='cls'&&n.mode==='code'){
+    if(!(n.fbName||'').trim())return '请填写解析失败兜底的分支名称';
+    if(!wfFbEdges(n.id).length)return '兜底分支未连接下游节点';
+  }
   if((n.t==='llm'||n.t==='agent')&&n.fmt==='json'){
     if(!wfOutputs(n).length)return '请配置输出参数';
     if(wfDupOut(n).size)return '输出参数名不可重复';
@@ -9603,6 +10256,10 @@ function wfNodeBody(n){
           <span class="truncate flex-1" title="${attrEsc(c.name)}">${c.name}</span>
         </div>`).join('')}
       </div>
+      ${code?`<div class="wf-fb" title="关键词全部未命中时走这条分支，从右侧端口连到下游节点">
+        <span>⚠</span><span class="truncate flex-1">${htmlEsc(n.fbName||'未匹配成功')}</span>
+        <div class="wf-port wf-port-fb" onmousedown="wfLinkStart(event,'${n.id}','fb')" title="兜底分支：拖到下游节点的输入端口可连线"></div>
+      </div>`:''}
       <div class="text-[10px] mt-1.5 ${code?'text-emerald-600':'text-violet-600'}">分类方式：${code?'代码处理':'模型判断'}</div>`;
   }
   if(n.t==='reply'){
@@ -9620,20 +10277,32 @@ function wfNodeBody(n){
 function wfDrawEdges(){
   const svg=document.getElementById('wf-edges');
   const z=wfZoom;
-  const seg=(a,b)=>{
+  const seg=(a,b,port)=>{
     const ea=document.getElementById(a),eb=document.getElementById(b);
     if(!ea||!eb)return '';
     const na=wfNode(a),nb=wfNode(b);
-    const x1=(na.x+na.w)*z, y1=(na.y+ea.offsetHeight/2)*z;
-    const x2=nb.x*z,        y2=(nb.y+eb.offsetHeight/2)*z;
+    const p=wfPortAt(a,port);
+    const x1=(na.x+p.x)*z, y1=(na.y+p.y)*z;
+    const x2=nb.x*z,       y2=(nb.y+eb.offsetHeight/2)*z;
     const dx=Math.max(40,Math.abs(x2-x1)*.5);
     const d=`M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
-    return `<g class="wf-edge-g"><path class="wf-edge-hit" d="${d}" onclick="wfDelEdge('${a}','${b}')"><title>点击删除连线</title></path><path class="wf-edge" d="${d}"/></g>`;
+    const cls=port==='fb'?'wf-edge wf-edge-fb':'wf-edge';
+    const tip=port==='fb'?'兜底分支连线，点击删除':'点击删除连线';
+    return `<g class="wf-edge-g"><path class="wf-edge-hit" d="${d}" onclick="wfDelEdge('${a}','${b}','${port||''}')"><title>${tip}</title></path><path class="${cls}" d="${d}"/></g>`;
   };
-  svg.innerHTML=wfEdges.map(e=>seg(e[0],e[1])).join('');
+  svg.innerHTML=wfEdges.map(e=>seg(e[0],e[1],e[2])).join('');
 }
-function wfDelEdge(a,b){
-  wfEdges=wfEdges.filter(e=>!(e[0]===a&&e[1]===b));
+/* 输出端口相对节点左上角的坐标（未缩放）：默认端口在卡片竖向中点，兜底端口贴在兜底分支行上。
+   .wf-fb 的 offsetParent 是 .wf-node（中间的 .wf-nbody 是静态定位），所以 offsetTop/Left 可直接用 */
+function wfPortAt(id,port){
+  const el=document.getElementById(id);
+  if(!el)return {x:0,y:0};
+  const fb=port==='fb'?el.querySelector('.wf-fb'):null;
+  if(!fb)return {x:el.offsetWidth,y:el.offsetHeight/2};
+  return {x:fb.offsetLeft+fb.offsetWidth+12.5,y:fb.offsetTop+fb.offsetHeight/2};
+}
+function wfDelEdge(a,b,port){
+  wfEdges=wfEdges.filter(e=>!(e[0]===a&&e[1]===b&&(e[2]||'')===(port||'')));
   wfDrawEdges();toast('已删除连线');
 }
 function wfSetZoom(v){
@@ -9683,26 +10352,28 @@ document.addEventListener('mouseup',()=>{
 
 /* ---- 连线交互：输出端口按下 → 输入端口松开 ---- */
 let wfLink=null;
-function wfLinkStart(e,id){
+function wfLinkStart(e,id,port){
   e.stopPropagation();e.preventDefault();
-  wfLink={from:id};
+  wfLink={from:id,port:port||''};
   const svg=document.getElementById('wf-edges');
-  svg.insertAdjacentHTML('beforeend','<path id="wf-tmp" class="wf-edge" stroke-dasharray="4 3" stroke="#7033ff"/>');
+  const color=port==='fb'?'#ef4444':'#7033ff';
+  svg.insertAdjacentHTML('beforeend',`<path id="wf-tmp" class="wf-edge" stroke-dasharray="4 3" stroke="${color}"/>`);
 }
 function wfLinkDraw(x,y){
   const n=wfNode(wfLink.from),el=document.getElementById(wfLink.from);
   if(!el)return;
-  const x1=(n.x+n.w)*wfZoom,y1=(n.y+el.offsetHeight/2)*wfZoom;
+  const p=wfPortAt(wfLink.from,wfLink.port);
+  const x1=(n.x+p.x)*wfZoom,y1=(n.y+p.y)*wfZoom;
   const dx=Math.max(40,Math.abs(x-x1)*.5);
   document.getElementById('wf-tmp')?.setAttribute('d',`M ${x1} ${y1} C ${x1+dx} ${y1}, ${x-dx} ${y}, ${x} ${y}`);
 }
 function wfLinkEnd(e,id){
   if(!wfLink)return;
   e.stopPropagation();
-  const from=wfLink.from;
-  if(from!==id&&!wfEdges.some(x=>x[0]===from&&x[1]===id)){
-    wfEdges.push([from,id]);
-    toast(`已连线：${wfTypeName(wfNode(from))} → ${wfTypeName(wfNode(id))}`);
+  const from=wfLink.from,port=wfLink.port;
+  if(from!==id&&!wfEdges.some(x=>x[0]===from&&x[1]===id&&(x[2]||'')===port)){
+    wfEdges.push(port?[from,id,port]:[from,id]);
+    toast(`已连线：${wfTypeName(wfNode(from))}${port==='fb'?' · 兜底分支':''} → ${wfTypeName(wfNode(id))}`);
   }
   wfLinkCancel();wfRender();
 }
@@ -9726,7 +10397,7 @@ function wfAdd(t){
   document.getElementById('wf-menu').classList.add('hidden');
   const id='n_'+t+'_'+(++wfSeq);
   const n={id,t,x:300+((wfSeq*40)%200),y:120+((wfSeq*70)%320),w:t==='cls'?190:180,in:[],out:[]};
-  if(t==='cls'){n.mode='llm';n.cats=[{name:'分类1',desc:'',kw:''}];n.ctx=true;n.rounds=3;n.hint=''}
+  if(t==='cls'){n.mode='llm';n.cats=[{name:'分类1',desc:'',kw:''}];n.ctx=true;n.rounds=3;n.hint='';n.fbName='未匹配成功'}
   if(t==='llm'){n.model='glm-5.2';n.think=modelThink(n.model).def;n.prompt='';n.fmt='text';n.out=[['llm_output','text']];n.jout=[];n.w=215}
   if(t==='agent'){n.fmt='text';n.out=[['agent_output','text']];n.jout=[];n.w=200}
   if(t==='reply'){n.rmode='prev';n.rtext='';n.w=170}
@@ -9762,7 +10433,8 @@ function wfPick(id,e){
 }
 
 /* ---- 节点输出参数：下游节点的可引用清单 ----
-   问题分类节点不自定义输出，两种分类方式都固定输出 question_category_output（值为命中的分类名）。
+   问题分类节点不自定义输出，两种分类方式都固定输出 question_category_output（值为命中的分类名；
+   代码处理下走兜底分支时值为 __unmatched__）。
    大模型 / Agent 节点按输出格式决定：文本为单个 xx_output，JSON 为用户自定义的参数清单。 */
 function wfOutputs(n){
   if(n.t==='cls')return [['question_category_output','text']];
@@ -9904,7 +10576,21 @@ function wfPanelCls(n){
       </div>
       <button class="w-full mt-2 border border-dashed border-gray-200 rounded-xl py-2 text-[12px] text-violet-600 hover:bg-violet-50" onclick="wfAddCat('${n.id}')">＋ 添加分类</button>
     </div>
-    ${code?'':`
+    ${code?`
+    <div>
+      <div class="text-[12.5px] font-semibold mb-1.5"><span class="text-red-500">*</span>解析失败兜底</div>
+      <div class="border border-red-100 rounded-xl p-2.5 bg-red-50/40">
+        <div class="text-[11.5px] text-gray-500 mb-1.5">分支名称</div>
+        <input class="wf-pin ${(n.fbName||'').trim()?'':'wf-err'}" maxlength="20" value="${attrEsc(n.fbName||'')}" placeholder="未匹配成功" oninput="wfSetFbName('${n.id}',this.value)">
+        <div class="text-[11.5px] text-gray-500 mt-2 mb-1">处理策略</div>
+        <div class="text-[12px] text-gray-700 bg-white border border-gray-100 rounded-lg px-2 py-1.5">走兜底分支到下游节点</div>
+        <div class="text-[10.5px] text-gray-400 mt-1.5 leading-relaxed">
+          关键词全部未命中时走该分支，输出 question_category_output = <span class="wf-outvar">__unmatched__</span>。
+          ${wfFbEdges(n.id).length?`已连到 <span class="text-gray-600">${wfFbEdges(n.id).map(e=>wfTypeName(wfNode(e[1]))).join('、')}</span>。`
+            :'在画布上从该分支右侧端口拉线到下游节点。'}
+        </div>
+      </div>
+    </div>`:`
     <div>
       <div class="flex items-center justify-between mb-2">
         <span class="text-[12.5px] font-semibold">上下文配置</span>
@@ -9921,12 +10607,30 @@ function wfPanelCls(n){
       <textarea class="wf-pin h-16" placeholder="请输入执行节点提示" oninput="wfSet('${n.id}','hint',this.value)">${n.hint||''}</textarea>
     </div>`}`;
 }
+/* 本节点兜底端口已连出的边 */
+function wfFbEdges(id){return wfEdges.filter(e=>e[0]===id&&e[2]==='fb')}
 function wfSetMode(id,m){
   const n=wfNode(id);
   if(n.mode===m)return;
   n.mode=m;
+  if(m==='code'){
+    if(!n.fbName)n.fbName='未匹配成功';
+    wfRender();
+    toast('已切为代码处理，按关键词规则判定走向；请配置解析失败兜底分支');
+    return;
+  }
+  /* 模型判断没有关键词解析，兜底分支与它的连线一并撤掉 */
+  const had=wfFbEdges(id).length;
+  wfEdges=wfEdges.filter(e=>!(e[0]===id&&e[2]==='fb'));
   wfRender();
-  toast(m==='code'?'已切为代码处理，按关键词规则判定走向':'已切为模型判断，由模型判定走向');
+  toast(had?'已切为模型判断，由模型判定走向；兜底分支连线已移除':'已切为模型判断，由模型判定走向');
+}
+function wfSetFbName(id,v){
+  const n=wfNode(id);
+  n.fbName=v;
+  wfSyncCard(n);
+  const el=document.querySelector('#wf-panel input[placeholder="未匹配成功"]');
+  if(el)el.classList.toggle('wf-err',!v.trim());
 }
 function wfSetCat(id,i,k,v){
   const n=wfNode(id);n.cats[i][k]=v;
@@ -11059,12 +11763,96 @@ function wbChatEl(){
     host.insertAdjacentHTML('beforeend',`<div id="${id}" class="flex-1 overflow-y-auto px-6 py-4">
       <div class="flex gap-3 mb-4"><div class="w-8 h-8 shrink-0">${agentAvatarSvg(currentAgent,32)}</div>
         <div><div class="text-[11px] text-gray-400 mb-1" title="${currentAgent}">${agentNick(currentAgent)} 13:38</div>
-        <div class="bg-gray-50 rounded-xl rounded-tl-none px-4 py-3 text-[13px] text-gray-700 max-w-lg">${wbHello(currentAgent)}</div></div>
+        <div class="bg-gray-50 rounded-xl rounded-tl-none px-4 py-3 text-[13px] text-gray-700 max-w-lg">${wbHello(currentAgent)}</div>${csOps()}</div>
       </div></div>`);
     pane=document.getElementById(id);
   }
   return pane;
 }
+/* ================= 会话分享 =================
+   消息没有独立数据模型，分享清单直接从会话面板的 DOM 里扫，摘要取纯文本前 60 字。 */
+const ICON_SHARE='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.6V2.9M5.4 5.3 8 2.6l2.6 2.7"/><path d="M3.4 9.2v3.1a1.2 1.2 0 0 0 1.2 1.2h6.8a1.2 1.2 0 0 0 1.2-1.2V9.2"/></svg>';
+const csOps=()=>`<div class="flex items-center gap-2 mt-1.5"><button class="text-gray-300 hover:text-violet-600" title="分享这段会话" onclick="openChatShare(this)">${ICON_SHARE}</button></div>`;
+let csPick=[],csUsr=[],csPickDept=[],csOpenDept=['d-mkt-ka'];
+/* 扫当前会话面板的消息：返回 {i, who, text}，i 为面板内的子节点下标 */
+function csScan(){
+  const pane=wbChatEl(),out=[];
+  [...pane.children].forEach((el,i)=>{
+    const mine=el.classList.contains('flex-row-reverse');
+    /* 头像也带 bg-violet-600，按圆角气泡的专有类命中，避免把头像里的姓氏当成正文 */
+    const bubble=el.querySelector('.rounded-tr-none, .rounded-tl-none');
+    if(!bubble)return;
+    const txt=(bubble.innerText||'').replace(/\s+/g,' ').trim();
+    if(!txt)return;
+    out.push({i,who:mine?'我':agentNick(currentAgent),text:txt});
+  });
+  return out;
+}
+function openChatShare(btn){
+  const pane=wbChatEl(),row=btn.closest('.flex.gap-3');
+  const idx=[...pane.children].indexOf(row);
+  const msgs=csScan();
+  /* 默认勾中被点的这条，以及它上面那条提问，分享出去才有问答上下文 */
+  const hit=msgs.findIndex(m=>m.i===idx);
+  csPick=hit<0?msgs.map(m=>m.i):[msgs[hit].i,...(hit>0?[msgs[hit-1].i]:[])];
+  csUsr=[];csPickDept=[];csOpenDept=['d-mkt-ka'];
+  document.getElementById('cs-kw').value='';
+  document.getElementById('cs-note').value='';
+  document.getElementById('cs-err').textContent='';
+  document.getElementById('modal-chatshare').classList.remove('hidden');
+  renderCsMsgs();renderCsUsers();
+}
+function closeChatShare(){document.getElementById('modal-chatshare').classList.add('hidden')}
+function renderCsMsgs(){
+  const msgs=csScan(),box=document.getElementById('cs-msgs');
+  document.getElementById('cs-pick-cnt').textContent=`已选 ${csPick.length} / ${msgs.length} 条`;
+  box.innerHTML=msgs.length?msgs.map(m=>`
+    <label class="flex items-start gap-2 px-3 py-2 text-[12px] cursor-pointer hover:bg-violet-50/50">
+      <input type="checkbox" class="accent-violet-600 mt-0.5" ${csPick.includes(m.i)?'checked':''} onchange="csToggleMsg(${m.i},this.checked)">
+      <span class="tag ${m.who==='我'?'bg-violet-100 text-violet-700':'bg-gray-100 text-gray-500'} shrink-0">${taskEsc(m.who)}</span>
+      <span class="text-gray-600 leading-relaxed">${taskEsc(m.text.slice(0,60))}${m.text.length>60?'…':''}</span>
+    </label>`).join(''):'<div class="px-3 py-2.5 text-[11.5px] text-gray-300">当前会话暂无可分享的消息</div>';
+}
+function csToggleMsg(i,on){
+  csPick=on?[...new Set([...csPick,i])]:csPick.filter(x=>x!==i);
+  document.getElementById('cs-err').textContent='';
+  renderCsMsgs();
+}
+function csPickAll(on){
+  csPick=on?csScan().map(m=>m.i):[];
+  document.getElementById('cs-err').textContent='';
+  renderCsMsgs();
+}
+/* 接收人没有「已授权」概念，grants 恒为空，勾选状态全落在 pick / pickDept */
+function renderCsUsers(){
+  document.getElementById('cs-users').innerHTML=orgPickerHTML('cs',{grants:[],pick:csUsr,pickDept:csPickDept,open:csOpenDept});
+}
+function csToggleDept(id){
+  csOpenDept=csOpenDept.includes(id)?csOpenDept.filter(x=>x!==id):[...csOpenDept,id];
+  renderCsUsers();
+}
+function csToggleDeptPick(id,on){
+  csPickDept=on?[...new Set([...csPickDept,id])]:csPickDept.filter(x=>x!==id);
+  document.getElementById('cs-err').textContent='';
+  renderCsUsers();
+}
+function csTogglePick(n,on){
+  csUsr=on?[...new Set([...csUsr,n])]:csUsr.filter(x=>x!==n);
+  document.getElementById('cs-err').textContent='';
+}
+function csNames(){
+  return [...new Set([...csPickDept.flatMap(id=>fsSubMembers(id)),...csUsr])];
+}
+function sendChatShare(){
+  const err=document.getElementById('cs-err');
+  if(!csPick.length){err.textContent='请至少选择一条要分享的消息';return}
+  const to=csNames();
+  if(!to.length){err.textContent='请至少选择一个部门或人员';return}
+  const n=csPick.length;
+  closeChatShare();
+  toast(`已分享 ${n} 条消息给 ${to.length} 人（示意）：${to.slice(0,3).join('、')}${to.length>3?' 等':''}`);
+}
+
 function wbShowSession(){
   const host=document.getElementById('wb-chat'),cur=wbChatEl();
   [...host.children].forEach(p=>p.classList.toggle('hidden',p!==cur));
@@ -11485,6 +12273,7 @@ function wbSend(){
       ?`已基于「${curProject.customer}」项目上下文完成「${v}」初稿：<br>· 引用 Project Summary 3 处、公司知识仓库 2 篇（可溯源）<br>· 相关行动项已拆解为待办，<b>待你确认后</b>同步飞书待办<br>· 文档已保存至项目空间，可在「我的空间-生成的文档」查看`
       :`收到，「${v}」正在处理。提示：从「我的空间-项目空间」进入具体项目后，我可以携带项目上下文直接产出。`;
     bubble.innerHTML=reply;
+    bubble.insertAdjacentHTML('afterend',csOps());
     chat.scrollTop=chat.scrollHeight;
   },1400);
 }
@@ -11926,6 +12715,13 @@ function subAutoRollup(t,p){
     const ss=node.subs||[];
     if(!ss.length||!ss.every(x=>x.done)||node.done)break;
     if(taskAuto(t,node)){node.awaitAgent=true;break}
+    /* 自己的关闭必填项没填完就不自动办结，挂起等处理人补填 */
+    const nodeMiss=taskCloseMissing(t,node);
+    if(nodeMiss.length){
+      node.pendingCloseReq=true;
+      t.timeline.push([nowStamp(),`#${subKeyOf(t,parts.join('-'))}「${node.n}」全部 ${ss.length} 个子任务已完成，待补填关闭必填项（${nodeMiss.join('、')}）后才能关闭`]);
+      break;
+    }
     node.done=true;node.doneAt=nowStamp();
     const key=subKeyOf(t,parts.join('-'));
     t.timeline.push([node.doneAt,`#${key}「${node.n}」全部 ${ss.length} 个子任务已完成，自动办结`]);
@@ -11943,14 +12739,21 @@ function wbFinishSub(t,p,by){
   /* 该子任务自己还有未完成的子任务时，只提示、不阻断（原型口径：以处理人确认为准） */
   const rolled=subAutoRollup(t,p);
   const st=wbSubStat(t);
-  let autoDone=false;
+  let autoDone=false,mainMiss=[];
   if(st.d===st.n&&!t.done&&taskAuto(t))t.awaitAgent=true;
   if(st.d===st.n&&!t.done&&!taskAuto(t)){
-    t.done=true;t.doneAt=nowStamp();autoDone=true;
-    t.timeline.push([t.doneAt,`全部 ${st.n} 个子任务已完成，主任务自动完成（完成时间取最后一个子任务 #${sn}）`]);
+    mainMiss=taskCloseMissing(t);
+    if(mainMiss.length){
+      t.pendingCloseReq=true;
+      t.timeline.push([nowStamp(),`全部 ${st.n} 个子任务已完成，主任务待补填关闭必填项（${mainMiss.join('、')}）后才能关闭`]);
+    }else{
+      t.done=true;t.doneAt=nowStamp();autoDone=true;
+      t.timeline.push([t.doneAt,`全部 ${st.n} 个子任务已完成，主任务自动完成（完成时间取最后一个子任务 #${sn}）`]);
+    }
   }
   renderWbTasks();tdRefresh();
   toast(autoDone?`子任务 #${sn} 已完成（${by}）· 主任务「${t.title}」已自动完成`
+    :mainMiss.length?`子任务 #${sn} 已完成（${by}）· 主任务待补填：${mainMiss.join('、')}`
     :rolled.length?`子任务 #${sn} 已完成（${by}）· 上级 #${rolled[rolled.length-1]} 已自动办结`
     :`子任务 #${sn} 已完成（${by}）· 主任务进度 ${st.d}/${st.n}`);
   return autoDone;
@@ -11960,6 +12763,8 @@ function wbToggleSubDone(tid,p){
   if(!subIsMine(s)){toast(`该子任务由 ${s.h} 处理，你只能处理归属自己的子任务`);return}
   if(s.done){toast(`子任务 #${subKeyOf(t,p)} 已办结，办结为终态不可撤回`);return}
   if(taskAuto(t,s)){openTaskHandle(tid,p);return}
+  const miss=taskCloseMissing(t,s);
+  if(miss.length){toast(`该任务类型要求先完成：${miss.join('、')}`);openTaskHandle(tid,p);return}
   const sn=subKeyOf(t,p);
   t.timeline.push([nowStamp(),`${ME} 完成子任务 #${sn}「${s.n}」`]);
   wbFinishSub(t,p,`${ME} 处理`);
@@ -12171,11 +12976,11 @@ function openTaskCenter(){
   document.getElementById('task-center').classList.remove('hidden');
   const list=tcListData();
   if(!tcSel||!list.some(e=>e.key===tcSel))tcSel=list.length?list[0].key:null;
-  renderTcList();renderTcDetail();renderTcChat();
+  renderTcList();renderTcDetail();
 }
 function closeTaskCenter(){document.getElementById('task-center').classList.add('hidden')}
 function setTcFilter(f){tcFilter=f;const list=tcListData();tcSel=list.length?list[0].key:null;renderTcList();renderTcDetail()}
-function tcSelect(k){tcSel=String(k);renderTcList();renderTcDetail();renderTcChat()}
+function tcSelect(k){tcSel=String(k);renderTcList();renderTcDetail();}
 function setTcRange(k,v){
   tcRange={...tcRange,[k]:v};
   const list=tcListData();if(!list.some(e=>e.key===tcSel))tcSel=list.length?list[0].key:null;
@@ -12206,7 +13011,7 @@ function renderTcList(){
     </div>`;
   }).join('')||'<div class="text-center text-gray-400 text-xs py-10">没有符合条件的任务</div>';
 }
-/* ===== 任务中心右侧：智能体伙伴浮窗（基于左侧选中任务，可切换智能体） ===== */
+/* ===== 任务中心右侧：智能体伙伴会话栏（基于左侧选中任务，可切换智能体） ===== */
 let tcChatOpen=true,tcChatAgent=null;
 const tcChatLog={};   /* key: 任务条目 key + '@' + 智能体，各自独立消息流 */
 function toggleTcChat(){
@@ -12290,7 +13095,7 @@ function tcChatSend(){
     renderTcChat();
   },900);
 }
-/* 在浮窗里把任务交给当前选中的智能体执行，复用工作台派出逻辑 */
+/* 在会话栏里把任务交给当前选中的智能体执行，复用工作台派出逻辑 */
 function tcChatAssign(){
   const e=tcFindEntry(tcSel);if(!e)return;
   if(e.done){toast('该任务已办结，无需派出');return}
@@ -12336,9 +13141,7 @@ function tcNodeRow(t,p,i){
       <span class="absolute -left-[20px] top-0 w-[18px] h-[18px] rounded-full text-[9.5px] font-bold flex items-center justify-center ${s.done?'bg-emerald-400 text-white':'bg-white border-2 border-violet-400 text-violet-600'}">${s.done?'✓':i+1}</span>
       <div class="flex items-center gap-2 flex-wrap"><span class="text-[10px] text-gray-300">${subKeyOf(t,p)}</span><span class="text-[12.5px] font-semibold ${s.done?'text-gray-400 line-through':''}">${s.n}</span><span class="tag ${s.done?'bg-emerald-100 text-emerald-700':'bg-violet-100 text-violet-700'} !text-[10px]">${s.done?'已完成':'进行中'}</span>${kids.length?`<span class="text-[10px] text-gray-400">子任务 ${kids.filter(x=>x.done).length}/${kids.length}</span>`:''}${subIsMine(s)&&!s.done?'<span class="tag bg-amber-100 text-amber-600 !text-[10px]">待我处理</span>':''}</div>
       <div class="text-[11px] text-gray-400 mt-0.5">处理人：${s.h}${s.agent?` · ⚙️ ${s.agent} ${s.done?'执行完成':'执行中'}`:''}${s.done&&s.doneAt?` · 完成于 ${s.doneAt}`:''}${s.note?` · ${taskEsc(s.note)}`:''}</div>
-      ${actable?`<div class="flex gap-2 mt-1.5 flex-wrap">${s.done
-        ?`<button class="text-[11px] text-gray-400 hover:text-violet-600" onclick="tcOpenTask(${t.id},'${p}')">详情 ›</button>`
-        :`<button class="btn-p !py-0.5 !px-2.5 text-[11px]" onclick="openTaskHandle(${t.id},'${p}')">处理</button><button class="btn-o !py-0.5 !px-2.5 text-[11px]" onclick="ptTransferSub(${t.id},'${p}')">转交</button><button class="text-[11px] text-gray-400 hover:text-violet-600" title="在该子任务详情里可为它添加自己的子任务" onclick="tcOpenTask(${t.id},'${p}')">详情 ›</button>`}</div>`
+      ${actable?`<button class="text-[11px] text-violet-600 hover:underline mt-1.5" onclick="tcOpenTask(${t.id},'${p}')">详情 ›</button>`
         :`<div class="text-[10.5px] text-gray-300 mt-1">由 ${s.h} 处理</div>`}
     </div>
   </div>`;
@@ -12346,25 +13149,29 @@ function tcNodeRow(t,p,i){
 function renderTcDetail(){
   const el=document.getElementById('tc-detail');
   const e=tcFindEntry(tcSel);
+  if(el.dataset.taskKey!==(e?.key||'')){
+    el.dataset.taskKey=e?.key||'';
+    el.scrollTop=0;
+  }
+  if(!document.getElementById('task-center').classList.contains('hidden'))renderTcChat();
   if(!e){el.innerHTML='<div class="text-center text-gray-300 text-sm mt-20">选择左侧任务查看详情</div>';return}
   if(e.sub){renderTcSubDetail(el,e);return}
   const t=e.t;
   const info=[['任务类型',taskEsc(t.type||'—')+taskPolicyTag(t)],['上级任务',t.parent||'无'],['关联项目',t.proj||'个人任务'],['业务系统编号',t.bizNo||'—'],['来源',t.source],['创建时间',t.createdAt||'—'],['截止时间',t.dueAt||t.due],['处理人',t.transfer?t.transfer.to+'（转交）':(t.handler||'罗紫函')],['创建人',t.creator||'—'],...(t.done?[['完成时间',t.doneAt||'—']]:[]),['备注',t.remark||'—'],...extFieldPairs(t)];
   el.innerHTML=`
-    <div class="flex items-start justify-between gap-3 mb-1">
-      <div class="text-[16px] font-bold">${t.title}</div>
-      ${t.done?'':`<button class="btn-o !py-1 !px-3 text-[11px] shrink-0" onclick="openTaskEdit(${t.id})">编辑</button>`}
+    <div class="tc-heading">
+      <h2 class="text-[16px] font-bold">${taskEsc(t.title)}</h2>
+      <div class="tc-actions">${t.done
+        ?'<span class="tag bg-emerald-100 text-emerald-700">已办结</span>'
+        :t.transfer?`<button class="btn-o" onclick="ptNudge(${t.id});renderTcList();renderTcDetail()">催办</button><button class="btn-o" onclick="ptTakeBack(${t.id});renderTcList();renderTcDetail()">收回</button>`
+        :isMainOwner(t)?`<button class="btn-o" onclick="openTaskEdit(${t.id})">编辑</button><button class="btn-o" onclick="ptTransfer(${t.id})">转交</button><button class="btn-p" onclick="openTaskHandle(${t.id})">处理</button>`
+        :'<span class="tag bg-gray-100 text-gray-500">只读</span>'}</div>
     </div>
     ${t.desc?`<p class="text-[12.5px] text-gray-500 mb-4 leading-relaxed max-w-2xl">${t.desc}</p>`:'<div class="mb-3"></div>'}
     <div class="grid grid-cols-4 gap-x-4 gap-y-2.5 text-[11.5px] mb-4 max-w-3xl">
       ${info.map(([k,v])=>`<div><div class="text-gray-400">${k}</div><div class="text-gray-700 mt-0.5 break-all">${v}</div></div>`).join('')}
     </div>
     ${taskFileBlock(t,null,null)}
-    <div class="flex gap-2 mb-5 items-center">${t.done
-      ?'<span class="text-[11.5px] text-gray-300">已办结，办结为终态不可重新打开</span>'
-      :t.transfer?`<button class="btn-o !py-1.5 !px-4 text-xs" onclick="ptNudge(${t.id});renderTcList();renderTcDetail()">🔔 催办</button><button class="btn-o !py-1.5 !px-4 text-xs" onclick="ptTakeBack(${t.id});renderTcList();renderTcDetail()">收回</button>`
-      :isMainOwner(t)?`<button class="btn-p !py-1.5 !px-4 text-xs" onclick="openTaskHandle(${t.id})">处理</button><button class="btn-o !py-1.5 !px-4 text-xs" onclick="ptTransfer(${t.id});renderTcList();renderTcDetail()">转交</button>`
-      :`<span class="text-[11.5px] text-gray-400">主任务处理人为 <b class="text-gray-600">${t.handler||'—'}</b>，你可处理归属自己的子任务</span>`}</div>
     ${tcNodeList(t,null)}
     ${taskJudgePanel(t,null,null)}
     <div class="text-[12.5px] font-bold mb-2">任务处理时间线</div>
@@ -12384,20 +13191,17 @@ function renderTcSubDetail(el,e){
     ...(kids.length?[['子任务进度',`${kids.filter(x=>x.done).length}/${kids.length}`]]:[]),
     ...(s.done?[['完成时间',s.doneAt||'—']]:[])];
   el.innerHTML=`
-    <div class="flex items-start justify-between gap-3 mb-1">
-      <div class="text-[16px] font-bold ${s.done?'text-gray-400 line-through':''}">${s.n}</div>
-      <span class="tag ${s.done?'bg-emerald-100 text-emerald-700':'bg-violet-100 text-violet-700'} shrink-0 !text-[10px]">${s.done?'已完成':'进行中'}</span>
+    <div class="tc-heading">
+      <h2 class="text-[16px] font-bold ${s.done?'text-gray-400 line-through':''}">${taskEsc(s.n)}</h2>
+      <div class="tc-actions">${!s.done&&subIsMine(s)
+        ?`<button class="btn-o" onclick="ptTransferSub(${t.id},${i})">转交</button><button class="btn-p" onclick="openTaskHandle(${t.id},${i})">处理</button>`
+        :`<span class="tag ${s.done?'bg-emerald-100 text-emerald-700':'bg-gray-100 text-gray-500'}">${s.done?'已完成':'只读'}</span>`}</div>
     </div>
-    <p class="text-[11.5px] text-gray-400 mb-4">任务编号 ${e.key}</p>
+    <div class="flex items-center gap-2 text-[11.5px] text-gray-400 mb-4">任务编号 ${e.key} ${taskPendingTag(t,s)}${s.done?'':'<span class="tag bg-violet-100 text-violet-700">进行中</span>'}</div>
     <div class="grid grid-cols-4 gap-x-4 gap-y-2.5 text-[11.5px] mb-4 max-w-3xl">
       ${info.map(([k,v])=>`<div><div class="text-gray-400">${k}</div><div class="text-gray-700 mt-0.5 break-all">${v}</div></div>`).join('')}
     </div>
     ${taskFileBlock(t,s,p)}
-    <div class="flex gap-2 mb-5 items-center flex-wrap">${s.done
-      ?'<span class="text-[11.5px] text-gray-300">已办结，办结为终态不可重新打开</span>'
-      :subIsMine(s)
-      ?`<button class="btn-p !py-1.5 !px-4 text-xs" onclick="openTaskHandle(${t.id},${i})">处理</button><button class="btn-o !py-1.5 !px-4 text-xs" onclick="ptTransferSub(${t.id},${i})">转交</button><button class="text-[11.5px] text-gray-400 hover:text-violet-600 ml-1" onclick="wbSubAgent(${t.id},${i})">智能体 ›</button>`
-      :`<span class="text-[11.5px] text-gray-400">该子任务处理人为 <b class="text-gray-600">${taskEsc(s.h)}</b>，团队视角下只读</span>`}</div>
     <div class="text-[12.5px] font-bold mb-2">上级任务 <span class="text-[10.5px] text-gray-400 font-normal">仅展示基本信息，不进入上级任务详情</span></div>
     <div class="rounded-xl border border-gray-100 bg-gray-50/60 p-3 mb-5 max-w-2xl">
       <div class="flex items-center justify-between gap-2">
@@ -12880,11 +13684,15 @@ function wbDoneTask(id,el){
   const t=wbTasks.find(x=>x.id===id);
   if(taskAuto(t)){openTaskHandle(id);return}
   wbMarkDone(id);
+  if(!t.done)return;
   if(el)wbCloseActionCard(el);
   wbAgentMsg(`已完成「${t.title}」✅ 状态已同步飞书待办${t.proj?'与项目任务清单':''}。<button class="text-violet-600 font-semibold underline ml-1" onclick="wbUndoDone(${t.id},this)">撤销</button>`);
 }
 function wbMarkDone(id){
-  const t=wbTasks.find(x=>x.id===id);if(!t||t.done)return;if(taskAuto(t)){openTaskHandle(id);return}t.done=true;t.doneAt=nowStamp();
+  const t=wbTasks.find(x=>x.id===id);if(!t||t.done)return;if(taskAuto(t)){openTaskHandle(id);return}
+  const miss=taskCloseMissing(t);
+  if(miss.length){toast(`该任务类型要求先完成：${miss.join('、')}`);openTaskHandle(id);return}
+  t.done=true;t.doneAt=nowStamp();
   renderWbTasks();tdRefresh();
   const c=document.getElementById('ctask-'+id);
   if(c){c.style.opacity=.45;c.querySelectorAll('button').forEach(b=>b.disabled=true);}
@@ -13065,6 +13873,8 @@ function wbAdoptAgent(id,el){
   if(t.done){toast('该任务已办结');return}
   if(!t.agentResult){toast('暂无可采纳的执行产出');return}
   if(taskAuto(t)){taskWaitAgent(t,null,`${ME} 采纳执行产出：${t.agentResult.summary}`);return}
+  const miss=taskCloseMissing(t);
+  if(miss.length){toast(`采纳前需先完成关闭必填项：${miss.join('、')}`);openTaskHandle(id);return}
   const by=t.agentResult?.by||t.agent||'智能体';
   t.done=true;t.doneAt=nowStamp();t.agentResult=null;
   t.timeline.push([t.doneAt,`${ME} 采纳 ${by} 的产出并办结任务`]);

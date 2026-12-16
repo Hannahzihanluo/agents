@@ -25,7 +25,8 @@
   .tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;border-top:1px solid #f0eefa;display:flex;z-index:30}
   .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     font-size:10px;color:#9ca3af;cursor:pointer;font-weight:600;position:relative}
-  .tb .ic{font-size:18px;line-height:1}
+  .tb .ic{width:20px;height:20px;display:block}
+  .tb .ic svg{width:100%;height:100%;display:block}
   .tb.on{color:#7C3AED}
   .tb .dot{position:absolute;top:5px;right:calc(50% - 19px);min-width:15px;height:15px;border-radius:99px;
     background:#ef4444;color:#fff;font-size:9px;line-height:15px;text-align:center;font-weight:700;padding:0 3px}
@@ -33,6 +34,13 @@
   .tag{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;white-space:nowrap;display:inline-block}
   .btn-p{background:#7C3AED;color:#fff;border-radius:11px;font-size:13.5px;font-weight:700;padding:11px 16px;min-height:44px}
   .btn-o{border:1px solid #ddd6fe;color:#7C3AED;background:#fff;border-radius:11px;font-size:13px;font-weight:700;padding:10px 14px;min-height:44px}
+  /* 卡内紧凑按钮：首页任务卡直接操作，保持 36px 触控高度 */
+  .btn-ps{background:#7C3AED;color:#fff;border-radius:9px;font-size:11.5px;font-weight:700;padding:0 11px;height:32px}
+  .btn-os{border:1px solid #ddd6fe;color:#7C3AED;background:#fff;border-radius:9px;font-size:11.5px;font-weight:700;padding:0 11px;height:32px}
+  .btn-ts{color:#9ca3af;font-size:11px;font-weight:600;height:32px;padding:0 4px}
+  .bd-overdue{border-left:4px solid #ef4444}
+  .bd-today{border-left:4px solid #f59e0b}
+  .bd-normal{border-left:4px solid #e5e7eb}
   .chip{flex-shrink:0;padding:7px 12px;border-radius:99px;font-size:11.5px;font-weight:600;background:#fff;
     border:1px solid #eceafc;color:#6b7280;min-height:34px;cursor:pointer}
   .chip.on{background:#7C3AED;border-color:#7C3AED;color:#fff}
@@ -41,8 +49,48 @@
   .seg span.on{background:#fff;color:#6d28d9;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .xscroll{display:flex;gap:7px;overflow-x:auto}
   .xscroll::-webkit-scrollbar{display:none}
+  /* 常用能力胶囊：图标在左、名称在右，一行横滑 */
+  .capb{flex-shrink:0;display:flex;align-items:center;gap:5px;height:34px;padding:0 11px 0 8px;border-radius:99px;
+    background:#fff;border:1px solid #e9e3fb;font-size:11.5px;font-weight:600;color:#4c3a86}
+  .capb:active{background:#f5f3ff}
+  .capb i{font-style:normal;font-size:13px}
+  /* 页面类带角标，和进会话的智能体类区分开 */
+  .capb .capj{font-style:normal;font-size:9px;color:#a78bfa;margin-left:1px}
+  /* 分段控件：空间页两档切换 */
+  .seg{display:flex;gap:3px;background:#efecf8;border-radius:11px;padding:3px}
+  .seg button{flex:1;height:32px;border-radius:9px;font-size:12px;font-weight:700;color:#6b7280}
+  .seg button.on{background:#fff;color:#6d28d9;box-shadow:0 1px 4px rgba(60,35,130,.1)}
+  .logo{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#7C3AED,#D946EF);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(124,58,237,.3)}
+  .logo svg{width:15px;height:15px}
+  /* 给自己点赞：取代激励语，点一下计数 +1 */
+  .praise{display:flex;align-items:center;gap:3px;height:28px;padding:0 9px;border-radius:99px;
+    background:#f5f3ff;border:1px solid #e9e3fb;font-size:11.5px;font-weight:700;color:#6d28d9}
+  .praise:active{background:#ede9fe}
+  .praise #pr-ic{font-size:13px;display:inline-block}
+  .praise.pop #pr-ic{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(-12deg)}100%{transform:scale(1)}}
+  /* 看板下拉：去掉「工作看板」标签后由它承担层级 */
+  .bd-sel{border:0;background:transparent;font-size:16px;font-weight:800;color:#5b21b6;padding:0 20px 0 0;
+    max-width:100%;appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right center;background-size:14px}
   /* 底部 sheet 取代桌面弹窗 */
-  .sheet-bg{position:absolute;inset:0;background:rgba(24,18,48,.42);z-index:40;display:flex;align-items:flex-end}
+  /* 经营：吸顶分段菜单 + 看板 HTML 页舞台 */
+  .bz-menu{flex-shrink:0;display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid #f0eefa;padding:0 10px}
+  .bz-menu::-webkit-scrollbar{display:none}
+  .bz-menu button{flex-shrink:0;position:relative;padding:10px 10px 9px;font-size:12.5px;font-weight:600;color:#9ca3af;white-space:nowrap}
+  .bz-menu button.on{color:#6d28d9;font-weight:700}
+  .bz-menu button.on::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:2.5px;border-radius:2px;background:#7C3AED}
+  .bz-stage{flex:1;min-height:0;position:relative;background:#fff}
+  .bz-skel{position:absolute;inset:0;z-index:2;background:#fff;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .bz-fab{position:absolute;right:12px;bottom:12px;z-index:3;width:46px;height:46px;border-radius:99px;background:#fff;
+    border:1px solid #e9e3fb;box-shadow:0 6px 18px rgba(60,35,130,.2);display:flex;align-items:center;justify-content:center}
+  .sk{border-radius:10px;background:linear-gradient(90deg,#f3f1fa 25%,#e9e6f6 37%,#f3f1fa 63%);
+    background-size:400% 100%;animation:shim 1.2s infinite linear}
+  @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+  /* z 序：tabbar 30 < 胶囊 35 < 会话面板 46 < sheet 48 < 全屏预览 50 < 语音浮条 60 */
+  .sheet-bg{position:absolute;inset:0;background:rgba(24,18,48,.42);z-index:48;display:flex;align-items:flex-end}
   .sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;max-height:90%;display:flex;flex-direction:column;
     animation:up .26s cubic-bezier(.3,1,.4,1) both}
   @keyframes up{from{transform:translateY(100%)}to{transform:none}}
@@ -50,10 +98,32 @@
   .sheet-h{padding:6px 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #f5f3fb;flex-shrink:0}
   .sheet-b{overflow-y:auto;padding:14px 16px}
   .sheet-f{padding:10px 16px 16px;border-top:1px solid #f5f3fb;display:flex;gap:8px;flex-shrink:0}
-  /* 抽屉：切换智能体伙伴（取代桌面 200px 纵向栏） */
-  .drawer-bg{position:absolute;inset:0;background:rgba(24,18,48,.42);z-index:45;display:flex}
-  .drawer{width:270px;background:#fff;height:100%;display:flex;flex-direction:column;animation:rt .24s ease both}
-  @keyframes rt{from{transform:translateX(-100%)}to{transform:none}}
+  /* 首页：整页单滚动；会话收为底部悬浮胶囊，点开才升起面板 */
+  /* 胶囊贴在 mv-page 底边（tabbar 之上 8px） */
+  .wk-dock{position:absolute;left:9px;right:9px;bottom:8px;z-index:35;display:flex;align-items:center;gap:8px;
+    height:52px;padding:0 8px 0 10px;background:#fff;border:1px solid #e9e3fb;border-radius:16px;
+    box-shadow:0 6px 20px rgba(60,35,130,.16);cursor:pointer}
+  /* 会话面板：两档吸附，取代常驻会话区 */
+  .ch-panel{position:absolute;inset:0;z-index:46;display:flex;align-items:flex-end}
+  .ch-panel-bg{position:absolute;inset:0;background:rgba(24,18,48,.42)}
+  .ch-sheet{position:relative;width:100%;background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;
+    height:58%;transition:height .24s cubic-bezier(.3,1,.4,1);animation:up .26s cubic-bezier(.3,1,.4,1) both}
+  .ch-sheet.full{height:92%}
+  /* 消息少时贴着输入框（margin-top:auto），消息多时正常滚动 */
+  #ch-scroll{flex:1;min-height:0;overflow-y:auto;padding:8px 12px 4px;display:flex;flex-direction:column}
+  #ch-msgs{margin-top:auto}
+  .ch-bar{flex-shrink:0;display:flex;align-items:center;gap:6px;padding:5px 12px 7px;border-bottom:1px solid #f5f3fb}
+  .ch-foot{flex-shrink:0;border-top:1px solid #f5f3fb;background:#fff;padding:7px 10px 9px}
+  #ch-mic,#dk-mic{touch-action:none;user-select:none}
+  #ch-mic.on,#dk-mic.on{background:#7C3AED;color:#fff}
+  /* 语音输入：长按说话浮条 */
+  /* 浮条不吃指针事件，否则会盖住麦克风触发 pointerleave 导致长按被取消 */
+  .vrec{position:absolute;left:0;right:0;bottom:56px;z-index:60;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;
+    gap:10px;background:rgba(31,27,46,.95);color:#fff;padding:15px 14px;font-size:12.5px;font-weight:700}
+  .wav{display:flex;align-items:center;height:20px}
+  .wav i{width:3px;border-radius:2px;background:#c4b5fd;margin:0 1.5px;animation:wv .72s infinite ease-in-out}
+  @keyframes wv{0%,100%{height:5px}50%{height:18px}}
   /* 全屏预览：取代桌面常驻「工作区渲染区」分栏 */
   .fs{position:absolute;inset:0;background:#fff;z-index:50;display:flex;flex-direction:column}
   .inp{width:100%;border:1px solid #eceafc;border-radius:11px;padding:11px 12px;font-size:13px;background:#fbfaff;min-height:44px}
@@ -72,68 +142,106 @@
 <div id="shell"><div id="phone">
   <div class="statusbar"><span>9:41</span><span>AI 工作台 · 移动端</span><span>📶 100%</span></div>
 
-  <!-- ========== TAB 1：会话 ========== -->
-  <div class="mv-page" id="p-chat">
-    <!-- 顶栏：当前智能体 + 抽屉入口（桌面 200px 智能体纵向栏在移动端收进抽屉） -->
+  <div class="mv-page" id="p-work">
     <div class="mv-head">
-      <button class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 text-[15px] font-bold flex items-center justify-center shrink-0" onclick="openDrawer()">☰</button>
-      <div class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer" onclick="openDrawer()">
-        <span id="ch-avatar" class="shrink-0"></span>
-        <div class="min-w-0">
-          <div class="text-[13.5px] font-bold truncate flex items-center gap-1"><span id="ch-nick">路书</span><span class="text-[9px] text-gray-300">▾</span></div>
-          <div class="text-[10px] text-gray-400 truncate" id="ch-full">路书（销售AI）</div>
-        </div>
-      </div>
-      <button class="w-9 h-9 rounded-xl bg-gray-50 text-gray-400 text-[14px] flex items-center justify-center shrink-0" onclick="toast('新建会话（示意）')">✎</button>
+      <span class="logo shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4.5l1.5 4.2 4.2 1.5-4.2 1.5L12 15.9l-1.5-4.2L6.3 10.2l4.2-1.5z"/><path d="M17.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg>
+      </span>
+      <div class="text-[15px] font-bold shrink-0">AI 工作台</div>
+      <div class="flex-1"></div>
+      <button class="praise shrink-0" id="wk-praise" onclick="praise()">
+        <span id="pr-ic">👍</span><span id="pr-n">0</span></button>
+      <button class="w-8 h-8 rounded-full bg-violet-100 text-violet-700 text-[12px] font-bold shrink-0" onclick="go('me')" aria-label="我的账号">罗</button>
     </div>
-    <!-- 项目上下文横幅 -->
-    <div id="ch-projbar" class="hidden shrink-0 px-3 py-1.5 bg-violet-50 border-b border-violet-100 flex items-center gap-2 text-[11px]">
-      <span class="tag bg-violet-600 text-white">项目上下文</span>
-      <span class="font-bold truncate" id="ch-projname"></span>
-      <button class="ml-auto text-gray-400 shrink-0" onclick="exitProject()">退出 ✕</button>
-    </div>
-    <div class="mv-body px-3 pt-2.5 pb-1" id="ch-scroll">
-      <!-- 我的工作看板：移动端折叠为一张卡，默认收起 -->
-      <div class="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-fuchsia-50/50 overflow-hidden mb-2.5">
-        <div class="flex items-center gap-1.5 px-3 py-2.5" onclick="toggleBoard()">
-          <span class="text-[13px]">📊</span>
-          <span class="text-[12px] font-bold text-violet-700">我的工作看板</span>
-          <select id="bd-sel" class="text-[10px] font-normal border border-violet-200 rounded-md px-1 py-0.5 bg-white/70 text-violet-600" onchange="switchBoard(this.value)" onclick="event.stopPropagation()"></select>
-          <span class="ml-auto text-[10.5px] text-violet-500 font-bold" id="bd-arrow">展开 ▾</span>
-        </div>
-        <div id="bd-inner" class="hidden">
-          <div class="px-3 pb-2.5 grid grid-cols-2 gap-2" id="bd-tiles"></div>
-        </div>
-        <!-- 任务中心分区：常驻统计条，点击进任务 tab -->
-        <div class="border-t border-violet-100 px-3 py-2 flex items-center gap-2" onclick="go('task')">
-          <span class="text-[11.5px] font-bold text-gray-600">📋 任务中心</span>
-          <span class="text-[10.5px] text-gray-500" id="bd-taskstat"></span>
-          <span class="ml-auto text-[10.5px] text-violet-500 font-bold">全部 ›</span>
-        </div>
+    <!-- 整页单滚动：看板指标 + 待处理任务；底部留白给悬浮胶囊 -->
+    <div class="mv-body px-3 pt-3 space-y-3" style="padding-bottom:60px">
+      <div class="flex items-center">
+        <select id="wk-board" class="bd-sel" onchange="setBoard(this.value)"></select>
       </div>
-      <!-- 当前智能体快捷动作：横向滑动，不换行挤压 -->
-      <div class="xscroll pb-2" id="ch-quick"></div>
-      <!-- 消息流 -->
-      <div id="ch-msgs"></div>
-    </div>
-    <!-- 输入条 -->
-    <div class="shrink-0 border-t border-gray-100 bg-white px-2.5 py-2">
-      <div id="ch-atpop" class="hidden mx-1 mb-2 border border-gray-200 rounded-xl max-h-[150px] overflow-y-auto"></div>
-      <div class="flex items-end gap-1.5">
-        <button class="w-9 h-9 rounded-xl bg-gray-50 text-gray-400 text-[15px] shrink-0" onclick="toast('附件上传（示意）')">📎</button>
-        <button class="w-9 h-9 rounded-xl bg-gray-50 text-violet-500 text-[14px] font-bold shrink-0" onclick="atTrigger()">@</button>
-        <input id="ch-input" class="flex-1 min-w-0 border border-gray-200 rounded-2xl px-3.5 text-[13px] bg-gray-50/70 focus:outline-violet-200" style="height:40px" placeholder="发消息，@ 切换智能体" onkeydown="if(event.key==='Enter')send()" oninput="atSync()">
-        <button class="w-10 h-10 rounded-xl bg-violet-600 text-white text-[15px] shrink-0" onclick="send()">➤</button>
+      <div class="grid grid-cols-4 gap-1.5" id="work-data"></div>
+      <!-- 常用能力：原业务系统里的高频动作，点一下直接交给对应伙伴办 -->
+      <div class="xscroll" id="work-caps"></div>
+      <div>
+        <div class="flex items-center mb-2">
+          <h3 class="text-[13px] font-bold flex-1">待处理 <span id="work-count" class="text-violet-600"></span></h3>
+          <button class="text-[11px] text-gray-500 h-8 px-1" onclick="openMyTasks()">全部任务 ›</button>
+        </div>
+        <div id="work-tasks"></div>
       </div>
+    </div>
+    <!-- 悬浮胶囊：智能体常驻可见但只占 52px，点开升起会话面板 -->
+    <div class="wk-dock" id="wk-dock" onclick="openChat()">
+      <span id="dk-avatar" class="shrink-0 relative"></span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[12px] font-bold truncate" id="dk-name"></span>
+          <span class="tag bg-violet-50 text-violet-600 shrink-0">点击会话</span>
+        </div>
+        <div class="text-[10.5px] text-gray-400 truncate" id="dk-last"></div>
+      </div>
+      <button id="dk-mic" class="w-9 h-9 rounded-xl bg-gray-50 text-violet-500 text-[15px] shrink-0"
+        onclick="event.stopPropagation()" oncontextmenu="return false">🎤</button>
     </div>
   </div>
 
+  <!-- ========== 会话面板：半屏 / 全屏两档 ========== -->
+  <div class="ch-panel hidden" id="ch-panel">
+    <div class="ch-panel-bg" onclick="closeChat()"></div>
+    <div class="ch-sheet" id="ch-sheet">
+      <div class="grab" id="ch-grab" onclick="toggleChatSnap()"></div>
+      <div class="ch-bar">
+        <span id="ch-cur" class="flex items-center gap-1.5 min-w-0"></span>
+        <button class="ml-auto shrink-0 text-[10.5px] font-bold text-violet-600 bg-violet-50 rounded-lg px-2 py-1" onclick="atTrigger()">@ 切换伙伴</button>
+        <button class="shrink-0 w-7 h-7 rounded-lg text-gray-300 text-[14px]" onclick="closeChat()">✕</button>
+      </div>
+      <div id="ch-projbar" class="hidden px-3 py-1.5 bg-violet-50 border-b border-violet-100 flex items-center gap-2 text-[11px]">
+        <span class="tag bg-violet-600 text-white">项目上下文</span>
+        <span class="font-bold truncate" id="ch-projname"></span>
+        <button class="ml-auto text-gray-400 shrink-0" onclick="exitProject()">退出 ✕</button>
+      </div>
+      <div id="ch-scroll"><div id="ch-msgs"></div></div>
+      <div class="ch-foot">
+        <div id="ch-atpop" class="hidden mb-2 border border-gray-200 rounded-xl max-h-[150px] overflow-y-auto"></div>
+        <div class="xscroll pb-2" id="ch-quick"></div>
+        <div class="flex items-end gap-1.5">
+          <button class="w-9 h-9 rounded-xl bg-gray-50 text-gray-400 text-[15px] shrink-0" onclick="toast('附件上传（示意）')">📎</button>
+          <button id="ch-mic" class="w-9 h-9 rounded-xl bg-gray-50 text-violet-500 text-[15px] shrink-0" oncontextmenu="return false">🎤</button>
+          <input id="ch-input" class="flex-1 min-w-0 border border-gray-200 rounded-2xl px-3.5 text-[13px] bg-gray-50/70 focus:outline-violet-200" style="height:40px" placeholder="向伙伴发消息，@ 可切换" onkeydown="if(event.key==='Enter')send()" oninput="atSync()">
+          <button class="w-10 h-10 rounded-xl bg-violet-600 text-white text-[15px] shrink-0" onclick="send()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ========== TAB：经营（顶部菜单切看板，每个看板是一张独立 HTML 页） ========== -->
+  <div class="mv-page hidden" id="p-business">
+    <div class="mv-head">
+      <h1 class="text-[15px] font-bold shrink-0">经营看板</h1>
+      <div class="flex-1 min-w-0"></div>
+      <button class="w-8 h-8 rounded-lg bg-gray-50 text-gray-500 text-[13px] shrink-0" onclick="dashFs()" aria-label="全屏查看">⤢</button>
+    </div>
+    <div class="bz-menu" id="bz-menu"></div>
+    <div class="bz-stage">
+      <div class="bz-skel hidden" id="bz-skel">
+        <div class="sk" style="height:58px"></div>
+        <div class="flex gap-1.5"><div class="sk flex-1" style="height:62px"></div><div class="sk flex-1" style="height:62px"></div>
+          <div class="sk flex-1" style="height:62px"></div><div class="sk flex-1" style="height:62px"></div></div>
+        <div class="sk" style="height:120px"></div><div class="sk" style="height:150px"></div>
+      </div>
+      <iframe id="bz-frame" class="w-full h-full border-0"></iframe>
+      <!-- 小悬浮球：看板页追问完关掉面板后仍能回到会话 -->
+      <button class="bz-fab" id="bz-fab" onclick="openChat()" aria-label="打开会话">
+        <span id="bz-fab-av"></span>
+      </button>
+    </div>
+  </div>
+  <div class="mv-page hidden" id="p-links"><div class="mv-head"><h1 class="text-[19px] font-bold">链接</h1></div><div class="mv-body px-3 py-3 space-y-4" id="links-body"></div></div>
   <!-- ========== TAB 2：任务（任务中心处理人视角） ========== -->
   <div class="mv-page hidden" id="p-task">
     <div class="mv-head">
+      <button class="px-2 h-10 text-[12px] text-gray-500" onclick="go('work')">返 回</button>
       <div class="flex-1 min-w-0">
         <div class="text-[14.5px] font-black">任务中心</div>
-        <div class="text-[10px] text-gray-400">处理人视角 · 条目制拉平，子任务独立成条</div>
       </div>
       <button class="px-3 h-9 rounded-xl bg-violet-600 text-white text-[12px] font-bold shrink-0" onclick="openNew()">+ 新建</button>
     </div>
@@ -148,14 +256,18 @@
   <!-- ========== TAB 3：空间 ========== -->
   <div class="mv-page hidden" id="p-space">
     <div class="mv-head">
-      <div class="flex-1"><div class="text-[14.5px] font-black">我的空间</div>
-      <div class="text-[10px] text-gray-400">能力空间 · 看板与文档</div></div>
+      <h1 class="text-[19px] font-bold">空间</h1>
     </div>
-    <div class="mv-body px-3 py-2.5 space-y-2.5" id="sp-body"></div>
+    <!-- 两档分段：能力空间（可配置给智能体的资源）/ 我的空间（我生成的文档） -->
+    <div class="px-3 pt-0.5 pb-2 shrink-0">
+      <div class="seg" id="sp-seg"></div>
+    </div>
+    <div class="mv-body px-3 pt-0.5 pb-3 space-y-2.5" id="sp-body"></div>
   </div>
 
   <!-- ========== TAB 4：我的 ========== -->
   <div class="mv-page hidden" id="p-me">
+    <div class="mv-head"><button class="px-2 h-10 text-[12px] text-gray-500" onclick="go('work')">返 回</button></div>
     <div class="mv-body">
       <div class="px-4 pt-5 pb-6 bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white">
         <div class="flex items-center gap-3">
@@ -178,35 +290,30 @@
           <div class="flex items-center gap-2.5 px-3.5 py-3 border-b border-gray-50" onclick="toast('消息通知设置（示意）')"><span>🔔</span><span class="text-[13px] font-semibold">消息通知</span><span class="ml-auto text-gray-300 text-[13px]">›</span></div>
           <div class="flex items-center gap-2.5 px-3.5 py-3" onclick="toast('账号与安全（示意）')"><span>🔐</span><span class="text-[13px] font-semibold">账号与安全</span><span class="ml-auto text-gray-300 text-[13px]">›</span></div>
         </div>
-        <div class="card p-3.5">
-          <div class="text-[12.5px] font-bold mb-1.5">📱 移动端说明</div>
-          <p class="text-[11.5px] text-gray-500 leading-relaxed">移动端聚焦「随手处理」：看会话、办任务、查文档。智能体配置、任务类型配置、业务对接配置、用户管理等平台侧能力仍在桌面端完成。</p>
-        </div>
-        <p class="text-center text-[10px] text-gray-300 py-2">AI 工作台 移动端 · 移动版 2026-09-13</p>
+        <p class="text-center text-[10px] text-gray-300 py-2">AI 工作台 移动端 · v09 · 2026-11-05<br>首页常用能力改按快捷操作授权显示，不再跟看板角色联动；页面类快捷操作直接全屏打开业务系统页面。</p>
       </div>
     </div>
   </div>
 
   <!-- ========== 底部 tab ========== -->
   <div class="tabbar">
-    <div class="tb on" id="tb-chat" onclick="go('chat')"><span class="ic">💬</span><span>会话</span></div>
-    <div class="tb" id="tb-task" onclick="go('task')"><span class="ic">📋</span><span>任务</span><span class="dot hidden" id="tb-task-dot">0</span></div>
-    <div class="tb" id="tb-space" onclick="go('space')"><span class="ic">▦</span><span>空间</span></div>
-    <div class="tb" id="tb-me" onclick="go('me')"><span class="ic">👤</span><span>我的</span></div>
-  </div>
-
-  <!-- ========== 抽屉：智能体伙伴 ========== -->
-  <div class="drawer-bg hidden" id="drawer" onclick="if(event.target===this)closeDrawer()">
-    <div class="drawer">
-      <div class="px-3.5 pt-4 pb-2.5 border-b border-gray-100 flex items-center gap-2">
-        <span class="text-[13.5px] font-black">🤝 智能体伙伴</span>
-        <button class="ml-auto w-8 h-8 rounded-xl border border-gray-200 text-gray-400 text-[14px]" onclick="toast('添加智能体（示意）')">+</button>
-      </div>
-      <div class="flex-1 overflow-y-auto p-2 space-y-1" id="dw-list"></div>
-      <div class="p-2.5 border-t border-gray-100">
-        <button class="w-full py-3 rounded-xl bg-gray-900 text-white text-[12.5px] font-bold" onclick="toast('AI 能力广场（示意）')">⚡ 去 AI 能力广场</button>
-      </div>
-    </div>
+    <button class="tb on" id="tb-work" onclick="go('work')"><span class="ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/></svg>
+      </span><span>首页</span><span class="dot hidden" id="tb-task-dot">0</span></button>
+    <button class="tb" id="tb-space" onclick="go('space')"><span class="ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5 3.5 8 12 12.5 20.5 8z"/><path d="M3.5 12.5 12 17l8.5-4.5"/><path d="M3.5 17 12 21.5l8.5-4.5"/></svg>
+      </span><span>空间</span></button>
+    <button class="tb" id="tb-business" onclick="go('business')"><span class="ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20V4"/><path d="M4 20h16"/><rect x="7.5" y="12" width="3.2" height="5"/><rect x="13.3" y="8" width="3.2" height="9"/></svg>
+      </span><span>经营</span></button>
+    <button class="tb" id="tb-links" onclick="go('links')"><span class="ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L11 7.5"/>
+        <path d="M14 10.5a3.5 3.5 0 0 0-5 0L6.5 13a3.5 3.5 0 0 0 5 5L13 16.5"/></svg>
+      </span><span>链接</span></button>
   </div>
 
   <!-- ========== 底部 sheet（取代桌面弹窗） ========== -->
@@ -306,15 +413,17 @@ const BOARDS={
     {k:'doc',icon:'📄',label:'待确认交付物',unit:'份',ask:'待确认交付物卡在谁那里'},
     {k:'mile',icon:'🎯',label:'本周里程碑',unit:'个',ask:'本周里程碑达成情况'}]},
 };
-let curBoard='bd-sales', boardOpen=false;
-function tileVal(k){
-  const mine=TASKS.filter(t=>t.v==='mine'&&!t.done);
+/* 指标按看板所属角色取数，保证看板与下方任务列表口径一致 */
+function tileVal(k,bd){
+  const role=ROLES.find(r=>r.bd===(bd||ROLE().bd))||ROLES[0];
+  const base=TASKS.filter(t=>t.v==='mine'&&!t.done&&role.m(t));
   switch(k){
-    case 'open':return mine.length; case 'over':return TASKS.filter(t=>!t.done&&t.ug==='overdue').length;
+    case 'open':return base.length; case 'over':return base.filter(t=>t.ug==='overdue').length;
     case 'proj':return 3; case 'win':return 186;
-    case 'sla':return TASKS.filter(t=>!t.done&&t.sla&&t.sla.startsWith('剩')).length;
-    case 'ka':return TASKS.filter(t=>!t.done&&/KA|投诉/.test(t.t)).length; case 'nps':return 8.4;
-    case 'act':return TASKS.filter(t=>!t.done&&t.ty.includes('项目行动项')).length;
+    case 'sla':return base.filter(t=>t.sla&&t.sla.startsWith('剩')).length;
+    /* 在途工单是业务侧指标，不限归属，只按角色范围取 */
+    case 'ka':return TASKS.filter(t=>!t.done&&role.m(t)&&/KA|投诉/.test(t.t)).length; case 'nps':return 8.4;
+    case 'act':return base.filter(t=>t.ty.includes('项目行动项')).length;
     case 'risk':return 2; case 'doc':return 3; case 'mile':return 1;
   }
   return 0;
@@ -327,20 +436,20 @@ function toast(msg){
   document.getElementById('phone').appendChild(d);
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>d.remove(),2000);
 }
-const TABS=['chat','task','space','me'];
-let curTab='chat';
+const TABS=['work','task','space','business','links','me'];
+let curTab='work';
 function go(tab){
   curTab=tab;
-  TABS.forEach(x=>{
-    document.getElementById('p-'+x).classList.toggle('hidden',x!==tab);
-    document.getElementById('tb-'+x).classList.toggle('on',x===tab);
-  });
+  TABS.forEach(x=>document.getElementById('p-'+x).classList.toggle('hidden',x!==tab));
+  const active=['task','me'].includes(tab)?'work':tab;
+  ['work','space','business','links'].forEach(x=>document.getElementById('tb-'+x).classList.toggle('on',x===active));
+  if(tab==='work')renderWork();
   if(tab==='task')renderTasks();
   if(tab==='space')renderSpace();
+  if(tab==='business')renderBusiness();
+  if(tab==='links')renderLinks();
   if(tab==='me')renderMe();
 }
-function openDrawer(){renderDrawer();document.getElementById('drawer').classList.remove('hidden')}
-function closeDrawer(){document.getElementById('drawer').classList.add('hidden')}
 function openSheet(title,body,foot){
   document.getElementById('sh-title').innerHTML=title;
   document.getElementById('sh-body').innerHTML=body;
@@ -362,71 +471,333 @@ const ALL_AGENTS=['路书（销售AI）','KA 主理智能体','解决方案生�
 const AGENT_DESC={'路书（销售AI）':'拜访路书 · 客户情报 · 复盘','KA 主理智能体':'KA 项目统筹 · 群消息识别',
   '解决方案生成':'一页纸方案 · 标书素材','报价Agent':'报价区间 · 口径核对','客成助手':'安抚话术 · 满意度',
   '技术诊断助手':'故障定位 · 根因分析','智能客服-CASE单':'工单首答 · 情绪判定'};
-function renderDrawer(){
-  document.getElementById('dw-list').innerHTML=ALL_AGENTS.map(n=>{
-    const on=n===currentAgent, mine=myApps.includes(n);
-    const cnt=TASKS.filter(t=>!t.done&&t.by===n).length;
-    return `<div class="flex items-center gap-2.5 px-2.5 py-2.5 rounded-xl ${on?'bg-violet-50 border border-violet-200':'border border-transparent'}" onclick="switchAgent('${n}')">
-      ${agentAvatar(n,34)}
-      <div class="min-w-0 flex-1">
-        <div class="text-[12.5px] font-bold truncate ${on?'text-violet-700':''}">${agentNick(n)}${mine?'':'<span class="tag bg-gray-100 text-gray-400 ml-1">未添加</span>'}</div>
-        <div class="text-[10px] text-gray-400 truncate">${AGENT_DESC[n]}</div>
-      </div>
-      ${cnt?`<span class="tag bg-red-100 text-red-500 shrink-0">${cnt}</span>`:''}
-    </div>`;
-  }).join('');
-}
 function switchAgent(n){
   currentAgent=n; if(!myApps.includes(n))myApps.push(n);
-  MSGS=[{r:'a',x:GREET[n]||`我是${agentNick(n)}，可以直接把需求发我。`}];
-  closeDrawer(); renderChatHead(); renderQuick(); renderMsgs(); toast('已切换到 '+agentNick(n));
+  if(!CONVERSATIONS[n])CONVERSATIONS[n]={messages:[{r:'a',x:GREET[n]}],unread:0,time:'刚刚',updated:Date.now(),project:null};
+  const c=CONVERSATIONS[n];c.unread=0;MSGS=c.messages;curProject=c.project;
+  closeSheet();go('work');openChat();
 }
+/* 会话面板：首页只留悬浮胶囊，点开才升起；半屏档上方仍能看到任务卡 */
+let chatOpen=false, chatFull=false;
+function openChat(full){
+  chatOpen=true; if(full!==undefined)chatFull=full;
+  CONVERSATIONS[currentAgent].unread=0;
+  document.getElementById('ch-sheet').classList.toggle('full',chatFull);
+  document.getElementById('ch-panel').classList.remove('hidden');
+  renderChatHead(); renderQuick(); renderMsgs(); renderDock();
+}
+function closeChat(){
+  chatOpen=false;
+  document.getElementById('ch-panel').classList.add('hidden');
+  document.getElementById('ch-atpop').classList.add('hidden');
+  renderDock();
+}
+function toggleChatSnap(){
+  chatFull=!chatFull;
+  document.getElementById('ch-sheet').classList.toggle('full',chatFull);
+  setTimeout(renderMsgs,260);
+}
+function focusChat(){go('work');openChat()}
+/* 悬浮胶囊：当前伙伴 + 最新一条消息摘要 + 未读角标 */
+function renderDock(){
+  const last=MSGS[MSGS.length-1];
+  const txt=!last?'开始和伙伴对话':last.typing?'正在思考…':last.r==='u'?'你：'+last.x
+    :last.draft?(DRAFTS[last.draft].done?'草稿已提交':'草稿待你确认'):(last.x||'已返回结果卡片');
+  const un=Object.entries(CONVERSATIONS).reduce((s,[n,c])=>s+(n===currentAgent?0:c.unread||0),0);
+  document.getElementById('dk-avatar').innerHTML=agentAvatar(currentAgent,32)
+    +(un?`<span class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-white text-[9px] leading-[15px] text-center font-bold">${un}</span>`:'');
+  document.getElementById('dk-name').textContent=agentNick(currentAgent);
+  document.getElementById('dk-last').textContent=txt;
+}
+/* 当前伙伴细条：取代原横向头像条与抽屉，切换统一走输入框 @ */
 function renderChatHead(){
-  document.getElementById('ch-avatar').innerHTML=agentAvatar(currentAgent,34);
-  document.getElementById('ch-nick').textContent=agentNick(currentAgent);
-  document.getElementById('ch-full').textContent=currentAgent;
+  const un=Object.entries(CONVERSATIONS).reduce((s,[n,c])=>s+(n===currentAgent?0:c.unread||0),0);
+  document.getElementById('ch-cur').innerHTML=`${agentAvatar(currentAgent,24)}
+    <span class="text-[12px] font-bold truncate">${agentNick(currentAgent)}</span>
+    <span class="text-[10px] text-gray-400 truncate">${AGENT_DESC[currentAgent]||''}</span>
+    ${un?`<span class="tag bg-red-100 text-red-500 shrink-0">其他 ${un}</span>`:''}`;
   const bar=document.getElementById('ch-projbar');
   bar.classList.toggle('hidden',!curProject);
   if(curProject)document.getElementById('ch-projname').textContent=curProject;
 }
-function toggleBoard(){
-  boardOpen=!boardOpen;
-  document.getElementById('bd-inner').classList.toggle('hidden',!boardOpen);
-  document.getElementById('bd-arrow').textContent=boardOpen?'收起 ▴':'展开 ▾';
-  if(boardOpen)renderTiles();
+function openMyTasks(chip='all'){
+  tkView='mine';tkChip=chip;document.getElementById('tk-kw').value='';go('task');
 }
-function switchBoard(k){curBoard=k;renderTiles();toast('已切换到 '+BOARDS[k].name)}
-function renderTiles(){
-  const sel=document.getElementById('bd-sel');
-  if(!sel.options.length)sel.innerHTML=Object.entries(BOARDS).map(([k,b])=>`<option value="${k}">${b.name}</option>`).join('');
-  sel.value=curBoard;
-  document.getElementById('bd-tiles').innerHTML=BOARDS[curBoard].tiles.map(t=>
-    `<div class="bg-white/85 rounded-xl px-2.5 py-2 border border-violet-100" onclick="askTile('${t.ask}')">
-      <div class="text-[10px] text-gray-500 flex items-center gap-1"><span>${t.icon}</span><span class="truncate">${t.label}</span></div>
-      <div class="text-[18px] font-black text-violet-700 leading-tight mt-0.5">${tileVal(t.k)}<span class="text-[10px] font-bold text-gray-400 ml-0.5">${t.unit}</span></div>
-    </div>`).join('');
-  const mine=TASKS.filter(t=>t.v==='mine'&&!t.done).length, over=TASKS.filter(t=>!t.done&&t.ug==='overdue').length;
-  document.getElementById('bd-taskstat').textContent=`待处理 ${mine} · 逾期 ${over}`;
+/* 工作看板：下拉切换，同时决定指标口径与下方待处理任务范围 */
+const ROLES=[{k:'sales',n:'销售',bd:'bd-sales',m:t=>/营销管理|项目空间/.test(t.ty)},
+  {k:'cs',n:'客成',bd:'bd-cs',m:t=>/服务一条链/.test(t.ty)},
+  {k:'pm',n:'项目',bd:'bd-pm',m:t=>/项目空间/.test(t.ty)}];
+let curRole='sales';
+const ROLE=()=>ROLES.find(r=>r.k===curRole);
+function setBoard(k){curRole=k;renderWork()}
+/* 给自己点赞：原型只在本次会话内累计 */
+let praiseN=0;
+const PRAISE_TXT=['给自己点个赞 👍','今天也在推进，值得一个赞','又一个赞，节奏不错','连点这么多，今天确实拼'];
+function praise(){
+  praiseN++;
+  document.getElementById('pr-n').textContent=praiseN;
+  const b=document.getElementById('wk-praise');
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  toast(PRAISE_TXT[Math.min(praiseN-1,PRAISE_TXT.length-1)]);
 }
-function askTile(q){go('chat');document.getElementById('ch-input').value=q;send()}
-const QUICK={'路书（销售AI）':['今日拜访路书','客户情报速查','拜访复盘'],'KA 主理智能体':['项目进展汇总','群消息待办','决策人梳理'],
-  '解决方案生成':['生成一页纸方案','标书素材检索'],'报价Agent':['报价区间测算','口径核对'],'客成助手':['安抚话术','满意度分析'],
+function roleTasks(){return TASKS.filter(t=>t.v==='mine'&&!t.done&&ROLE().m(t))}
+/* 常用能力：镜像智能体平台「技能库 › 快捷操作」的配置，字段与平台侧一致。
+   显示范围只看「授权到我 + 已启用」，与当前选的工作看板无关；auth 为空即公开可用 */
+const CAPS=[
+  {id:'q1',i:'💼',n:'查商机',kind:'agent',ag:'路书（销售AI）',q:'查商机列表',auth:['罗紫函','任思宇'],on:true,s:1},
+  {id:'q2',i:'🏢',n:'查客户',kind:'agent',ag:'路书（销售AI）',q:'查客户列表',auth:null,on:true,s:2},
+  {id:'q3',i:'📝',n:'填线索',kind:'agent',ag:'路书（销售AI）',q:'填写客户线索',auth:['罗紫函','任思宇','郝可欣'],on:true,s:3},
+  {id:'q4',i:'📋',n:'查合同报价',kind:'agent',ag:'报价Agent',q:'查合同及报价单',auth:['罗紫函'],on:true,s:4},
+  {id:'q5',i:'🚗',n:'写拜访',kind:'agent',ag:'路书（销售AI）',q:'写拜访跟进',auth:null,on:true,s:5},
+  {id:'q6',i:'📄',n:'写周报',kind:'agent',ag:'KA 主理智能体',q:'写 KA 周报',auth:['王磊'],on:true,s:6},
+  {id:'q7',i:'🗂️',n:'客户档案',kind:'page',sys:'CRM',pg:'客户档案',auth:null,on:true,s:7},
+  {id:'q8',i:'🎫',n:'在途工单',kind:'page',sys:'客成系统',pg:'在途工单',auth:['何伟文'],on:false,s:8},
+];
+function myCaps(){
+  return CAPS.filter(c=>c.on&&(!c.auth||c.auth.includes(ME))).sort((a,b)=>a.s-b.s);
+}
+function renderCaps(){
+  document.getElementById('work-caps').innerHTML=myCaps().map(c=>
+    `<button class="capb" onclick="runCap('${c.id}')"><i>${c.i}</i>${c.n}${
+      c.kind==='page'?'<em class="capj">↗</em>':''}</button>`).join('');
+}
+/* 智能体类：切到对口伙伴 + 升起会话 + 预填提示词直接发出
+   页面类：直接全屏打开业务系统页面，不进会话 */
+function runCap(id){
+  const c=CAPS.find(x=>x.id===id); if(!c)return;
+  if(c.kind==='page'){
+    openFs(`${c.sys} › ${c.pg}`,'业务系统页面 · 单点登录打开',
+      SYS_HTML({i:c.i,n:`${c.sys} › ${c.pg}`},CAP_PAGES[c.sys+'·'+c.pg]));
+    return;
+  }
+  if(c.ag&&c.ag!==currentAgent)switchAgent(c.ag);else{go('work');openChat()}
+  newIntent();
+  document.getElementById('ch-input').value=c.q; send();
+}
+function renderWork(){
+  const r=ROLE(), mine=roleTasks();
+  document.getElementById('wk-board').innerHTML=ROLES.map(x=>
+    `<option value="${x.k}" ${x.k===curRole?'selected':''}>${BOARDS[x.bd].name}</option>`).join('');
+  /* 指标压成一行 4 等分，省出首屏高度给任务卡 */
+  document.getElementById('work-data').innerHTML=BOARDS[r.bd].tiles.map(t=>
+    `<button class="card px-1.5 py-2 text-center" onclick="askTile('${t.ask}')">
+      <div class="text-[19px] font-bold text-violet-700 leading-tight">${tileVal(t.k,r.bd)}<span class="text-[9px] text-gray-400 ml-0.5">${t.unit}</span></div>
+      <div class="text-[9.5px] text-gray-500 truncate mt-0.5">${t.label}</div></button>`).join('');
+  renderCaps();
+  document.getElementById('work-count').textContent=mine.length;
+  const rank={overdue:0,today:1,normal:2};
+  document.getElementById('work-tasks').innerHTML=
+    mine.slice().sort((a,b)=>rank[a.ug]-rank[b.ug]).map(workTaskCard).join('')
+    ||`<div class="card p-5 text-center text-[12px] text-gray-400">当前看板下没有待处理任务</div>`;
+  renderDock();
+}
+/* 首页任务卡：与整合版任务中心卡片同结构
+   编号 → 名称+优先级+紧急度 → 基础信息 → 上级任务 → 卡内直接处理 */
+function workTaskCard(t){
+  const u=UG[t.ug];
+  return `<div class="card p-3 mb-2 bd-${t.ug}" onclick="openTask(${t.id})">
+    <div class="text-[10px] text-gray-300 mb-0.5">#${t.id}</div>
+    <div class="flex justify-between items-start gap-2">
+      <span class="text-[12.5px] font-semibold leading-snug flex-1 min-w-0">${esc(t.t)}
+        <span class="tag ${PRIO[t.prio]} ml-1">${t.prio}</span></span>
+      <span class="tag ${u.tag} shrink-0">${u.txt}</span>
+    </div>
+    <p class="text-[10.5px] text-gray-400 mt-1 truncate">🏷 ${tyShort(t.ty)} · ${esc(t.proj||'个人任务')} · ${t.due}</p>
+    ${t.node?`<p class="text-[10.5px] ${t.sla&&t.sla.startsWith('超')?'text-red-500 font-semibold':'text-gray-400'} mt-0.5 truncate">${t.node}节点 · SLA ${t.sla}</p>`:''}
+    ${t.parent?`<p class="text-[10.5px] text-gray-400 mt-1 truncate"><span class="text-gray-300">↑ 上级任务：</span>${esc(t.parent)}</p>`:''}
+    <div class="flex gap-1.5 mt-2 items-center">
+      <button class="btn-ps" onclick="event.stopPropagation();openHandle(${t.id})">处理</button>
+      <button class="btn-os" onclick="event.stopPropagation();openTransfer(${t.id})">转交</button>
+      <button class="btn-ts ml-auto" onclick="event.stopPropagation();openAssign(${t.id})">智能体 ›</button>
+      <button class="btn-ts" onclick="event.stopPropagation();openTask(${t.id})">详情 ›</button>
+    </div>
+  </div>`;
+}
+/* 经营：顶部菜单切看板，每个看板渲染成独立 HTML 页（iframe） */
+const BZ_TABS=[['bd-sales','销售看板'],['bd-cs','客成看板'],['bd-pm','项目看板']];
+let curBoard='bd-sales';
+const DASH_CUT='2026-11-05 09:41';
+const DASH_TREND={
+  'bd-sales':{label:'近 7 日新增商机',unit:'个',data:[3,5,2,6,4,7,5]},
+  'bd-cs':{label:'近 7 日工单量',unit:'条',data:[12,9,14,11,16,10,13]},
+  'bd-pm':{label:'近 7 日行动项闭环',unit:'条',data:[2,4,3,5,2,6,4]},
+};
+const DASH_NOTE={
+  'bd-sales':'口径：待处理/逾期按「我处理的」未办结任务统计；预计签约取商机加权金额。',
+  'bd-cs':'口径：SLA 临期取节点剩余时长 < 2h；在途工单不限归属，按角色范围取数。',
+  'bd-pm':'口径：行动项取项目空间未办结任务；里程碑按本周计划节点统计。',
+};
+function renderBusiness(bd){
+  if(bd&&BOARDS[bd])curBoard=bd;
+  document.getElementById('bz-menu').innerHTML=BZ_TABS.map(([k,n])=>
+    `<button class="${k===curBoard?'on':''}" onclick="renderBusiness('${k}')">${n}</button>`).join('');
+  /* 切看板先上骨架屏，避免 iframe 白屏闪一下 */
+  const skel=document.getElementById('bz-skel'), frame=document.getElementById('bz-frame');
+  skel.classList.remove('hidden');
+  frame.onload=()=>setTimeout(()=>skel.classList.add('hidden'),200);
+  frame.srcdoc=DASH_HTML(curBoard);
+  document.getElementById('bz-fab-av').innerHTML=agentAvatar(currentAgent,30);
+}
+function dashFs(){openFs(BOARDS[curBoard].name,'经营看板 · 全屏查看',DASH_HTML(curBoard))}
+/* 看板页内点指标/明细 → 通过 postMessage 通知外壳，就地升起会话面板追问 */
+window.addEventListener('message',e=>{
+  const f=document.getElementById('bz-frame'), f2=document.getElementById('fs-frame');
+  if(e.source!==f?.contentWindow&&e.source!==f2?.contentWindow)return;
+  const d=e.data;
+  if(!d||d.type!=='ask'||typeof d.q!=='string')return;
+  askBoard(d.q.slice(0,80));
+});
+function askBoard(q){
+  closeFs(); openChat(); newIntent();
+  document.getElementById('ch-input').value=q; send();
+}
+function dashRows(bd){
+  const role=ROLES.find(r=>r.bd===bd)||ROLES[0];
+  return TASKS.filter(t=>!t.done&&role.m(t)).slice(0,6).map(t=>({
+    t:t.t, who:t.v==='mine'?'我处理':(t.hd||t.to||'他人处理'),
+    st:t.ug==='overdue'?'逾期':t.ug==='today'?'今日到期':(t.sla?'SLA '+t.sla:'正常'),
+    bad:t.ug==='overdue'||(t.sla||'').startsWith('超'),
+  }));
+}
+function DASH_HTML(bd){
+  const b=BOARDS[bd], tr=DASH_TREND[bd], mx=Math.max(...tr.data);
+  const days=['10-30','10-31','11-01','11-02','11-03','11-04','11-05'];
+  const kpi=b.tiles.map(t=>`<button class="kpi" data-q="${esc(t.ask)}">
+    <span class="ic">${t.icon}</span><span class="v">${tileVal(t.k,bd)}<i>${t.unit}</i></span>
+    <span class="l">${esc(t.label)}</span></button>`).join('');
+  const bars=tr.data.map((v,i)=>`<div class="bar"><span style="height:${Math.round(v/mx*100)}%"><b>${v}</b></span>
+    <em>${days[i].slice(3)}</em></div>`).join('');
+  const rows=dashRows(bd).map(r=>`<tr data-q="${esc(r.t)} 现在卡在哪一步">
+    <td>${esc(r.t)}</td><td class="c">${esc(r.who)}</td><td class="c ${r.bad?'bad':''}">${esc(r.st)}</td></tr>`).join('')
+    ||`<tr><td colspan="3" class="empty">该看板范围内暂无在途条目</td></tr>`;
+  const css=`*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;padding:14px 12px 26px;font:13px/1.6 -apple-system,'PingFang SC',sans-serif;color:#1f2937;background:#f7f7fb}
+    h1{font-size:16px;margin:0 0 3px}.cut{color:#9ca3af;font-size:10.5px}
+    .note{background:#f5f3ff;color:#6d28d9;font-size:10.5px;border-radius:9px;padding:7px 9px;margin:10px 0 12px;line-height:1.5}
+    h2{font-size:12.5px;margin:0 0 8px;color:#374151}
+    .sec{background:#fff;border:1px solid #f0eefa;border-radius:13px;padding:11px;margin-bottom:10px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .kpi{display:flex;flex-direction:column;align-items:center;gap:1px;background:#faf9ff;border:1px solid #f0eefa;
+      border-radius:11px;padding:8px 3px;font:inherit;cursor:pointer}
+    .kpi:active{background:#f1ebff}
+    .kpi .ic{font-size:11px}.kpi .v{font-size:17px;font-weight:700;color:#6d28d9;line-height:1.15}
+    .kpi .v i{font-size:9px;color:#9ca3af;font-style:normal;margin-left:1px}
+    .kpi .l{font-size:9px;color:#6b7280;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .chart{display:flex;align-items:flex-end;gap:5px;height:108px}
+    .bar{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+    .bar span{width:100%;margin-top:auto;background:linear-gradient(180deg,#a78bfa,#7c3aed);border-radius:5px 5px 0 0;
+      position:relative;min-height:9px}
+    .bar span b{position:absolute;top:-14px;left:0;right:0;text-align:center;font-size:9px;color:#6b7280}
+    .bar em{font-size:9px;color:#9ca3af;font-style:normal;margin-top:4px}
+    table{width:100%;border-collapse:collapse;font-size:11.5px}
+    th,td{border-bottom:1px solid #f3f1fa;padding:7px 5px;text-align:left}
+    th{font-size:10px;color:#9ca3af;font-weight:600}
+    td.c{text-align:center;white-space:nowrap;color:#6b7280}
+    td.bad{color:#ef4444;font-weight:700}
+    tr[data-q]:active{background:#faf9ff}
+    .empty{text-align:center;color:#9ca3af;padding:16px 0}
+    .tip{font-size:10px;color:#9ca3af;text-align:center;margin-top:12px;padding-right:52px}`;
+  const js=`document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-q]'); if(!el)return;
+    parent.postMessage({type:'ask',q:el.getAttribute('data-q')},'*');
+  });`;
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>
+    <h1>${b.name}</h1><div class="cut">数据截止 ${DASH_CUT} · 点指标或明细行可直接追问</div>
+    <div class="note">${DASH_NOTE[bd]}</div>
+    <div class="sec"><h2>核心指标</h2><div class="kpis">${kpi}</div></div>
+    <div class="sec"><h2>${tr.label}（${tr.unit}）</h2><div class="chart">${bars}</div></div>
+    <div class="sec"><h2>在途明细</h2><table><tr><th>条目</th><th style="text-align:center">归属</th><th style="text-align:center">状态</th></tr>${rows}</table></div>
+    <div class="tip">看板名称、数据源与查询规则在桌面端技能库配置</div>
+    <script>${js}<\/script></body></html>`;
+}
+/* 链接：关联的业务系统页面（非智能体） */
+const LINK_SYS=[
+  {g:'营销与客户',items:[
+    {k:'mcrm',i:'📱',n:'移动 CRM（原系统）',s:'能力已迁入工作台，此处为兜底入口'},
+    {k:'crm',i:'🏢',n:'CRM 客户管理',s:'客户档案 · 商机 · 拜访记录（兜底查原始单据）'},
+    {k:'quote',i:'📋',n:'合同与报价',s:'报价单 · 合同审批 · 回款（兜底查原始单据）'}]},
+  {g:'服务与交付',items:[
+    {k:'ticket',i:'🎫',n:'客服工单系统',s:'工单#4821 等 3 条在途'},
+    {k:'pmo',i:'🗂',n:'项目管理',s:'里程碑 · 行动项 · 交付物'}]},
+  {g:'协同与财务',items:[
+    {k:'fin',i:'💰',n:'财务结算',s:'结算单 · 发票 · 费用口径'},
+    {k:'feishu',i:'💬',n:'飞书',s:'待办 · 项目群 · 审批'}]},
+];
+function renderLinks(){
+  document.getElementById('links-body').innerHTML=LINK_SYS.map(g=>
+    `<section><h2 class="text-[13px] font-bold mb-2 text-gray-500">${g.g}</h2>
+      <div class="card overflow-hidden">${g.items.map(x=>
+        `<button class="w-full text-left p-3 flex items-center gap-3 border-b border-gray-100 last:border-0" onclick="openSys('${x.k}')">
+          <span class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-[17px] shrink-0">${x.i}</span>
+          <div class="flex-1 min-w-0"><div class="text-[13px] font-semibold truncate">${x.n}</div>
+          <div class="text-[10.5px] text-gray-400 mt-0.5 truncate">${x.s}</div></div>
+          <span class="text-gray-400 shrink-0">↗</span></button>`).join('')}</div></section>`).join('');
+}
+function openSys(k){
+  const x=LINK_SYS.flatMap(g=>g.items).find(i=>i.k===k);
+  openFs(x.n,'业务系统 · 单点登录打开',SYS_HTML(x));
+}
+/* 页面类快捷操作落到业务系统的具体页面，内容由该系统提供 */
+const CAP_PAGES={
+  'CRM·客户档案':[['远航物流集团','SKA · 决策人 运营副总 · 最近联系 07-28'],
+    ['肇庆新景昌物流','KA · 车队安全方案待确认 · 最近联系 07-26'],
+    ['徐州聚鸿建设','KA · 运力优化 · 最近联系 07-20']],
+  '客成系统·在途工单':[['工单#4821','司机端定位漂移 · 剩 1.5h'],['工单#4817','验证码收不到 · 超 2h']],
+};
+function SYS_HTML(x,rowsOverride){
+  const css=`body{margin:0;padding:16px 14px 30px;font:13px/1.7 -apple-system,'PingFang SC',sans-serif;color:#1f2937}
+    h1{font-size:16px;margin:0 0 4px}.m{color:#9ca3af;font-size:11px;margin-bottom:14px}
+    .r{border:1px solid #ede9fe;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+    .r b{font-size:12.5px}.r p{margin:3px 0 0;font-size:11.5px;color:#6b7280}`;
+  let rows={
+    mcrm:[['商机 / 客户 / 合同报价查询','已迁入工作台能力区，由伙伴返回摘要卡与全屏列表'],
+      ['客户线索 / 拜访跟进 / KA 周报填写','已迁入工作台，口述成稿后草稿卡确认提交'],
+      ['原系统入口','仅在需要核对原始单据或处理例外时使用']],
+    crm:[['远航物流','二期商机 · 预计 186 万 · 决策人 运营副总'],['新景昌','车队安全方案待客户确认'],['徐州聚鸿','运力优化 · 拜访复盘已归档']],
+    quote:[['远航调度二期报价','168–206 万 · 口径待财务复核'],['新景昌安全方案报价','待出']],
+    ticket:[['工单#4821','司机端定位漂移 · 客户成功节点 · 剩 1.5h'],['工单#4817','验证码收不到 · 技术节点 · 超 2h'],['工单#4798','里程统计偏差 · 张工处理中']],
+    pmo:[['远航物流·智能调度','方案 v3 待定稿 · 行动项 2 条 · 本周里程碑 1 个'],['新景昌·车队安全','方案待客户确认']],
+    fin:[['远航一期结算单','已开票 · 待回款'],['冷链设备费口径','按 12 台核算 · 王莉复核中']],
+    feishu:[['待办','数据字典、方案定稿共 2 条同步自任务中心'],['远航-智能调度项目组群','群消息识别已转 2 条任务']],
+  }[x.k]||[];
+  if(rowsOverride)rows=rowsOverride;
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>
+    <h1>${x.i} ${x.n}</h1><div class="m">业务系统页面示意 · 数据由业务系统提供</div>
+    ${rows.map(([a,b])=>`<div class="r"><b>${a}</b><p>${b}</p></div>`).join('')}</body></html>`;
+}
+/* 从能力区/快捷词/看板点进来的都是明确新意图，先清掉未完成的草稿等待态 */
+function newIntent(){
+  awaitForm=null; pendingDraft=null;
+  const el=document.getElementById('ch-input'); if(el)el.placeholder='向伙伴发消息，@ 可切换';
+}
+function askTile(q){focusChat();newIntent();document.getElementById('ch-input').value=q;send()}
+const QUICK={'路书（销售AI）':['查商机列表','填写客户线索','写拜访跟进','今日拜访路书','客户情报速查'],
+  'KA 主理智能体':['写 KA 周报','项目进展汇总','群消息待办','决策人梳理'],
+  '解决方案生成':['生成一页纸方案','标书素材检索'],'报价Agent':['查合同及报价单','报价区间测算','口径核对'],'客成助手':['查客户列表','安抚话术','满意度分析'],
   '技术诊断助手':['故障定位','根因分析'],'智能客服-CASE单':['工单首答','情绪判定']};
 function renderQuick(){
   document.getElementById('ch-quick').innerHTML=(QUICK[currentAgent]||['能力介绍']).map(q=>
-    `<button class="chip shrink-0" onclick="document.getElementById('ch-input').value='${q}';send()">${q}</button>`).join('')
+    `<button class="chip shrink-0" onclick="askQuick('${q}')">${q}</button>`).join('')
     +`<button class="chip shrink-0" onclick="openProjPick()">🗂 进入项目</button>`;
 }
+function askQuick(q){newIntent();document.getElementById('ch-input').value=q;send()}
 const GREET={'路书（销售AI）':'我是路书，可以帮你排今日拜访、查客户情报、做拜访复盘。也能直接问我待处理任务。',
   'KA 主理智能体':'我是 KA 主理，负责项目统筹与群消息识别转任务。','解决方案生成':'我是方案助手，可生成一页纸方案与标书素材。',
   '报价Agent':'我是报价助手，可测算报价区间并核对口径。','客成助手':'我是客成助手，负责安抚话术与满意度跟踪。',
   '技术诊断助手':'我是诊断助手，负责故障定位与根因分析。','智能客服-CASE单':'我是客服助手，负责工单首答与情绪判定。'};
-let MSGS=[{r:'a',x:GREET['路书（销售AI）']}];
+const CONVERSATIONS={
+  '路书（销售AI）':{messages:[{r:'a',x:'今日拜访路书已整理，待你确认客户拜访顺序。'}],unread:1,time:'09:38',updated:3,project:null},
+  'KA 主理智能体':{messages:[{r:'a',x:'远航项目有 2 条行动项待跟进，方案 v3 待定稿。'}],unread:2,time:'09:20',updated:2,project:null},
+  '解决方案生成':{messages:[{r:'a',x:'一页纸方案 v3 已生成，可以继续完善交付计划。'}],unread:0,time:'昨天',updated:1,project:null}
+};
+let MSGS=CONVERSATIONS[currentAgent].messages;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function renderMsgs(){
   document.getElementById('ch-msgs').innerHTML=MSGS.map((m,i)=>{
     if(m.r==='u')return `<div class="flex justify-end mb-2.5"><div class="max-w-[80%] bg-violet-600 text-white rounded-2xl rounded-br-md px-3 py-2 text-[12.5px] leading-relaxed">${esc(m.x)}</div></div>`;
-    const body=m.card?m.card:`<div class="text-[12.5px] leading-relaxed ${m.typing?'typing':''}">${m.x?esc(m.x):''}</div>`;
+    /* 草稿卡每次重渲染实时生成，字段改动即时反映 */
+    const body=m.draft?draftCard(m.draft,m.hint):m.card?m.card:`<div class="text-[12.5px] leading-relaxed ${m.typing?'typing':''}">${m.x?esc(m.x):''}</div>`;
     return `<div class="flex gap-2 mb-2.5">${agentAvatar(m.ag||currentAgent,28)}
       <div class="max-w-[84%] min-w-0"><div class="text-[9.5px] text-gray-400 mb-1">${agentNick(m.ag||currentAgent)}</div>
       <div class="bg-white border border-gray-100 rounded-2xl rounded-tl-md px-3 py-2 shadow-sm">${body}</div></div></div>`;
@@ -449,12 +820,233 @@ function send(){
   MSGS.push({r:'u',x:txt});
   const ag=currentAgent;
   MSGS.push({r:'a',ag,x:'正在思考',typing:true}); renderMsgs();
-  const idx=MSGS.length-1;
+  const messages=MSGS, idx=messages.length-1, conversation=CONVERSATIONS[ag];
+  conversation.time='刚刚';conversation.updated=Date.now();
+  renderDock();
   setTimeout(()=>{
-    MSGS[idx]=reply(txt,ag); renderMsgs();
+    messages[idx]=reply(txt,ag);
+    if(currentAgent===ag&&chatOpen)renderMsgs();else conversation.unread++;
+    renderDock();
+    if(curTab==='work')renderWork();
   },700);
 }
+/* ===== 写入类：口述/整段 → 伙伴抽字段成草稿卡 → 逐字段改 → 确认提交 ===== */
+const FORMS={
+  lead:{n:'客户线索',no:'XS',f:[['cust','客户名称'],['ctc','联系人'],['title','职务'],['tel','电话'],
+    ['src','来源'],['prod','意向产品'],['bud','预算区间']]},
+  visit:{n:'拜访跟进',no:'BF',f:[['cust','客户'],['at','拜访时间'],['who','参会人'],['pt','沟通要点'],
+    ['care','客户关注'],['next','下一步'],['nat','跟进时间']]},
+  weekly:{n:'KA 周报',no:'ZB',f:[['proj','项目'],['done','本周进展'],['risk','风险与阻塞'],
+    ['plan','下周计划'],['help','需上级支持']]},
+};
+/* 原型用轻量规则抽取，真实实现由大模型做结构化提取 */
+const PICK={
+  cust:/(?:客户是|客户|拜访了|拜访)\s*([一-龥A-Za-z0-9·]{2,12}?)(?=的|，|,|。|$)/,
+  proj:/(?:项目)\s*([一-龥A-Za-z0-9·\-]{2,16}?)(?=，|,|。|这周|本周|$)/,
+  ctc:/(?:联系人|对接人)(?:是|：|:)?\s*([一-龥]{2,4})/,
+  title:/(?:职务|职位)?(?:是)?\s*((?:运营|技术|财务|采购)?(?:副总|总监|经理|主管|总经理|CTO|CIO))/,
+  tel:/(1[3-9]\d{9})/,
+  src:/(?:来源|来自)(?:是|：|:)?\s*([一-龥A-Za-z]{2,10}?)(?=，|,|。|$)/,
+  prod:/(?:想要|意向|关注|需要)\s*([一-龥A-Za-z]{2,12}?)(?=，|,|。|方案|$)/,
+  bud:/((?:\d+\s*[-–到~]\s*)?\d+\s*(?:万|w))/,
+  at:/((?:今天|昨天|\d{1,2}月\d{1,2}日)(?:\s*(?:上午|下午|晚上))?(?:\s*\d{1,2}[:：]\d{2})?|(?:上午|下午|晚上)(?:\s*\d{1,2}[:：]\d{2})?)/,
+  who:/(?:参会人|参会|在场|一起)(?:的)?(?:是|有|：|:)?\s*([一-龥、和]{2,16}?)(?=，|,|。|$)/,
+  pt:/(?:聊了|沟通了|讲了|谈了)\s*([^，,。]{4,40})/,
+  care:/(?:关注|担心|在意|顾虑)\s*([^，,。]{3,30})/,
+  next:/(?:下一步|接下来|后续)\s*(?:是|：|:)?\s*([^，,。]{3,30})/,
+  nat:/(?:(?:下周|本周|下个月)[一二三四五六日天]?|\d{1,2}月\d{1,2}日)(?=前|之前|跟进|回访|再|$)/,
+  done:/(?:本周|这周)(?:进展|完成|做了)\s*(?:是|：|:)?\s*([^，,。]{4,40})/,
+  risk:/(?:风险|阻塞|卡在|问题)(?:是|：|:)?\s*([^，,。]{3,30})/,
+  plan:/(?:下周|下一周)(?:计划|打算|要)\s*(?:是|：|:)?\s*([^，,。]{4,30})/,
+  help:/(?:需要|希望)(?:上级|领导|公司)?\s*(?:支持|协调|帮忙)?\s*([^，,。]{3,25})/,
+};
+/* force=true 用于「继续补充」：同一字段再说一次按最新一次覆盖 */
+function pickFields(kind,txt,into,force){
+  const d=into||{}; let got=0;
+  FORMS[kind].f.forEach(([k])=>{
+    if(d[k]&&!force)return;
+    const m=txt.match(PICK[k]); if(!m)return;
+    const v=(m[1]||m[0]).trim();
+    if(v===d[k])return;
+    d[k]=v; got++;
+  });
+  return {d,got};
+}
+let DRAFTS={}, draftSeq=0, awaitForm=null, pendingDraft=null;
+function startForm(kind,ag){
+  awaitForm=kind; pendingDraft=null;
+  const f=FORMS[kind];
+  document.getElementById('ch-input').placeholder=`口述或输入一段${f.n}内容`;
+  return {r:'a',ag,x:`${f.n}可以直接说一段，我来抽成结构化字段：${f.f.map(x=>x[1]).join('、')}。长按麦克风说话，或直接打一段话发我。`};
+}
+function makeDraft(kind,txt,ag){
+  const id=++draftSeq, {d}=pickFields(kind,txt);
+  DRAFTS[id]={kind,v:d,ag,done:false};
+  pendingDraft=id; awaitForm=null;
+  document.getElementById('ch-input').placeholder='继续补充，或点确认提交';
+  return {r:'a',ag,draft:id};
+}
+function mergeDraft(id,txt){
+  const dr=DRAFTS[id], {got}=pickFields(dr.kind,txt,dr.v,true);
+  return {r:'a',ag:dr.ag,draft:id,hint:got?`已按这段更新 ${got} 个字段`:'这段没识别出可填字段，可点 ✎ 直接改'};
+}
+function draftCard(id,hint){
+  const dr=DRAFTS[id], f=FORMS[dr.kind];
+  if(dr.done)return `<div class="text-[12.5px] leading-relaxed mb-1.5">✅ ${f.n}已提交，记录号 <b class="text-violet-700">${dr.no}</b>。</div>
+    <div class="text-[10.5px] text-gray-400">已同步业务系统，相关跟进任务由伙伴查询数据判断闭环。</div>`;
+  const miss=f.f.filter(([k])=>!dr.v[k]).length;
+  const rows=f.f.map(([k,label])=>{
+    const v=dr.v[k];
+    if(editing&&editing.id===id&&editing.k===k)return `<div class="flex items-center gap-1.5 py-1 border-b border-gray-100 last:border-0">
+      <span class="text-[10.5px] text-gray-400 w-[62px] shrink-0">${label}</span>
+      <input id="dfi" class="flex-1 min-w-0 text-[11.5px] border border-violet-300 rounded-md px-1.5 py-1 outline-none"
+        value="${v?esc(v):''}" onkeydown="if(event.key==='Enter')draftSave()">
+      <button class="text-[10.5px] text-violet-600 font-bold shrink-0 px-1" onclick="draftSave()">存</button></div>`;
+    return `<div class="flex items-center gap-1.5 py-1 border-b border-gray-100 last:border-0">
+      <span class="text-[10.5px] text-gray-400 w-[62px] shrink-0">${label}</span>
+      <span class="flex-1 min-w-0 text-[11.5px] ${v?'':'text-amber-600'} truncate">${v?esc(v):'待补充'}</span>
+      <button class="text-[11px] text-gray-400 shrink-0 px-1" onclick="draftEdit(${id},'${k}')" aria-label="编辑${label}">✎</button></div>`;
+  }).join('');
+  return `<div class="text-[12px] font-semibold mb-1">${f.n} · 草稿</div>
+    <div class="text-[10.5px] ${miss?'text-amber-600':'text-gray-400'} mb-1.5">${hint?esc(hint)+' · ':''}${miss?`还有 ${miss} 个字段待补充`:'字段已齐，核对后提交'}</div>
+    <div class="border border-gray-100 rounded-xl px-2 py-1 bg-gray-50/60 mb-2">${rows}</div>
+    <div class="flex gap-1.5">
+      <button class="btn-ps flex-1" onclick="draftSubmit(${id})">确认提交</button>
+      <button class="chip flex-1 text-center" onclick="draftMore(${id})">继续补充</button></div>`;
+}
+let editing=null;
+function draftEdit(id,k){editing={id,k};renderMsgs();document.getElementById('dfi')?.focus()}
+function draftSave(){
+  const el=document.getElementById('dfi'); if(!el||!editing)return;
+  const v=el.value.trim(), dr=DRAFTS[editing.id];
+  if(v)dr.v[editing.k]=v; else delete dr.v[editing.k];
+  editing=null; renderMsgs();
+}
+function draftSubmit(id){
+  const dr=DRAFTS[id], f=FORMS[dr.kind], first=f.f[0];
+  if(!dr.v[first[0]]){toast(`请先补充${first[1]}`);draftEdit(id,first[0]);return}
+  dr.done=true; dr.no=f.no+'-2026'+String(1000+id).slice(1);
+  if(pendingDraft===id)pendingDraft=null;
+  document.getElementById('ch-input').placeholder='向伙伴发消息，@ 可切换';
+  editing=null; renderMsgs(); toast(`${f.n}已提交`);
+}
+function draftMore(id){
+  pendingDraft=id;
+  const el=document.getElementById('ch-input');
+  el.placeholder='再说一段补充内容'; el.focus();
+  toast('继续说或输入补充内容');
+}
+/* ===== 查询类：会话内摘要卡 + 全屏可筛选列表 ===== */
+const LISTS={
+  opp:{n:'商机列表',sum:'你名下在途商机 7 个，合计 826 万，本月可签 2 个；远航二期金额最大但卡在决策人确认。',
+    kpi:[['7','在途商机'],['826','合计（万）'],['2','本月可签']],
+    cols:['商机','阶段','金额(万)'],
+    fil:[['阶段',['全部','方案','报价','商务','签约']],['金额',['全部','100万以上','100万以下']],['负责人',['全部','我','团队']]],
+    rows:[['远航物流·智能调度二期','报价','186','100万以上','我'],['新景昌·车队安全','方案','142','100万以上','我'],
+      ['徐州聚鸿·运力优化','商务','96','100万以下','我'],['中维冷链·温控监管','方案','128','100万以上','我'],
+      ['安通供应链·TMS','报价','112','100万以上','团队'],['鲁通运输·车队管理','签约','88','100万以下','我'],
+      ['华晟物流·调度升级','方案','74','100万以下','团队']]},
+  cust:{n:'客户列表',sum:'你负责客户 9 家，其中 A 类 3 家；有 2 家超 30 天未联系，建议本周补一次拜访。',
+    kpi:[['9','负责客户'],['3','A 类'],['2','超30天未联系']],
+    cols:['客户','行业','最近联系'],
+    fil:[['行业',['全部','物流','冷链','制造']],['等级',['全部','A 类','B 类']],['联系',['全部','30天内','超30天']]],
+    rows:[['远航物流','物流','3 天前','A 类','30天内'],['新景昌','物流','6 天前','A 类','30天内'],
+      ['徐州聚鸿','物流','12 天前','B 类','30天内'],['中维冷链','冷链','35 天前','A 类','超30天'],
+      ['安通供应链','物流','9 天前','B 类','30天内'],['鲁通运输','物流','21 天前','B 类','30天内'],
+      ['华晟物流','物流','41 天前','B 类','超30天'],['明远制造','制造','14 天前','B 类','30天内'],
+      ['京兆冷链','冷链','8 天前','B 类','30天内']]},
+  ctr:{n:'合同及报价',sum:'在手合同 4 份、报价单 3 份；远航二期报价口径待财务复核，鲁通合同待客户盖章。',
+    kpi:[['4','在手合同'],['3','报价单'],['1','待复核']],
+    cols:['单据','状态','金额(万)'],
+    fil:[['状态',['全部','待复核','待出','待盖章','已生效']],['类型',['全部','合同','报价单']],['时间',['全部','本月','上月']]],
+    rows:[['远航二期报价单','待复核','186','报价单','本月'],['新景昌安全方案报价单','待出','142','报价单','本月'],
+      ['鲁通车队管理合同','待盖章','88','合同','本月'],['远航一期服务合同','已生效','230','合同','上月'],
+      ['徐州聚鸿运力合同','已生效','96','合同','上月'],['安通 TMS 报价单','待复核','112','报价单','本月'],
+      ['中维冷链试点合同','已生效','58','合同','上月']]},
+};
+function listCard(kind,ag){
+  const L=LISTS[kind];
+  return {r:'a',ag,card:`<div class="text-[12.5px] leading-relaxed mb-2">${L.sum}</div>
+    <div class="grid grid-cols-3 gap-1.5 mb-2">${L.kpi.map(([v,l])=>
+      `<div class="border border-gray-100 rounded-xl py-1.5 text-center bg-gray-50/60">
+        <div class="text-[15px] font-bold text-violet-700 leading-tight">${v}</div>
+        <div class="text-[9px] text-gray-500 truncate">${l}</div></div>`).join('')}</div>
+    <div class="text-[10.5px] text-gray-400 mb-1.5">前 3 条：</div>
+    ${L.rows.slice(0,3).map((r,i)=>`<div class="flex items-center gap-1.5 py-1 border-b border-gray-100">
+      <span class="text-[11.5px] font-semibold flex-1 min-w-0 truncate">${r[0]}</span>
+      <span class="tag bg-violet-50 text-violet-600">${r[1]}</span>
+      <span class="text-[11px] text-gray-500 shrink-0">${r[2]}</span></div>`).join('')}
+    <button class="btn-ps w-full mt-2" onclick="listFs('${kind}')">全屏看完整列表 ›</button>`};
+}
+function listFs(kind){openFs(LISTS[kind].n,'共 '+LISTS[kind].rows.length+' 条 · 可筛选，点行追问',LIST_HTML(kind))}
+function LIST_HTML(kind){
+  const L=LISTS[kind];
+  const fil=L.fil.map((g,gi)=>`<div class="fg" data-g="${gi}"><span class="fl">${g[0]}</span>${
+    g[1].map((o,oi)=>`<button class="fo${oi?'':' on'}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`).join('');
+  const rows=L.rows.map(r=>`<tr data-t1="${esc(r[3]||'')}" data-t2="${esc(r[4]||'')}" data-q="${esc(r[0])} 现在什么情况，下一步怎么推">
+    <td>${esc(r[0])}</td><td class="c">${esc(r[1])}</td><td class="c">${esc(r[2])}</td></tr>`).join('');
+  const css=`*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;padding:13px 12px 26px;font:13px/1.6 -apple-system,'PingFang SC',sans-serif;color:#1f2937;background:#f7f7fb}
+    h1{font-size:15.5px;margin:0 0 3px}.cut{color:#9ca3af;font-size:10.5px;margin-bottom:10px}
+    .sec{background:#fff;border:1px solid #f0eefa;border-radius:13px;padding:11px;margin-bottom:10px}
+    .fg{display:flex;align-items:center;gap:5px;overflow-x:auto;margin-bottom:6px}
+    .fg::-webkit-scrollbar{display:none}.fg:last-child{margin-bottom:0}
+    .fl{font-size:10px;color:#9ca3af;width:34px;flex-shrink:0}
+    .fo{flex-shrink:0;border:1px solid #ece8f8;background:#faf9ff;color:#6b7280;border-radius:99px;
+      padding:4px 10px;font:600 10.5px/1 inherit}
+    .fo.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
+    table{width:100%;border-collapse:collapse;font-size:11.5px}
+    th,td{border-bottom:1px solid #f3f1fa;padding:8px 5px;text-align:left}
+    th{font-size:10px;color:#9ca3af;font-weight:600}
+    td.c{text-align:center;white-space:nowrap;color:#6b7280}
+    tr[data-q]:active{background:#faf9ff}
+    .cnt{font-size:10px;color:#9ca3af;margin-top:8px;text-align:center}
+    .tip{font-size:10px;color:#9ca3af;text-align:center;margin-top:10px}`;
+  const js=`var tags=['t1','t2'];
+    document.addEventListener('click',function(e){
+      var fo=e.target.closest('.fo');
+      if(fo){
+        fo.parentNode.querySelectorAll('.fo').forEach(function(b){b.classList.remove('on')});
+        fo.classList.add('on'); apply(); return;
+      }
+      var tr=e.target.closest('tr[data-q]');
+      if(tr)parent.postMessage({type:'ask',q:tr.getAttribute('data-q')},'*');
+    });
+    function apply(){
+      var sel=[].map.call(document.querySelectorAll('.fg'),function(g){
+        var on=g.querySelector('.fo.on'); return on?on.getAttribute('data-v'):'全部';
+      });
+      var n=0;
+      [].forEach.call(document.querySelectorAll('tr[data-q]'),function(tr){
+        /* 三组筛选依次对应：第二列文本、data-t1、data-t2 */
+        var vals=[tr.children[1].textContent,tr.getAttribute('data-t1'),tr.getAttribute('data-t2')];
+        var ok=sel.every(function(v,i){return v==='全部'||vals[i]===v});
+        tr.style.display=ok?'':'none'; if(ok)n++;
+      });
+      document.getElementById('cnt').textContent='筛选后 '+n+' 条';
+    }`;
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>
+    <h1>${L.n}</h1><div class="cut">数据来自业务系统 · 截止 ${DASH_CUT} · 点任意一行可回会话追问</div>
+    <div class="sec">${fil}</div>
+    <div class="sec"><table><tr>${L.cols.map(c=>`<th${c===L.cols[0]?'':' style="text-align:center"'}>${c}</th>`).join('')}</tr>${rows}</table>
+      <div class="cnt" id="cnt">共 ${L.rows.length} 条</div></div>
+    <div class="tip">列表字段与筛选口径在桌面端技能库配置</div>
+    <script>${js}<\/script></body></html>`;
+}
 function reply(q,ag){
+  /* 写入类优先：正在补充草稿 / 正在等一段口述内容。
+     只有短指令才算切意图，否则口述正文里带「拜访」「方案」会被误判成新请求 */
+  const trig=q.length<=12&&/^(查|看|写|填|列|出)|列表|周报$|线索$/.test(q);
+  if(pendingDraft&&!trig)return mergeDraft(pendingDraft,q);
+  if(awaitForm&&!trig)return makeDraft(awaitForm,q,ag);
+  if(trig){pendingDraft=null;awaitForm=null;document.getElementById('ch-input').placeholder='向伙伴发消息，@ 可切换'}
+  if(/线索/.test(q))return startForm('lead',ag);
+  if(/拜访跟进|写拜访|拜访记录/.test(q))return startForm('visit',ag);
+  if(/周报/.test(q))return startForm('weekly',ag);
+  if(/商机/.test(q))return listCard('opp',ag);
+  if(/客户列表|查客户/.test(q))return listCard('cust',ag);
+  if(/合同|报价单/.test(q))return listCard('ctr',ag);
   if(/任务|待办|逾期|待处理/.test(q)){
     const list=TASKS.filter(t=>t.v==='mine'&&!t.done).sort((a,b)=>(a.ug==='overdue'?0:1)-(b.ug==='overdue'?0:1));
     return {r:'a',ag,card:taskCard(list,`你名下在办 ${list.length} 条，逾期 ${list.filter(t=>t.ug==='overdue').length} 条：`)};
@@ -467,6 +1059,46 @@ function reply(q,ag){
     <button class="chip" onclick="go('space')">看项目空间</button>`};
   return {r:'a',ag,x:`收到。关于「${q}」，我会结合${curProject?'项目「'+curProject+'」的':''}知识库与历史任务给出建议；需要我直接建任务跟进吗？`};
 }
+/* 语音输入：长按说话，松手把识别文字发出（原型为示意文本） */
+const VOICE_DEMO=['把待处理任务按逾期优先列给我','远航物流项目现在什么进展','帮我整理二期报价口径','查商机列表'];
+/* 写入类场景下，麦克风给整段口述示意文本；补充态给短句 */
+const VOICE_FORM={
+  lead:'客户是中维冷链，联系人赵敏，是运营副总，电话13800138000，来源是展会，关注温控监管方案，预算120到150万',
+  visit:'今天下午拜访了远航物流，参会人是王总和运营副总，聊了二期调度上线节奏和司机端培训，客户关注定位漂移这个老问题，下一步出一版培训计划，下周三前跟进',
+  weekly:'项目远航物流·智能调度，本周进展完成方案v3评审和数据字典初稿，风险是客户决策人档期一直约不上，下周计划推动方案定稿并启动试点环境，需要上级支持协调一次高层拜访',
+};
+const VOICE_MORE={lead:'来源是展会，预算在120到150万',visit:'客户关注司机端定位漂移，下一步出培训计划',weekly:'风险是决策人档期约不上'};
+function voiceText(){
+  if(pendingDraft)return VOICE_MORE[DRAFTS[pendingDraft].kind]||'补充一下细节';
+  if(awaitForm)return VOICE_FORM[awaitForm];
+  return VOICE_DEMO[Math.floor(Math.random()*VOICE_DEMO.length)];
+}
+let vMic=null;
+function vStart(id,e){
+  e.preventDefault(); e.stopPropagation(); if(vMic)return; vMic=id;
+  document.getElementById(id).classList.add('on');
+  const d=document.createElement('div'); d.id='vrec'; d.className='vrec';
+  d.innerHTML=`<span class="wav">${Array.from({length:7},(_,i)=>`<i style="animation-delay:${i*.09}s"></i>`).join('')}</span>
+    <span>正在聆听… 松手发送</span>`;
+  document.getElementById('phone').appendChild(d);
+}
+function vEnd(send_){
+  if(!vMic)return;
+  document.getElementById(vMic).classList.remove('on'); vMic=null;
+  document.getElementById('vrec')?.remove();
+  if(!send_){toast('已取消语音输入');return}
+  document.getElementById('ch-input').value=voiceText();
+  if(!chatOpen)openChat();
+  send();
+}
+/* 胶囊与面板上的麦克风共用长按逻辑：胶囊上长按可不开面板直接发 */
+['ch-mic','dk-mic'].forEach(id=>{
+  const m=document.getElementById(id); if(!m)return;
+  m.addEventListener('pointerdown',e=>vStart(id,e));
+  m.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();vEnd(true)});
+  m.addEventListener('pointercancel',()=>vEnd(false));
+  m.addEventListener('pointerleave',()=>vEnd(false));
+});
 /* @ 提及：移动端用输入框上方浮层，选中即切换智能体 */
 function atTrigger(){
   const el=document.getElementById('ch-input');
@@ -505,11 +1137,11 @@ function openProjPick(){
     +(curProject?`<button class="btn-o w-full text-[12px] mt-1" onclick="exitProject();closeSheet()">退出当前项目上下文</button>`:''));
 }
 function enterProject(n){
-  curProject=n; closeSheet(); renderChatHead();
+  curProject=n;CONVERSATIONS[currentAgent].project=n;closeSheet();renderChatHead();
   MSGS.push({r:'a',ag:currentAgent,x:`已进入项目「${n}」上下文，后续回答会优先使用该项目知识库与群消息记录。`});
   renderMsgs(); toast('已进入 '+n);
 }
-function exitProject(){curProject=null;renderChatHead();toast('已退出项目上下文')}
+function exitProject(){curProject=null;CONVERSATIONS[currentAgent].project=null;renderChatHead();toast('已退出项目上下文')}
 /* ================= TAB2 任务中心 ================= */
 const VIEWS=[['mine','我处理的'],['trans','我转交'],['watch','我关注'],['done','已完成']];
 const CHIPS=[['all','全部'],['overdue','逾期'],['today','今日'],['sub','子任务'],['sla','SLA 临期']];
@@ -535,6 +1167,7 @@ function renderTasks(){
     `<div class="text-center text-[12px] text-gray-400 py-14">没有符合条件的任务<div class="text-[10.5px] text-gray-300 mt-1">换个归属视角或清掉筛选条件试试</div></div>`;
   const dot=document.getElementById('tb-task-dot'), n=TASKS.filter(t=>t.v==='mine'&&!t.done).length;
   dot.textContent=n; dot.classList.toggle('hidden',!n);
+  if(curTab==='work')renderWork();
 }
 function tyShort(ty){const p=ty.split(' › ');return p[p.length-1]}
 function taskRow(t){
@@ -591,7 +1224,7 @@ function openTask(id){
     :t.v==='trans'?`<button class="btn-o flex-1 text-[12.5px]" onclick="nudge(${id})">催办</button>
       <button class="btn-p flex-1 text-[12.5px]" onclick="takeBack(${id})">收回</button>`
     :`<button class="btn-o flex-1 text-[12.5px]" onclick="toast('已取消关注（示意）')">取消关注</button>
-      <button class="btn-p flex-1 text-[12.5px]" onclick="go('chat');closeSheet();toast('已带入会话追问')">去会话追问</button>`;
+      <button class="btn-p flex-1 text-[12.5px]" onclick="closeSheet();focusChat();toast('已带入会话追问')">去会话追问</button>`;
   openSheet('任务详情',body,`<div class="flex gap-2">${foot}</div>`);
 }
 function openHandle(id){
@@ -748,19 +1381,28 @@ function doNew(){
   toast(mine?'任务已创建，在你名下':'任务已创建并派给 '+task.to);
 }
 /* ================= TAB3 空间 ================= */
-const KBS=[{n:'公司知识仓库',s:'制度 / 产品白皮书 / 案例库',c:128},{n:'我的知识库',s:'个人素材与话术沉淀',c:36}];
+const KBS=[{n:'公司知识仓库',s:'制度 / 产品白皮书 / 案例库',c:128,use:5},{n:'我的知识库',s:'个人素材与话术沉淀',c:36,use:2}];
 const SKILLS=[['拜访路书生成','路书（销售AI）'],['一页纸方案','解决方案生成'],['报价区间测算','报价Agent'],['工单根因分析','技术诊断助手']];
+let spTab='cap';
 const DOCS=[{k:'one',n:'远航一页纸方案 v3.html',s:'解决方案生成 · 09-11 更新'},
   {k:'rep',n:'徐州聚鸿拜访复盘.html',s:'路书（销售AI） · 08-19 生成'}];
 let spOpen={};
 function renderSpace(){
-  document.getElementById('sp-body').innerHTML=`
+  document.getElementById('sp-seg').innerHTML=[['cap','能力空间'],['mine','我的空间']].map(([k,n])=>
+    `<button class="${k===spTab?'on':''}" onclick="setSpTab('${k}')">${n}</button>`).join('');
+  document.getElementById('sp-body').innerHTML=spTab==='cap'?spCapHTML():spMineHTML();
+}
+function setSpTab(k){if(spTab===k)return;spTab=k;renderSpace();document.getElementById('sp-body').scrollTop=0}
+/* 能力空间：可配置进智能体应用的资源 —— 知识库 / 项目空间 / 技能 */
+function spCapHTML(){
+  return `
     <div class="card p-3.5">
       <div class="text-[12.5px] font-bold mb-2">📚 知识库</div>
       ${KBS.map(k=>`<div class="flex items-center gap-2 py-2 border-b border-gray-50 last:border-0" onclick="toast('打开 ${k.n}（示意）')">
         <div class="min-w-0 flex-1"><div class="text-[12.5px] font-semibold truncate">${k.n}</div>
         <div class="text-[10.5px] text-gray-400 truncate">${k.s}</div></div>
-        <span class="tag bg-gray-100 text-gray-500 shrink-0">${k.c} 篇</span></div>`).join('')}
+        <div class="shrink-0 text-right"><span class="tag bg-gray-100 text-gray-500">${k.c} 篇</span>
+        <div class="text-[9.5px] text-violet-500 font-bold mt-0.5">已接入 ${k.use} 个智能体</div></div></div>`).join('')}
     </div>
     <div class="card p-3.5">
       <div class="flex items-center mb-2"><span class="text-[12.5px] font-bold">🗂 项目空间</span>
@@ -774,26 +1416,27 @@ function renderSpace(){
           <div class="text-[10.5px] text-gray-500 mb-1.5">📚 ${p.kb} · 💬 ${p.grp}</div>
           ${p.files.map(f=>`<div class="flex items-center gap-1.5 text-[11.5px] py-1" onclick="event.stopPropagation();openFile('${f}')">
             <span class="text-gray-300">📄</span><span class="truncate">${f}</span></div>`).join('')}
-          <div class="flex gap-1.5 mt-2"><button class="chip" onclick="event.stopPropagation();enterProject('${p.n}');go('chat')">进入会话</button>
+          <div class="flex gap-1.5 mt-2"><button class="chip" onclick="event.stopPropagation();enterProject('${p.n}');focusChat()">进入会话</button>
             <button class="chip" onclick="event.stopPropagation();spTasks('${p.n}')">项目任务</button></div></div>`:''}
       </div>`).join('')}
     </div>
     <div class="card p-3.5">
-      <div class="text-[12.5px] font-bold mb-2">⚡ 集成技能</div>
+      <div class="text-[12.5px] font-bold mb-2">🧩 技能</div>
       <div class="flex flex-wrap gap-1.5">${SKILLS.map(([s,a])=>
-        `<button class="chip" onclick="switchAgent('${a}');go('chat')">${s}</button>`).join('')}</div>
-    </div>
+        `<button class="chip" onclick="switchAgent('${a}')">${s}</button>`).join('')}</div>
+      <div class="text-[10.5px] text-gray-400 mt-2">点技能直接进对应伙伴会话；新建与配置在桌面端技能库。</div>
+    </div>`;
+}
+/* 我的空间：我生成的文档 */
+function spMineHTML(){
+  if(!DOCS.length)return `<div class="card p-6 text-center">
+    <div class="text-[12.5px] font-semibold text-gray-500">还没有生成的文档</div>
+    <div class="text-[10.5px] text-gray-400 mt-1.5">让伙伴生成方案或拜访复盘后，会出现在这里。</div>
+    <button class="chip mt-3" onclick="focusChat()">去找伙伴生成</button></div>`;
+  return `
     <div class="card p-3.5">
-      <div class="flex items-center mb-2"><span class="text-[12.5px] font-bold">📊 我的看板</span>
-        <span class="ml-auto text-[10.5px] text-violet-500 font-bold" onclick="openDash()">全部 ›</span></div>
-      <div class="grid grid-cols-2 gap-2">${BOARDS[curBoard].tiles.map(t=>
-        `<div class="bg-gray-50 rounded-xl px-2.5 py-2" onclick="askTile('${t.ask}')">
-          <div class="text-[10px] text-gray-500 truncate">${t.icon} ${t.label}</div>
-          <div class="text-[17px] font-black text-violet-700 leading-tight">${tileVal(t.k)}<span class="text-[10px] text-gray-400 ml-0.5">${t.unit}</span></div></div>`).join('')}</div>
-    </div>
-    <div class="card p-3.5">
-      <div class="text-[12.5px] font-bold mb-2">📄 生成的文档</div>
       ${DOCS.map(d=>`<div class="flex items-center gap-2 py-2 border-b border-gray-50 last:border-0" onclick="openDoc('${d.k}')">
+        <span class="w-8 h-8 rounded-xl bg-violet-50 flex items-center justify-center text-[14px] shrink-0">📄</span>
         <div class="min-w-0 flex-1"><div class="text-[12.5px] font-semibold truncate">${d.n}</div>
         <div class="text-[10.5px] text-gray-400 truncate">${d.s}</div></div>
         <span class="text-[10.5px] text-violet-500 font-bold shrink-0">全屏 ›</span></div>`).join('')}
@@ -823,14 +1466,8 @@ function DOC_HTML(k,name){
     <h2>三、结论</h2><p>客户认可方案方向，进入报价口径确认阶段，建议两周内完成决策人会面。</p>`;
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>${k==='one'?one:rep}</body></html>`;
 }
-function openDash(){
-  openSheet('经营看板',Object.entries(BOARDS).map(([k,b])=>`<div class="card p-3 mb-2">
-    <div class="text-[12.5px] font-bold mb-2">${b.name}</div>
-    <div class="grid grid-cols-2 gap-2">${b.tiles.map(t=>`<div class="bg-gray-50 rounded-xl px-2.5 py-2" onclick="closeSheet();askTile('${t.ask}')">
-      <div class="text-[10px] text-gray-500 truncate">${t.icon} ${t.label}</div>
-      <div class="text-[17px] font-black text-violet-700 leading-tight">${tileVal(t.k)}<span class="text-[10px] text-gray-400 ml-0.5">${t.unit}</span></div></div>`).join('')}</div>
-    </div>`).join('')+`<div class="text-[10.5px] text-gray-400">点看板指标可直接向智能体追问口径与明细。看板的名称、数据源与查询规则在桌面端技能库配置。</div>`);
-}
+/* 「我的」里的经营看板入口直接跳经营 tab，避免同一内容两种形态 */
+function openDash(){go('business')}
 /* ================= TAB4 我的 ================= */
 function renderMe(){
   document.getElementById('me-open').textContent=TASKS.filter(t=>t.v==='mine'&&!t.done).length;
@@ -838,8 +1475,8 @@ function renderMe(){
   document.getElementById('me-done').textContent=TASKS.filter(t=>t.done).length;
 }
 /* ================= 初始化 ================= */
-renderChatHead(); renderQuick(); renderMsgs(); renderTiles(); renderTasks(); renderMe();
-go('chat');
+renderQuick(); renderMsgs(); renderTasks(); renderMe();
+go('work');
 </script>
 </body>
 </html>
